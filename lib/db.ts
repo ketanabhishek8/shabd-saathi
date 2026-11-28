@@ -49,7 +49,18 @@ export async function saveProfile(p: Profile): Promise<void> {
 }
 
 export async function allWords(): Promise<Word[]> {
-  return (await db()).getAll("words");
+  const d = await db();
+  const words = await d.getAll("words");
+  // One-time upgrade: starter words saved with drawings now use the photos.
+  const { upgradedPhoto } = await import("./starter");
+  for (const w of words) {
+    const photo = upgradedPhoto(w);
+    if (photo) {
+      w.photo = photo;
+      await d.put("words", w);
+    }
+  }
+  return words;
 }
 
 export async function getWord(id: string): Promise<Word | undefined> {

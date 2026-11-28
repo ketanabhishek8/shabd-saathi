@@ -44,7 +44,12 @@ export default function About() {
       <ul>
         <li>Code: MIT licence.</li>
         <li>
-          Starter pictures: <a href="https://openmoji.org">OpenMoji</a>, the open-source emoji and icon project, licensed{" "}
+          Starter photos: <a href="https://www.pexels.com">Pexels</a>, under the{" "}
+          <a href="https://www.pexels.com/license/">Pexels License</a>; each photographer is credited in{" "}
+          <a href="/photos/CREDITS.md">photos/CREDITS.md</a>.
+        </li>
+        <li>
+          Fallback drawings: <a href="https://openmoji.org">OpenMoji</a>, the open-source emoji and icon project, licensed{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. All emojis designed by OpenMoji.
         </li>
         <li>Font: Mukta by Ek Type, SIL Open Font License 1.1.</li>

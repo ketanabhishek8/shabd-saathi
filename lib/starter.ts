@@ -1,6 +1,7 @@
 // Built-in starter words, written by us (not taken from any naming test).
-// Pictures are OpenMoji (CC BY-SA 4.0, https://openmoji.org), stored in
-// public/starter/<code>.svg. Families should add their own photos too:
+// Pictures are photos from Pexels (Pexels License), stored in public/photos/<key>.webp,
+// credited in public/photos/CREDITS.md. OpenMoji drawings (CC BY-SA 4.0) in
+// public/starter/ remain as a fallback for older setups. Families should add their own photos too:
 // practice helps most with the words that matter to the person.
 
 import type { Lang, Word, WordKind } from "./types";
@@ -162,9 +163,16 @@ export function starterWords(lang: Lang, now: number): Word[] {
       kind: s.kind,
       category: s.category,
       personal: false,
-      photo: s.emoji ? `/starter/${s.emoji}.svg` : undefined,
+      photo: s.kind === "category" ? undefined : `/photos/${s.key}.webp`,
       answersWanted: s.answersWanted,
       createdAt: now + i,
     };
   });
+}
+
+/** Moves words set up before the switch to photos from the drawings to the photos. */
+export function upgradedPhoto(word: Word): string | undefined {
+  if (!word.id.startsWith("starter-") || !word.photo?.startsWith("/starter/")) return undefined;
+  const key = word.id.slice("starter-".length);
+  return STARTER.some((s) => s.key === key && s.kind !== "category") ? `/photos/${key}.webp` : undefined;
 }
