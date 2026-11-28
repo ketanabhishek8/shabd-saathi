@@ -7,7 +7,7 @@ export function Spark({ values }: { values: number[] }) {
           key={i}
           style={{
             height: `${((5 - v) / 5) * 100}%`,
-            background: v === 0 ? "var(--ok)" : v >= 4 ? "var(--miss)" : "var(--neem)",
+            background: v === 0 ? "var(--ok)" : v >= 4 ? "var(--miss)" : "var(--ink-2)",
           }}
         />
       ))}

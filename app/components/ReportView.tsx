@@ -137,7 +137,7 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
           {report.cueCounts.map((n, i) => (
             <div className="bar" key={i}>
               <span>{labels[i]}</span>
-              <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--neem)" }} /></span>
+              <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--ink-2)" }} /></span>
               <b>{n}</b>
             </div>
           ))}

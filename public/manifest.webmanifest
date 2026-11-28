@@ -3,8 +3,8 @@
   "short_name": "शब्द साथी",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f4f6",
-  "theme_color": "#0d6a5f",
+  "background_color": "#f3f4f6",
+  "theme_color": "#f3f4f6",
   "lang": "hi",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
