@@ -18,24 +18,24 @@
      accent  - "ink blue", only for the main action, the current tab and progress
      marigold - help: cues, the current level, the brand dots
      ok / miss - only for right and wrong answers */
-  --paper: #f3f4f6;
-  --surface: #ffffff;
-  --ink: #1a1d24;
-  --ink-2: #5c6370;
-  --line: #e2e5ea;
+  --paper: #f7f1e5;
+  --surface: #fffdf8;
+  --ink: #23201a;
+  --ink-2: #6b6355;
+  --line: #e9dfcc;
   --accent: #2f43a8;
   --accent-ink: #ffffff;
   --accent-soft: #e9ecfa;
   --marigold: #e9a100;
-  --marigold-soft: #fff4d6;
+  --marigold-soft: #fdebc4;
   --marigold-ink: #5f3f00;
   --ok: #1f8a4c;
   --ok-soft: #e4f3ea;
   --miss: #c2382e;
   --miss-soft: #fcebe9;
-  --band: #1a1d24;
-  --band-ink: #f3f4f6;
-  --print-shadow: 0 1px 0 rgba(26, 29, 36, 0.04), 0 12px 28px -16px rgba(26, 29, 36, 0.35);
+  --band: #23201a;
+  --band-ink: #f7f1e5;
+  --print-shadow: 0 1px 0 rgba(60, 45, 20, 0.05), 0 12px 28px -16px rgba(60, 45, 20, 0.35);
   --font: "Mukta", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
   color-scheme: light;
 }
@@ -114,7 +114,7 @@ input:focus, select:focus { border-color: var(--accent); outline: none; box-shad
   background: #fff; padding: 10px; border-radius: 6px; box-shadow: var(--print-shadow);
   display: grid; place-items: center; overflow: hidden;
 }
-.print > img, .print > .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; background: #f3f5f2; }
+.print > img, .print > .ph { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; background: #f5efe3; }
 .print > img.svg { object-fit: contain; padding: 14%; background: #f6f8f4; }
 .ph { display: grid; place-items: center; color: #8a978d; font-size: 1.6rem; font-weight: 700; }
 
@@ -251,7 +251,7 @@ h1 { font-size: clamp(2rem, 6.5vw, 2.6rem); letter-spacing: -0.01em; }
 .setup-hero p { color: var(--ink-2); font-size: 1.1rem; max-width: 30ch; }
 .how { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .how li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; }
-.how .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--marigold-soft); color: var(--marigold-ink); }
+.how .num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--marigold); color: #fff; }
 .setup-form { display: grid; gap: 18px; padding: 22px; }
 .field { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .field legend, .field label { font-weight: 700; margin: 0 0 8px; padding: 0; }
@@ -261,8 +261,8 @@ h1 { font-size: clamp(2rem, 6.5vw, 2.6rem); letter-spacing: -0.01em; }
 .lang-option .glyph { font-size: 1.7rem; line-height: 1; font-weight: 700; color: var(--ink-2); }
 .lang-option[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); color: var(--accent); }
 .lang-option[aria-pressed="true"] .glyph { color: var(--accent); }
-input::placeholder { color: #9aa1ad; }
-.check-row { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 14px; border-radius: 14px; background: var(--paper); font-weight: 400; cursor: pointer; }
+input::placeholder { color: #aaa192; }
+.check-row { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 14px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); font-weight: 400; cursor: pointer; }
 .check-row input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--accent); }
 .check-row b { display: block; }
 .check-row small { display: block; }
