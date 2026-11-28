@@ -72,15 +72,29 @@ export function pool(attempts: Attempt[]): Pooled {
 /** CSV of every attempt, for the therapist's own records. */
 export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>): string {
   const head = ["date", "time", "word", "level", "category", "check_word", "outcome", "first_heard", "first_error", "latency_ms", "decided_by"];
-  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  // Quote every cell, and neutralise text that a spreadsheet would run as a formula.
+  const esc = (v: unknown) => {
+    let text = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const pad = (n: number) => String(n).padStart(2, "0");
   const rows = [...attempts]
     .sort((a, b) => a.at - b.at)
     .map((a) => {
       const d = new Date(a.at);
       return [
-        d.toISOString().slice(0, 10), d.toTimeString().slice(0, 5), words.get(a.wordId)?.text ?? a.wordId, a.level,
+        `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        words.get(a.wordId)?.text ?? a.wordId, a.level,
         a.category, a.probe ? "yes" : "no", a.cueLevel, a.firstHeard ?? "", a.firstError ?? "", a.latencyMs ?? "", a.source,
       ].map(esc).join(",");
     });
   return [head.join(","), ...rows].join("\n");
+}
+
+/** Practice time as shown to people: never "0 min" for a session that happened. */
+export function minutesLabel(ms: number, sessions: number): string {
+  if (!sessions) return "0 min";
+  const min = Math.round(ms / 60000);
+  return min < 1 ? "< 1 min" : `${min} min`;
 }

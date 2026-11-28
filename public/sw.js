@@ -13,8 +13,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-  const isStatic = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/starter/") ||
-    url.pathname.startsWith("/photos/") || url.pathname.startsWith("/fonts/");
+  const isStatic = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/photos/") || url.pathname.startsWith("/fonts/");
   if (isStatic) {
     // Fingerprinted files never change: cache first.
     e.respondWith(

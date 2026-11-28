@@ -213,9 +213,6 @@ th { color: var(--ink-2); font-weight: 600; font-size: 0.85rem; }
 .spark i { width: 7px; border-radius: 2px; background: var(--ink-2); }
 .footer { color: var(--ink-2); font-size: 0.85rem; text-align: center; padding: 28px 18px; max-width: 680px; margin: 0 auto; }
 
-/* compatibility with older class names */
-.picture { display: none; }
-.progress-dots { display: none; }
 
 @media (max-width: 480px) {
   body { font-size: 18px; }

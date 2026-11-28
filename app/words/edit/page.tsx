@@ -7,10 +7,25 @@ import { Picture } from "../../components/Picture";
 import { deleteWord, getWord, mediaUrl, putMedia, saveWord, uid } from "@/lib/db";
 import { playUrl, recordClip, shrinkPhoto } from "@/lib/media";
 import { LEVELS } from "@/lib/levels";
-import {langTag,pick,t} from "@/lib/i18n";
+import { pick, t } from "@/lib/i18n";
 import type { Word, WordKind } from "@/lib/types";
 
-const CATEGORIES = ["family", "drink", "food", "health", "thing", "furniture", "bath", "fruit", "vegetable", "animal", "action", "place", "other"];
+// Groups are used to spot "related word" mistakes (saying milk for tea).
+const CATEGORIES: Record<string, [string, string, string]> = {
+  family: ["परिवार", "कुटुंब", "Family"],
+  drink: ["पीने की चीज़", "पेय", "Drink"],
+  food: ["खाना", "अन्न", "Food"],
+  health: ["सेहत / दवा", "आरोग्य / औषध", "Health"],
+  thing: ["घर की चीज़", "घरातली वस्तू", "Household thing"],
+  furniture: ["फ़र्नीचर", "फर्निचर", "Furniture"],
+  bath: ["नहाना / सफ़ाई", "आंघोळ / स्वच्छता", "Bath and cleaning"],
+  fruit: ["फल", "फळ", "Fruit"],
+  vegetable: ["सब्ज़ी", "भाजी", "Vegetable"],
+  animal: ["जानवर", "प्राणी", "Animal"],
+  action: ["काम", "क्रिया", "Action"],
+  place: ["जगह", "ठिकाण", "Place"],
+  other: ["अन्य", "इतर", "Other"],
+};
 
 function EditInner() {
   const router = useRouter();
@@ -47,6 +62,10 @@ function EditInner() {
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 25_000_000) {
+      setError(pick(lang, "कृपया 25 MB से छोटी फ़ोटो चुनें।", "कृपया 25 MB पेक्षा लहान फोटो निवडा.", "Please choose a photo under 25 MB."));
+      return;
+    }
     setBusy(true);
     try {
       setPhotoKey(await putMedia(await shrinkPhoto(file)));
@@ -101,7 +120,7 @@ function EditInner() {
 
         <div>
           <span className="label" style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>{t("photo", lang)}</span>
-          <div className="picture starter" style={{ maxHeight: 260 }}>
+          <div className="print" style={{ width: "min(100%, 240px)", aspectRatio: "1" }}>
             {photoKey ? <Picture src={photoKey} alt={word.text} /> : <span className="muted">📷</span>}
           </div>
           <label className="btn" style={{ marginTop: 10, fontWeight: 400 }}>
@@ -113,15 +132,15 @@ function EditInner() {
 
         <div>
           <label htmlFor="text">{t("word", lang)}</label>
-          <input id="text" value={word.text} onChange={(e) => set({ text: e.target.value })} required lang={lang} placeholder={pick(lang, "जैसे: दादाजी, चाय", "उदा. आजोबा, चहा", "e.g. Grandpa, tea")} />
+          <input id="text" maxLength={40} value={word.text} onChange={(e) => set({ text: e.target.value })} required lang={lang} placeholder={pick(lang, "जैसे: दादाजी, चाय", "उदा. आजोबा, चहा", "e.g. Grandpa, tea")} />
         </div>
         <div>
           <label htmlFor="variants">{t("variants", lang)}</label>
-          <input id="variants" value={word.variants.join(", ")} onChange={(e) => set({ variants: e.target.value.split(/[,،]/).map((v) => v.trim()).filter(Boolean) })} placeholder={pick(lang, "जैसे: चहा, chai", "उदा. चाय, chai", "e.g. chai, cuppa")} />
+          <input id="variants" maxLength={200} value={word.variants.join(", ")} onChange={(e) => set({ variants: e.target.value.split(/[,،]/).map((v) => v.trim()).filter(Boolean) })} placeholder={pick(lang, "जैसे: चहा, chai", "उदा. चाय, chai", "e.g. chai, cuppa")} />
         </div>
         <div>
           <label htmlFor="sentence">{t("sentence", lang)}</label>
-          <input id="sentence" value={word.sentence} onChange={(e) => set({ sentence: e.target.value })} placeholder={pick(lang, "सुबह गरम ___ पीते हैं", "सकाळी गरम ___ घेतात", "In the morning we drink hot ___")} />
+          <input id="sentence" maxLength={160} value={word.sentence} onChange={(e) => set({ sentence: e.target.value })} placeholder={pick(lang, "सुबह गरम ___ पीते हैं", "सकाळी गरम ___ घेतात", "In the morning we drink hot ___")} />
         </div>
 
         <div className="row">
@@ -144,7 +163,9 @@ function EditInner() {
           <div style={{ flex: 1, minWidth: 140 }}>
             <label htmlFor="cat">{pick(lang, "समूह", "गट", "Group")}</label>
             <select id="cat" value={word.category} onChange={(e) => set({ category: e.target.value })}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {Object.entries(CATEGORIES).map(([c, names]) => (
+                <option key={c} value={c}>{pick(lang, ...names)}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -153,7 +174,7 @@ function EditInner() {
           <span style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>{t("recordWord", lang)}</span>
           <div className="row">
             <button type="button" className={recording ? "miss" : ""} onClick={toggleRecord}>
-              {recording ? `■ ${t("recording", lang)}` : "● REC"}
+              {recording ? `■ ${t("recording", lang)}` : `● ${pick(lang, "रिकॉर्ड करें", "रेकॉर्ड करा", "Record")}`}
             </button>
             {audioKey && !recording && <button type="button" onClick={play}>▶</button>}
           </div>

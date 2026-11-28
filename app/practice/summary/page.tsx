@@ -1,6 +1,6 @@
 "use client";
 
-import { pick, langTag } from "@/lib/i18n";
+import { langTag } from "@/lib/i18n";
 
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";

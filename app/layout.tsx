@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "./components/Nav";
+import { Footer } from "./components/Footer";
 import { RegisterSW } from "./components/RegisterSW";
 
 export const metadata: Metadata = {
@@ -21,10 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Nav />
         {children}
-        <p className="footer">
-          A practice tool to use alongside a speech therapist, not a diagnosis or treatment. ·{" "}
-          <a href="/about">About, research and credits</a>
-        </p>
+        <Footer />
         <RegisterSW />
       </body>
     </html>

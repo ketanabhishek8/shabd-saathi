@@ -1,7 +1,6 @@
 import type { Lang } from "./types";
 
 const STRINGS = {
-  appName: { hi: "शब्द साथी", mr: "शब्द साथी" },
   tagline: {
     hi: "लकवे (स्ट्रोक) के बाद शब्द वापस लाने का रोज़ का अभ्यास, घर पर",
     mr: "पक्षाघातानंतर (स्ट्रोक) शब्द परत आणण्याचा रोजचा सराव, घरी",
@@ -31,7 +30,6 @@ const STRINGS = {
     mr: "माईकची परवानगी मिळाली नाही. बरोबर/नाही बटणाने उत्तर नोंदवा.",
   },
   endSession: { hi: "अभ्यास खत्म करें", mr: "सराव संपवा" },
-  sessionDone: { hi: "आज का अभ्यास पूरा हुआ", mr: "आजचा सराव पूर्ण झाला" },
   level: { hi: "स्तर", mr: "पातळी" },
   addWord: { hi: "नया शब्द जोड़ें", mr: "नवीन शब्द जोडा" },
   save: { hi: "सहेजें", mr: "जतन करा" },
@@ -52,7 +50,6 @@ const STRINGS = {
 export type StringKey = keyof typeof STRINGS;
 
 const EN: Record<StringKey, string> = {
-  appName: "Shabd Saathi",
   tagline: "Daily practice at home to bring words back after a stroke",
   practice: "Practice",
   words: "Words",
@@ -73,7 +70,6 @@ const EN: Record<StringKey, string> = {
   carerOnly: "This browser has no speech recognition. Mark each answer with the Said it / No buttons.",
   micDenied: "Microphone permission was not given. Mark each answer with the Said it / No buttons.",
   endSession: "End session",
-  sessionDone: "Today's practice is done",
   level: "Level",
   addWord: "Add a word",
   save: "Save",

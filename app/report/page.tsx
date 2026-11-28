@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { allAttempts, allSessions, allWords } from "@/lib/db";
-import { pool, wordStats, type Pooled, type WordStat } from "@/lib/stats";
+import { minutesLabel, pool, wordStats, type Pooled, type WordStat } from "@/lib/stats";
 import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
 import type { SessionRecord } from "@/lib/types";
@@ -32,7 +32,7 @@ export default function Report() {
   }, []);
 
   if (!profile || !pooled) return <main className="wrap" />;
-  const minutes = Math.round(sessions.reduce((m, s) => m + (s.endedAt - s.startedAt), 0) / 60000);
+  const minutes = minutesLabel(sessions.reduce((m, s) => m + (s.endedAt - s.startedAt), 0), sessions.length);
   const total = Math.max(1, pooled.n);
 
   return (
@@ -52,7 +52,7 @@ export default function Report() {
       </div>
 
       <section className="stats">
-        <div className="card stat"><span className="muted">Sessions</span><b>{sessions.length}</b><small>{minutes} min in total</small></div>
+        <div className="card stat"><span className="muted">Sessions</span><b>{sessions.length}</b><small>{minutes} in total</small></div>
         <div className="card stat">
           <span className="muted">Named without cues</span>
           <b>{pooled.alone}/{pooled.n}</b>

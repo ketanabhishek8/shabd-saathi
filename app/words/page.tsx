@@ -7,7 +7,7 @@ import { useProfile } from "../components/useProfile";
 import { Picture } from "../components/Picture";
 import { allCards, allWords } from "@/lib/db";
 import { LEVELS } from "@/lib/levels";
-import {langTag,pick,t} from "@/lib/i18n";
+import { pick, t } from "@/lib/i18n";
 import type { Card, Word } from "@/lib/types";
 
 function WordsInner() {

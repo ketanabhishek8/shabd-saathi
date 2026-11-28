@@ -71,7 +71,8 @@ export function reduceWord(state: WordState, event: WordEvent): WordState {
     // "Not right": count it as a miss at this level and move to the next cue.
     if (phase.kind === "cueing") return state; // the cue is still playing
     // Without speech we don't know what kind of mistake it was, so none is recorded.
-    return failAt(state, cue, state.firstHeard, state.firstError);
+    const next = failAt(state, cue, state.firstHeard, state.firstError);
+    return next.phase.kind === "done" ? { ...next, phase: { ...next.phase, source: "carer" } } : next;
   }
 
   if (event.type === "cueShown") {

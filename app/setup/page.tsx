@@ -65,11 +65,11 @@ export default function Setup() {
         </fieldset>
         <div className="field">
           <label htmlFor="patient">{pick(lang, "मरीज़ का नाम", "रुग्णाचं नाव", "Patient's name")}</label>
-          <input id="patient" value={patientName} onChange={(e) => setPatient(e.target.value)} required autoComplete="off" placeholder={pick(lang, "जैसे: रमेश काका", "उदा. रमेश काका", "e.g. Ramesh")} />
+          <input id="patient" maxLength={60} value={patientName} onChange={(e) => setPatient(e.target.value)} required autoComplete="off" placeholder={pick(lang, "जैसे: रमेश काका", "उदा. रमेश काका", "e.g. Ramesh")} />
         </div>
         <div className="field">
           <label htmlFor="carer">{pick(lang, "आपका नाम", "तुमचं नाव", "Your name")}</label>
-          <input id="carer" value={carerName} onChange={(e) => setCarer(e.target.value)} autoComplete="off" placeholder={pick(lang, "देखभाल करने वाले", "काळजी घेणारे", "The person helping")} />
+          <input id="carer" maxLength={60} value={carerName} onChange={(e) => setCarer(e.target.value)} autoComplete="off" placeholder={pick(lang, "देखभाल करने वाले", "काळजी घेणारे", "The person helping")} />
         </div>
         <label className="check-row">
           <input type="checkbox" checked={starter} onChange={(e) => setStarter(e.target.checked)} />

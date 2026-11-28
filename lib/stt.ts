@@ -213,12 +213,6 @@ export async function wisprAvailable(): Promise<boolean> {
   }
 }
 
-export function makeEngine(kind: EngineKind): Engine {
-  if (kind === "webspeech" && hasWebSpeech()) return new WebSpeechEngine();
-  if (kind === "wispr") return new WisprEngine();
-  return new NoEngine();
-}
-
 /** The best engine on this device: the browser's own, else Wispr if configured, else none. */
 export async function pickEngine(preferWispr: boolean): Promise<Engine> {
   if (preferWispr && (await wisprAvailable())) return new WisprEngine();

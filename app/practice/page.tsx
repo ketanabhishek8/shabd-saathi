@@ -17,7 +17,7 @@ import { analyseSession } from "@/lib/analysis";
 import { MAX_LEVEL } from "@/lib/levels";
 import { pickEngine, type Engine } from "@/lib/stt";
 import { playUrl, speak } from "@/lib/media";
-import {blank,langTag,pick,t} from "@/lib/i18n";
+import { blank, pick, t } from "@/lib/i18n";
 import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
 
 const LISTEN_MS = 8000;

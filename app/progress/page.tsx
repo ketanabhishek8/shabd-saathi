@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { allAttempts, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
-import { attemptsCsv, wordStats, type WordStat } from "@/lib/stats";
+import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { wisprAvailable } from "@/lib/stt";
 import {langTag,pick,t} from "@/lib/i18n";
@@ -33,14 +33,15 @@ export default function Progress() {
   const lang = profile.lang;
   const weekAgo = Date.now() - 7 * 86_400_000;
   const week = sessions.filter((s) => s.startedAt >= weekAgo);
-  const minutes = Math.round(week.reduce((m, s) => m + (s.endedAt - s.startedAt), 0) / 60000);
+  const minutes = minutesLabel(week.reduce((m, s) => m + (s.endedAt - s.startedAt), 0), week.length);
   const mastered = stats.filter((s) => s.recent.slice(-2).every((v) => v === 0) && s.recent.length >= 2).length;
 
   function downloadCsv() {
     const blob = new Blob(["﻿" + attemptsCsv(attempts, words)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `shabd-saathi-${new Date().toISOString().slice(0, 10)}.csv`;
+    const d = new Date();
+    a.download = `shabd-saathi-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.csv`;
     a.click();
   }
 
@@ -62,7 +63,7 @@ export default function Progress() {
         <div className="card stat">
           <span className="muted">{pick(lang, "इस हफ़्ते", "या आठवड्यात", "This week")}</span>
           <b>{week.length}</b>
-          <small>{pick(lang, "अभ्यास", "सराव", "sessions")} · {minutes} min</small>
+          <small>{pick(lang, "अभ्यास", "सराव", "sessions")} · {minutes}</small>
         </div>
         <div className="card stat">
           <span className="muted">{pick(lang, "पक्के हुए शब्द", "पक्के झालेले शब्द", "Words secured")}</span>
