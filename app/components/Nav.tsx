@@ -9,12 +9,13 @@ import { t } from "@/lib/i18n";
 export function Nav() {
   const path = usePathname();
   const { profile } = useProfile(path);
-  if (path.startsWith("/practice") && !path.startsWith("/practice/summary")) return null;
   const lang = profile?.lang ?? "hi";
-  // Let CSS pick script-specific fonts (Marathi letterforms) for the chosen language.
+  // Keep the page language right for screen readers and fonts.
+  // (All hooks must run before the early return below.)
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  if (path.startsWith("/practice") && !path.startsWith("/practice/summary")) return null;
   const links = [
     { href: "/", label: t("practice", lang) },
     { href: "/words", label: t("words", lang) },
