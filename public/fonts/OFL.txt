@@ -1,2 +1,3 @@
-Anek Devanagari, Copyright 2022 The Anek Project Authors (https://github.com/EkType/Anek).
-Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Tiro Devanagari Hindi and Tiro Devanagari Marathi, Copyright 2022 Tiro Typeworks (https://github.com/TiroTypeworks/Indigo).
+Mukta, Copyright 2017 Ek Type (https://github.com/EkType/Mukta).
+Both licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
