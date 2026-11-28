@@ -1,0 +1,79 @@
+# Shabd Saathi (शब्द साथी)
+
+**Voice word-practice at home for stroke survivors with aphasia, in Hindi and Marathi.**
+
+After a stroke, many people know what they want to say but can't find the word. This is aphasia. India has an estimated 20 lakh people living with it and only about 2,500 speech therapists and audiologists combined. Most patients get a few hospital sessions, then little or no practice at home.
+
+Shabd Saathi turns a family member into a practice partner:
+
+1. The **carer** adds photos of what matters at home (the grandson, their cup of tea, their tablets) and records each word in their own voice.
+2. The **patient** sees a photo and says the word. Speech recognition listens for that one word.
+3. If the word doesn't come, **help arrives in steps, only after a try**: a sentence to complete → the first sound → hearing the whole word to repeat.
+4. **Levels** go from easy to hard: own words → everyday objects → rarer words → actions → naming from a category.
+5. After every session the carer gets an **analysis report**, and a printable **report for the speech therapist**.
+
+> A practice tool to use alongside a speech therapist. It does not diagnose aphasia or replace therapy.
+
+Theme: **Healthcare access** · Built for the Scaler × Wispr "India Runs on Voice" hackathon, Round 2.
+
+## Run it
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000. No keys and no `.env` file are needed.
+
+Use **Chrome** (desktop or Android) for speech recognition. Other browsers still work: the carer marks each answer with the सही / नहीं buttons.
+
+Without Docker:
+
+```bash
+npm install
+npm run build && npm start   # http://localhost:3000
+npm test                     # 32 unit tests
+```
+
+### Optional: Wispr Flow speech recognition
+
+Copy `.env.example` to `.env` and set `WISPR_API_KEY`. The app then offers Wispr Flow as the recognizer (Progress → Settings). Audio clips go through the server route `app/api/stt/route.ts`, so the key never reaches the browser. Without a key the route answers "key not set" and the browser's own recognizer is used.
+
+We deliberately **don't** send the expected word to the recognizer as a hint. Hinting would push it toward "correct" and hide the patient's real errors.
+
+## How it works
+
+| Part | File | What it does |
+|---|---|---|
+| Word matcher | `lib/match.ts` | Normalises Devanagari (nukta, chandrabindu, long/short vowels, श/ष/स, Marathi ळ) and Latin loanwords ("phone" = फ़ोन), then checks every recognizer alternative for the target word, a carer-listed variant, or a near miss |
+| Cue engine | `lib/session.ts` | A state machine for one word: listen → sentence cue → first sound → whole word. Records the cue level needed (0–4) |
+| Spacing | `lib/schedule.ts` | Leitner boxes. Words said alone return after 1 → 2 → 4 → 7 days; words that needed help return tomorrow |
+| Levels | `lib/levels.ts` | 5 levels. 80% said alone over 2 sessions unlocks the next; 40% or less mixes in easier words. All thresholds are in this one file |
+| Analysis | `lib/analysis.ts` | Per-session report: said-alone rate with 95% Wilson interval, cue levels, median response time, error types, untrained check words, a trend vs the last 3 sessions, and when to show the therapist |
+| Speech | `lib/stt.ts` | Browser Web Speech API (`hi-IN` / `mr-IN`, on-device when Chrome supports it), optional Wispr Flow, or carer-only |
+| Storage | `lib/db.ts` | IndexedDB on the device. No account, no server database |
+
+**Speed.** Every page loads at most 117 KB of JavaScript. Photos are resized to 800 px WebP and recordings are ≤3 s Opus clips. The next word is preloaded, and a correct word is accepted from interim results the moment it's heard. A service worker lets the app open offline.
+
+## The research behind the design
+
+- **Practise the words that matter.** Big CACTUS (Palmer et al., *Lancet Neurology* 2019, 278 people): self-managed computer practice gave 28 h of practice vs 3.8 h. It improved finding the *practised* words, even years after stroke, but not conversation. So personal words come first, and untrained "check words" are tested separately to show honestly whether gains carry over.
+- **Try first, then help; spread practice out.** Retrieval practice beats errorless repetition, and spaced practice beats massed practice for anomia (Middleton, Schwartz et al., *JSLHR* 2016; Fridriksson et al., 2005).
+- **Cueing hierarchy.** Increasing and decreasing cue orders worked similarly (Conroy, Sage & Lambon Ralph, 2009). We use the increasing order a carer can follow, and the cue level needed is the progress measure.
+- **Speech recognition on aphasic speech is imperfect** (research verifiers reach about 80–90% on single words). So the app only checks for the expected word, and the carer can always overrule it. The report counts those decisions.
+- **Indian context.** Aphasia affects 21–38% of stroke survivors in India (Pauranik et al., *Annals of Indian Academy of Neurology* 2019).
+
+## Privacy
+
+Photos, voice recordings and results stay in the browser on the family's device. In Chrome, speech recognition may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription.
+
+## Licences and credits
+
+- Code: [MIT](LICENSE).
+- Starter pictures: [OpenMoji](https://openmoji.org), the open-source emoji and icon project, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). All emojis designed by OpenMoji. The files in `public/starter/` keep that licence.
+- Starter words and cue sentences were written for this project. No items come from published naming tests.
+
+## Limits
+
+- Starter-word difficulty levels are our own ratings, not published norms.
+- Not yet tested with patients or therapists. That is the first step for Round 3.
+- Marathi speech recognition and Marathi browser voices vary by device. The carer's recordings and the सही / नहीं buttons keep the flow working either way.

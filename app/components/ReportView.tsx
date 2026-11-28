@@ -1,0 +1,171 @@
+"use client";
+
+import { OUTCOME_LABEL } from "@/lib/session";
+import { LEVELS } from "@/lib/levels";
+import type { SessionReport } from "@/lib/analysis";
+import type { Attempt, Lang, Word } from "@/lib/types";
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+export const COPY = {
+  hi: {
+    title: "आज का अभ्यास: विश्लेषण",
+    alone: "खुद बोले (बिना मदद)",
+    help: "कितनी मदद लगी",
+    speed: "जवाब देने का समय (बीच का)",
+    errors: "पहली कोशिश में गलती किस तरह की",
+    errNames: { none: "कुछ नहीं बोले", phonemic: "मिलती-जुलती आवाज़", semantic: "उसी तरह का दूसरा शब्द", other: "कुछ और" },
+    probes: "जाँच वाले शब्द (जिनका अभ्यास नहीं हुआ)",
+    trend: "पिछले 3 अभ्यास से तुलना",
+    trendText: {
+      improving: "सुधार दिख रहा है, और यह संयोग से बड़ा है।",
+      slipping: "आज कम रहा, और यह संयोग से बड़ा अंतर है। थकान, नींद या दवा पर ध्यान दें।",
+      steady: "पहले जैसा ही। इतने शब्दों में छोटा बदलाव संयोग भी हो सकता है।",
+      tooEarly: "अभी तुलना के लिए कम से कम 3 पिछले अभ्यास चाहिए।",
+    },
+    next: "आगे क्या करें",
+    level: {
+      up: "शाबाश! अगला स्तर खुल गया।",
+      stay: "इसी स्तर पर अभ्यास जारी रखें।",
+      easeOff: "अगली बार कुछ आसान शब्द भी मिलाए जाएँगे, ताकि हिम्मत बनी रहे।",
+      tooFew: "स्तर बदलने का फ़ैसला 2 अभ्यास के बाद होगा।",
+    },
+    focus: "इन शब्दों का अभ्यास ज़्यादा करें",
+    therapist: "लगातार 3 अभ्यास में कोई शब्द खुद नहीं बोला गया। कृपया यह रिपोर्ट स्पीच थेरेपिस्ट को दिखाएँ।",
+    carer: "आपने बटन से तय किए",
+    words: "शब्द-दर-शब्द",
+    home: "होम पर जाएँ",
+  },
+  mr: {
+    title: "आजचा सराव: विश्लेषण",
+    alone: "स्वतः बोलले (मदतीशिवाय)",
+    help: "किती मदत लागली",
+    speed: "उत्तर द्यायला लागलेला वेळ (मधला)",
+    errors: "पहिल्या प्रयत्नातली चूक कशी होती",
+    errNames: { none: "काहीच बोलले नाहीत", phonemic: "मिळताजुळता आवाज", semantic: "त्याच प्रकारचा दुसरा शब्द", other: "दुसरं काही" },
+    probes: "तपासणीचे शब्द (ज्यांचा सराव झाला नाही)",
+    trend: "मागच्या 3 सरावांशी तुलना",
+    trendText: {
+      improving: "सुधारणा दिसते आहे, आणि ती योगायोगापेक्षा मोठी आहे.",
+      slipping: "आज कमी झालं, आणि हा फरक योगायोगापेक्षा मोठा आहे. थकवा, झोप किंवा औषधांकडे लक्ष द्या.",
+      steady: "आधीसारखंच. इतक्या शब्दांत छोटा बदल योगायोगही असू शकतो.",
+      tooEarly: "तुलनेसाठी आधी किमान 3 सराव हवेत.",
+    },
+    next: "पुढे काय करायचं",
+    level: {
+      up: "शाब्बास! पुढची पातळी उघडली.",
+      stay: "याच पातळीवर सराव सुरू ठेवा.",
+      easeOff: "पुढच्या वेळी काही सोपे शब्दही मिसळले जातील, म्हणजे हुरूप टिकेल.",
+      tooFew: "पातळी बदलण्याचा निर्णय 2 सरावांनंतर होईल.",
+    },
+    focus: "या शब्दांचा सराव जास्त करा",
+    therapist: "सलग 3 सरावांत एकही शब्द स्वतः बोलला गेला नाही. कृपया हा अहवाल स्पीच थेरपिस्टना दाखवा.",
+    carer: "तुम्ही बटणाने ठरवले",
+    words: "शब्दवार",
+    home: "मुख्य पानावर जा",
+  },
+};
+
+export function ReportView({ report, lang, attempts, words }: { report: SessionReport; lang: Lang; attempts: Attempt[]; words: Map<string, Word> }) {
+  const c = COPY[lang];
+  const total = Math.max(1, report.trainedN);
+  const labels = OUTCOME_LABEL[lang];
+  return (
+    <div className="stack">
+      <section className="stats">
+        <div className="card stat">
+          <span className="muted">{c.alone}</span>
+          <b>{report.trainedAlone}/{report.trainedN}</b>
+          <small>
+            {pct(report.aloneRate)} · 95% CI {pct(report.aloneCI.low)}–{pct(report.aloneCI.high)}
+          </small>
+        </div>
+        <div className="card stat">
+          <span className="muted">{c.speed}</span>
+          <b>{report.medianLatencyMs === null ? "—" : `${(report.medianLatencyMs / 1000).toFixed(1)} s`}</b>
+          <small>
+            {LEVELS[report.level - 1].name[lang]} · {lang === "mr" ? "सरासरी मदत" : "औसत मदत"} {report.meanCue.toFixed(1)} / 4
+          </small>
+        </div>
+      </section>
+
+      <section className="card stack">
+        <h2>{c.help}</h2>
+        <div className="bars">
+          {report.cueCounts.map((n, i) => (
+            <div className="bar" key={i}>
+              <span>{labels[i]}</span>
+              <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--primary)" }} /></span>
+              <b>{n}</b>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="card stack">
+        <h2>{c.errors}</h2>
+        <div className="bars">
+          {(Object.keys(report.errors) as (keyof typeof report.errors)[]).map((k) => (
+            <div className="bar" key={k}>
+              <span>{c.errNames[k]}</span>
+              <span className="track"><span className="fill" style={{ display: "block", width: `${(report.errors[k] / total) * 100}%` }} /></span>
+              <b>{report.errors[k]}</b>
+            </div>
+          ))}
+        </div>
+        {report.carerDecided > 0 && <p className="muted">{c.carer}: {report.carerDecided}</p>}
+      </section>
+
+      {report.probeN > 0 && (
+        <section className="card">
+          <h2>{c.probes}</h2>
+          <p>
+            <b>{report.probeAlone}/{report.probeN}</b>{" "}
+            {lang === "mr"
+              ? "स्वतः बोलले. सराव केलेले शब्द सुधारले आणि हे नाही, तर सुधारणा सरावामुळे आहे, पण अजून इतर शब्दांपर्यंत पोचलेली नाही."
+              : "खुद बोले। अगर अभ्यास वाले शब्द सुधरें और ये नहीं, तो सुधार अभ्यास से है, पर अभी दूसरे शब्दों तक नहीं पहुँचा।"}
+          </p>
+        </section>
+      )}
+
+      <section className="card stack">
+        <h2>{c.trend}</h2>
+        <p>{c.trendText[report.trend]}</p>
+        {report.baselineRate !== null && (
+          <p className="muted">
+            {lang === "mr" ? "आधीचं सरासरी" : "पहले का औसत"}: {pct(report.baselineRate)} → {lang === "mr" ? "आज" : "आज"}: {pct(report.aloneRate)}
+          </p>
+        )}
+      </section>
+
+      <section className="card stack">
+        <h2>{c.next}</h2>
+        {report.tellTherapist && <p className="alert">{c.therapist}</p>}
+        <p>{c.level[report.levelDecision]}</p>
+        {report.focusWords.length > 0 && (
+          <p>
+            {c.focus}: <b>{report.focusWords.map((id) => words.get(id)?.text ?? "?").join(", ")}</b>
+          </p>
+        )}
+      </section>
+
+      {attempts.length > 0 && (
+        <section className="card">
+          <h2>{c.words}</h2>
+          <table>
+            <tbody>
+              {attempts.map((a) => (
+                <tr key={a.id}>
+                  <td><b>{words.get(a.wordId)?.text ?? "?"}</b>{a.probe && <span className="chip" style={{ marginLeft: 6 }}>check</span>}</td>
+                  <td>{labels[a.cueLevel]}</td>
+                  <td className="muted">{a.firstHeard ? `“${a.firstHeard}”` : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </div>
+  );
+}
+

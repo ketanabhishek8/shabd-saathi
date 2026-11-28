@@ -1,0 +1,328 @@
+"use client";
+
+// The practice session. One word at a time: the photo, then the patient tries;
+// cues come only after a try (sentence → first sound → hearing the word).
+// The carer can always overrule the recognizer with सही / नहीं.
+
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useProfile } from "../components/useProfile";
+import { Picture } from "../components/Picture";
+import { planToday } from "@/lib/today";
+import { allCards, allSessions, allWords, getMeta, mediaUrl, saveSession, setMeta, uid } from "@/lib/db";
+import { firstAkshara, matchUtterance, type MatchResult } from "@/lib/match";
+import { reduceWord, startWord, NOT_SAID, type WordEvent, type WordState } from "@/lib/session";
+import { newCard, reviewCard, dayNumber, type PlannedItem } from "@/lib/schedule";
+import { analyseSession } from "@/lib/analysis";
+import { MAX_LEVEL } from "@/lib/levels";
+import { pickEngine, type Engine } from "@/lib/stt";
+import { playUrl, speak } from "@/lib/media";
+import { blank, t } from "@/lib/i18n";
+import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
+
+const LISTEN_MS = 8000;
+
+type Notice = "" | "carerOnly" | "micDenied";
+
+function classify(heard: string, word: Word, all: Word[], verdict: MatchResult["verdict"]): ErrorType {
+  if (!heard) return "none";
+  if (verdict === "close") return "phonemic";
+  const related = all.filter((w) => w.id !== word.id && w.category === word.category && w.kind !== "category");
+  if (related.some((w) => matchUtterance([heard], w).verdict === "match")) return "semantic";
+  return "other";
+}
+
+export default function Practice() {
+  const router = useRouter();
+  const { profile, ready } = useProfile();
+  const [plan, setPlan] = useState<PlannedItem[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [listening, setListening] = useState(false);
+  const [notice, setNotice] = useState<Notice>("");
+  const [flash, setFlash] = useState(false);
+  const [state, dispatch] = useReducer(
+    (s: WordState | null, e: WordEvent | { type: "reset"; at: number }) =>
+      e.type === "reset" ? startWord("carer", e.at) : s ? reduceWord(s, e) : s,
+    null,
+  );
+
+  const engine = useRef<Engine | null>(null);
+  const words = useRef<Word[]>([]);
+  const attempts = useRef<Attempt[]>([]);
+  const sessionId = useRef(uid());
+  const startedAt = useRef(0);
+  const found = useRef<Set<string>>(new Set()); // category answers collected so far
+  const finishing = useRef(false);
+  const logged = useRef(-1); // index of the last word written to attempts (guards double effects)
+
+  useEffect(() => {
+    if (ready && !profile) router.replace("/setup");
+    if (!profile) return;
+    planToday(profile).then(setPlan);
+    allWords().then((w) => (words.current = w));
+  }, [ready, profile, router]);
+
+  const item = plan?.[index];
+  const word = item?.word;
+  const lang = profile?.lang ?? "hi";
+
+  // Preload the next picture and the carer's recording so nothing waits.
+  useEffect(() => {
+    const next = plan?.[index + 1]?.word;
+    if (!next) return;
+    mediaUrl(next.photo).then((u) => {
+      if (u && !u.endsWith(".svg")) new Image().src = u;
+    });
+    mediaUrl(next.audio);
+  }, [plan, index]);
+
+  /** Checks what was heard against the current word. Returns true when accepted. */
+  const onHeard = useCallback(
+    (alts: string[], final: boolean, cue: number): boolean => {
+      if (!word) return false;
+      setHeard(alts[0] ?? "");
+      if (word.kind === "category") {
+        for (const v of word.variants) {
+          if (matchUtterance(alts, { text: v }).verdict === "match") found.current.add(v);
+        }
+        if (found.current.size >= (word.answersWanted ?? 3)) {
+          dispatch({ type: "heard", verdict: "match", heard: alts[0], at: Date.now() });
+          return true;
+        }
+        return false;
+      }
+      const r = matchUtterance(alts, word);
+      if (r.verdict === "match") {
+        dispatch({ type: "heard", verdict: "match", heard: r.heard, at: Date.now() });
+        return true;
+      }
+      // Only a final result counts as a miss; interim text is still changing.
+      if (final && cue >= 0) {
+        dispatch({ type: "heard", verdict: r.verdict, heard: r.heard, error: classify(r.heard, word, words.current, r.verdict), at: Date.now() });
+        return true;
+      }
+      return false;
+    },
+    [word],
+  );
+
+  // Listening whenever the state machine says so.
+  useEffect(() => {
+    if (!started || !state || state.phase.kind !== "listening" || !engine.current) return;
+    if (engine.current.kind === "none") return; // carer-only: wait for taps
+    let live = true;
+    const cue = state.phase.cue;
+    setListening(true);
+    engine.current
+      .listen({ lang, windowMs: LISTEN_MS, onHeard: (alts, final) => onHeard(alts, final, cue) })
+      .then((end) => {
+        if (!live) return;
+        setListening(false);
+        if (end === "silence") dispatch({ type: "silence", at: Date.now() });
+        if (end === "denied" || end === "error") {
+          setNotice(end === "denied" ? "micDenied" : "carerOnly");
+          engine.current = { kind: "none", listen: async () => "denied", cancel() {} };
+        }
+      });
+    return () => {
+      live = false;
+      engine.current?.cancel();
+      setListening(false);
+    };
+  }, [started, state, lang, onHeard]);
+
+  // Playing cues.
+  useEffect(() => {
+    if (!state || state.phase.kind !== "cueing" || !word) return;
+    let live = true;
+    const cue = state.phase.cue;
+    (async () => {
+      if (cue === 1) await speak(blank(word.sentence).replace("……", ""), lang);
+      if (cue === 2) {
+        const target = word.kind === "category" ? word.variants.find((v) => !found.current.has(v)) ?? "" : word.text;
+        await speak(firstAkshara(target), lang);
+      }
+      if (cue === 3) {
+        const url = await mediaUrl(word.audio);
+        const say = word.kind === "category" ? word.variants.find((v) => !found.current.has(v)) ?? word.text : word.text;
+        if (url && word.kind !== "category") await playUrl(url);
+        else await speak(say, lang);
+      }
+      await new Promise((r) => setTimeout(r, 400));
+      if (live) dispatch({ type: "cueShown" });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [state, word, lang]);
+
+  const finishSession = useCallback(
+    async (all: Attempt[], p: Profile) => {
+      if (finishing.current) return;
+      finishing.current = true;
+      const now = Date.now();
+      const today = dayNumber(now);
+      const [cards, sessions, usedProbes] = await Promise.all([allCards(), allSessions(), getMeta<string[]>("usedProbes")]);
+      const updated = all
+        .filter((a) => !a.probe)
+        .map((a) => reviewCard(cards.get(a.wordId) ?? newCard(a.wordId, today), a.cueLevel, today));
+      const past = sessions.map((s) => ({ level: s.level, trainedN: s.report.trainedN, trainedAlone: s.report.trainedAlone }));
+      const report = analyseSession(all, past, p.level);
+      const nextLevel = report.levelDecision === "up" ? Math.min(MAX_LEVEL, p.level + 1) : p.level;
+      const probes = all.filter((a) => a.probe).map((a) => a.wordId);
+      if (probes.length) await setMeta("usedProbes", [...(usedProbes ?? []), ...probes]);
+      await saveSession(
+        { id: sessionId.current, startedAt: startedAt.current, endedAt: now, level: p.level, mode: "carer", report },
+        all,
+        updated,
+        nextLevel !== p.level ? { ...p, level: nextLevel } : undefined,
+      );
+      router.replace(`/practice/summary?id=${sessionId.current}`);
+    },
+    [router],
+  );
+
+  // When a word is done: log it, flash, and move on.
+  useEffect(() => {
+    if (!state || state.phase.kind !== "done" || !word || !item || !profile) return;
+    const { outcome, source } = state.phase;
+    if (logged.current !== index && source !== "skipped") {
+      logged.current = index;
+      attempts.current.push({
+      id: uid(),
+      sessionId: sessionId.current,
+      wordId: word.id,
+      level: word.level,
+      category: word.category,
+      probe: item.probe,
+      cueLevel: outcome,
+      latencyMs: state.latencyMs,
+      firstHeard: state.firstHeard,
+      firstError: state.firstError,
+      source: source === "carer" ? "carer" : "speech",
+      at: Date.now(),
+      });
+    }
+    const ok = outcome < NOT_SAID;
+    setFlash(ok);
+    if (ok && outcome === 0) speak(t("wellDone", lang), lang);
+    const timer = setTimeout(() => {
+      setFlash(false);
+      setHeard("");
+      found.current = new Set();
+      if (plan && index + 1 < plan.length) {
+        setIndex(index + 1);
+        dispatch({ type: "reset", at: Date.now() });
+      } else finishSession(attempts.current, profile);
+    }, ok ? 1100 : 1600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state?.phase.kind]);
+
+  async function begin() {
+    // The first tap unlocks the mic and audio on mobile browsers.
+    const pref = await getMeta<boolean>("preferWispr");
+    engine.current = await pickEngine(Boolean(pref));
+    if (engine.current.kind === "none") setNotice("carerOnly");
+    startedAt.current = Date.now();
+    setStarted(true);
+    dispatch({ type: "reset", at: Date.now() });
+    if (word) speak(word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? word.sentence : t("whatIsThis", lang), lang);
+  }
+
+  // Ask the question again for each new word.
+  useEffect(() => {
+    if (started && index > 0 && word) {
+      speak(word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? word.sentence : t("whatIsThis", lang), lang);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  if (!profile || !plan) return <main className="wrap" />;
+
+  if (!plan.length) {
+    return (
+      <main className="wrap stack">
+        <p className="note">{t("nothingDue", lang)}</p>
+        <button className="primary" onClick={() => router.push("/")}>←</button>
+      </main>
+    );
+  }
+
+  if (!started || !state || !word) {
+    return (
+      <main className="wrap stack">
+        <h1>{t("todayWords", lang)}: {plan.length}</h1>
+        <p className="muted">
+          {lang === "mr"
+            ? "रुग्णाला फोटो दाखवा आणि त्यांना स्वतः शब्द आठवू द्या. गरज पडली तरच मदत येईल. ॲप चुकलं तर खालची बटणं वापरा."
+            : "मरीज़ को फ़ोटो दिखाइए और उन्हें खुद शब्द याद करने दीजिए। ज़रूरत हो तभी मदद आएगी। ऐप गलत सुने तो नीचे के बटन इस्तेमाल करें।"}
+        </p>
+        <button className="primary big" onClick={begin}>{t("start", lang)}</button>
+      </main>
+    );
+  }
+
+  const phase = state.phase;
+  const cue = phase.kind === "done" ? 0 : phase.cue;
+  const categoryTarget = word.variants.find((v) => !found.current.has(v)) ?? "";
+
+  return (
+    <main className="wrap stage" aria-live="polite">
+      <div className="progress-dots" aria-label={`${index + 1} / ${plan.length}`}>
+        {plan.map((p, i) => (
+          <i key={p.word.id} className={i < index ? "done" : i === index ? "now" : ""} />
+        ))}
+      </div>
+
+      {word.kind === "category" ? (
+        <div className="cue" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
+          <div className="sentence">{word.sentence}</div>
+          {found.current.size > 0 && <p className="muted">✓ {[...found.current].join(", ")}</p>}
+        </div>
+      ) : (
+        <div className={`picture ${word.photo?.startsWith("/") ? "starter" : ""} ${flash ? "flash-ok" : ""}`}>
+          {word.photo ? <Picture src={word.photo} alt="" className="" /> : <span className="prompt">?</span>}
+        </div>
+      )}
+
+      {phase.kind === "done" ? (
+        <p className="prompt" style={{ color: phase.outcome < NOT_SAID ? "var(--ok)" : "var(--muted)" }}>
+          {phase.outcome < NOT_SAID ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
+        </p>
+      ) : cue === 0 ? (
+        <p className="prompt">{word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? "" : t("whatIsThis", lang)}</p>
+      ) : (
+        <div className="cue">
+          <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : "cue3", lang)}</span>
+          {cue === 1 && <div className="sentence">{word.kind === "category" ? `${lang === "mr" ? "उदा." : "जैसे:"} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
+          {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
+          {cue === 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
+        </div>
+      )}
+
+      <div className="mic">
+        {listening && <span className="dot" aria-hidden />}
+        <span>{listening ? t("listening", lang) : ""}</span>
+      </div>
+      <p className="heard">{heard && `“${heard}”`}</p>
+      {notice && <p className="note">{t(notice, lang)}</p>}
+      {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{lang === "mr" ? "तपासणीचा शब्द" : "जाँच वाला शब्द"} · check word</p>}
+
+      {phase.kind !== "done" && (
+        <div className="carer-bar">
+          <button className="ok" onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
+          <button className="miss" onClick={() => dispatch({ type: "carer", correct: false, at: Date.now() })} disabled={phase.kind === "cueing"}>
+            ✗ {t("notRight", lang)}
+          </button>
+          <button className="ghost" onClick={() => dispatch({ type: "skip" })}>{t("skip", lang)}</button>
+        </div>
+      )}
+      <button className="ghost no-print" onClick={() => attempts.current.length ? finishSession(attempts.current, profile) : router.push("/")}>
+        {t("endSession", lang)}
+      </button>
+    </main>
+  );
+}

@@ -1,0 +1,145 @@
+// Everything is stored on the family's own device, in IndexedDB. Nothing about
+// the patient is sent to our server: there is no server-side database at all.
+
+import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type { Attempt, Card, Profile, SessionRecord, Word } from "./types";
+
+interface Schema extends DBSchema {
+  profile: { key: string; value: Profile };
+  words: { key: string; value: Word; indexes: { level: number } };
+  cards: { key: string; value: Card; indexes: { due: number } };
+  sessions: { key: string; value: SessionRecord; indexes: { startedAt: number } };
+  attempts: { key: string; value: Attempt; indexes: { sessionId: string; wordId: string } };
+  media: { key: string; value: Blob };
+  meta: { key: string; value: unknown };
+}
+
+let dbPromise: Promise<IDBPDatabase<Schema>> | null = null;
+
+export function db(): Promise<IDBPDatabase<Schema>> {
+  if (!dbPromise) {
+    dbPromise = openDB<Schema>("shabd-saathi", 1, {
+      upgrade(d) {
+        d.createObjectStore("profile", { keyPath: "id" });
+        d.createObjectStore("words", { keyPath: "id" }).createIndex("level", "level");
+        d.createObjectStore("cards", { keyPath: "wordId" }).createIndex("due", "due");
+        d.createObjectStore("sessions", { keyPath: "id" }).createIndex("startedAt", "startedAt");
+        const attempts = d.createObjectStore("attempts", { keyPath: "id" });
+        attempts.createIndex("sessionId", "sessionId");
+        attempts.createIndex("wordId", "wordId");
+        d.createObjectStore("media");
+        d.createObjectStore("meta");
+      },
+    });
+  }
+  return dbPromise;
+}
+
+export const uid = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+export async function getProfile(): Promise<Profile | undefined> {
+  return (await db()).get("profile", "me");
+}
+
+export async function saveProfile(p: Profile): Promise<void> {
+  await (await db()).put("profile", p);
+}
+
+export async function allWords(): Promise<Word[]> {
+  return (await db()).getAll("words");
+}
+
+export async function getWord(id: string): Promise<Word | undefined> {
+  return (await db()).get("words", id);
+}
+
+export async function saveWord(w: Word): Promise<void> {
+  await (await db()).put("words", w);
+}
+
+export async function deleteWord(id: string): Promise<void> {
+  const d = await db();
+  const w = await d.get("words", id);
+  const tx = d.transaction(["words", "cards", "media"], "readwrite");
+  await tx.objectStore("words").delete(id);
+  await tx.objectStore("cards").delete(id);
+  if (w?.photo && !w.photo.startsWith("/")) await tx.objectStore("media").delete(w.photo);
+  if (w?.audio) await tx.objectStore("media").delete(w.audio);
+  await tx.done;
+}
+
+export async function allCards(): Promise<Map<string, Card>> {
+  const cards = await (await db()).getAll("cards");
+  return new Map(cards.map((c) => [c.wordId, c]));
+}
+
+export async function putMedia(blob: Blob): Promise<string> {
+  const key = uid();
+  await (await db()).put("media", blob, key);
+  return key;
+}
+
+export async function getMedia(key: string): Promise<Blob | undefined> {
+  return (await db()).get("media", key);
+}
+
+export async function allSessions(): Promise<SessionRecord[]> {
+  return (await db()).getAllFromIndex("sessions", "startedAt");
+}
+
+export async function getSession(id: string): Promise<SessionRecord | undefined> {
+  return (await db()).get("sessions", id);
+}
+
+export async function sessionAttempts(sessionId: string): Promise<Attempt[]> {
+  return (await db()).getAllFromIndex("attempts", "sessionId", sessionId);
+}
+
+export async function allAttempts(): Promise<Attempt[]> {
+  return (await db()).getAll("attempts");
+}
+
+/** Saves a finished session, its attempts and the updated cards in one transaction. */
+export async function saveSession(s: SessionRecord, attempts: Attempt[], cards: Card[], profile?: Profile) {
+  const d = await db();
+  const tx = d.transaction(["sessions", "attempts", "cards", "profile"], "readwrite");
+  await tx.objectStore("sessions").put(s);
+  for (const a of attempts) await tx.objectStore("attempts").put(a);
+  for (const c of cards) await tx.objectStore("cards").put(c);
+  if (profile) await tx.objectStore("profile").put(profile);
+  await tx.done;
+}
+
+export async function getMeta<T>(key: string): Promise<T | undefined> {
+  return (await (await db()).get("meta", key)) as T | undefined;
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await (await db()).put("meta", value, key);
+}
+
+/** Removes everything on this device (used by "start over"). */
+export async function wipeAll(): Promise<void> {
+  const d = await db();
+  const stores = ["profile", "words", "cards", "sessions", "attempts", "media", "meta"] as const;
+  const tx = d.transaction([...stores], "readwrite");
+  for (const s of stores) await tx.objectStore(s).clear();
+  await tx.done;
+}
+
+/** Object URL for a word's picture: built-in starter path or a stored photo. */
+const urlCache = new Map<string, string>();
+export async function mediaUrl(ref: string | undefined): Promise<string | undefined> {
+  if (!ref) return undefined;
+  if (ref.startsWith("/")) return ref;
+  const cached = urlCache.get(ref);
+  if (cached) return cached;
+  const blob = await getMedia(ref);
+  if (!blob) return undefined;
+  const url = URL.createObjectURL(blob);
+  urlCache.set(ref, url);
+  return url;
+}

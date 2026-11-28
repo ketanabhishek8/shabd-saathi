@@ -1,0 +1,214 @@
+// Decides whether what the recognizer heard is the word we were waiting for.
+//
+// We never transcribe freely: we know the target word, so the question is only
+// "was it said?". Recognizers spell Hindi and Marathi inconsistently (nukta,
+// chandrabindu, long/short vowels, English loanwords in Latin script), so both
+// sides are reduced to a loose phonetic key before comparing.
+
+export type Verdict = "match" | "close" | "no";
+
+export interface MatchResult {
+  verdict: Verdict;
+  /** The transcript alternative that gave the best result ("" if nothing heard). */
+  heard: string;
+  /** Edit distance between keys for the best candidate (0 for a match). */
+  distance: number;
+}
+
+const ZERO_WIDTH = /[​-‍﻿]/g;
+const NUKTA = /़/g;
+const DEV_PUNCT = /[।॥]/g; // । ॥
+
+// Letter and sign merges that recognizers (and people) mix up freely.
+const KEY_MAP: Record<string, string> = {
+  "ँ": "ं", // chandrabindu → anusvara
+  "ी": "ि", // ी → ि
+  "ू": "ु", // ू → ु
+  "ै": "े", // ै → े
+  "ौ": "ो", // ौ → ो
+  "ई": "इ", // ई → इ
+  "ऊ": "उ", // ऊ → उ
+  "ऐ": "ए", // ऐ → ए
+  "औ": "ओ", // औ → ओ
+  "श": "स", // श → स
+  "ष": "स", // ष → स
+  "ण": "न", // ण → न
+  "ळ": "ल", // ळ (Marathi) → ल
+  "व": "ब", // व → ब (often confused in speech)
+};
+
+/** NFC, lower case, no zero-width chars, nukta or punctuation; single spaces. */
+export function normalize(text: string): string {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(ZERO_WIDTH, "")
+    .replace(NUKTA, "")
+    .replace(DEV_PUNCT, " ")
+    .replace(/[.,!?;:"'()\-–—…]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Loose phonetic key for comparing Devanagari words. */
+export function devKey(word: string): string {
+  let out = "";
+  for (const ch of normalize(word).replace(/\s/g, "")) out += KEY_MAP[ch] ?? ch;
+  // A trailing halant or anusvara is often dropped by recognizers.
+  return out.replace(/[्ं]+$/u, "");
+}
+
+// --- Devanagari → rough Latin, so "फ़ोन" can match a recognizer's "phone" ---
+
+const VOWELS: Record<string, string> = {
+  "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u", "ए": "e", "ऐ": "e",
+  "ओ": "o", "औ": "o", "ऋ": "ri", "ऑ": "o",
+};
+const MATRAS: Record<string, string> = {
+  "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u",
+  "े": "e", "ै": "e", "ो": "o", "ौ": "o", "ृ": "ri",
+  "ॉ": "o", "ॅ": "e",
+};
+const CONSONANTS: Record<string, string> = {
+  "क": "k", "ख": "k", "ग": "g", "घ": "g", "ङ": "n", "च": "ch", "छ": "ch",
+  "ज": "j", "झ": "j", "ञ": "n", "ट": "t", "ठ": "t", "ड": "d", "ढ": "d",
+  "ण": "n", "त": "t", "थ": "t", "द": "d", "ध": "d", "न": "n", "प": "p",
+  "फ": "f", "ब": "b", "भ": "b", "म": "m", "य": "y", "र": "r", "ल": "l",
+  "ळ": "l", "व": "v", "श": "s", "ष": "s", "स": "s", "ह": "h",
+};
+
+/** Rough Devanagari → Latin; good enough to compare loanwords. */
+export function toLatin(word: string): string {
+  const s = normalize(word);
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    const next = s[i + 1];
+    if (CONSONANTS[ch]) {
+      out += CONSONANTS[ch];
+      // Inherent "a" unless a matra or halant follows, or at the end of a word.
+      const endOfWord = next === undefined || next === " ";
+      if (next !== undefined && (MATRAS[next] || next === "्")) continue;
+      if (!endOfWord) out += "a";
+    } else if (MATRAS[ch]) out += MATRAS[ch];
+    else if (VOWELS[ch]) out += VOWELS[ch];
+    else if (ch === "ं" || ch === "ँ") out += "n";
+    else if (ch === "्") continue;
+    else out += ch;
+  }
+  return out;
+}
+
+/** Loose key for Latin text: f/ph, v/w, doubled letters, silent h after consonants. */
+export function latinKey(word: string): string {
+  return normalize(word)
+    .replace(/[^a-z]/g, "")
+    .replace(/ph/g, "f")
+    .replace(/w/g, "v")
+    .replace(/([bcdgjkpt])h/g, "$1")
+    .replace(/ee/g, "i")
+    .replace(/oo/g, "u")
+    .replace(/(.)\1+/g, "$1")
+    .replace(/([^aeiou])e$/, "$1") // English silent e: "phone"
+    .replace(/a$/, "");
+}
+
+const isDevanagari = (s: string) => /[ऀ-ॿ]/.test(s);
+
+/** Comparable key for any word, in either script. */
+export function wordKey(word: string, script: "dev" | "lat"): string {
+  if (script === "dev") return isDevanagari(word) ? devKey(word) : "";
+  return latinKey(isDevanagari(word) ? toLatin(word) : word);
+}
+
+/** Levenshtein distance over code points. */
+export function editDistance(a: string, b: string): number {
+  const x = [...a];
+  const y = [...b];
+  if (!x.length) return y.length;
+  if (!y.length) return x.length;
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= y.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[y.length];
+}
+
+/** How far a near miss may be and still count as "close": about a third of the word. */
+export function closeLimit(keyLength: number): number {
+  return Math.max(1, Math.floor(keyLength / 3));
+}
+
+/** Spans of 1..n consecutive words from a transcript. */
+function windows(text: string, maxWords: number): string[] {
+  const words = normalize(text).split(" ").filter(Boolean);
+  const out: string[] = [];
+  for (let size = 1; size <= maxWords; size++) {
+    for (let i = 0; i + size <= words.length; i++) out.push(words.slice(i, i + size).join(" "));
+  }
+  return out;
+}
+
+export interface Target {
+  text: string;
+  /** Other accepted ways of saying it (चाय / चहा / chai). */
+  variants?: string[];
+}
+
+/**
+ * Compares every alternative the recognizer offered against the target and its
+ * variants. "match" as soon as any span of any alternative has the same key;
+ * otherwise "close" if a span is within closeLimit(); otherwise "no".
+ */
+export function matchUtterance(alternatives: string[], target: Target): MatchResult {
+  const forms = [target.text, ...(target.variants ?? [])].map((f) => f.trim()).filter(Boolean);
+  const heardAny = alternatives.map((a) => a.trim()).filter(Boolean);
+  if (!heardAny.length) return { verdict: "no", heard: "", distance: Infinity };
+
+  let best: MatchResult = { verdict: "no", heard: heardAny[0], distance: Infinity };
+  for (const alt of heardAny) {
+    for (const form of forms) {
+      const maxWords = normalize(form).split(" ").length;
+      for (const span of windows(alt, maxWords)) {
+        for (const script of ["dev", "lat"] as const) {
+          const a = wordKey(form, script);
+          const b = wordKey(span, script);
+          if (!a || !b) continue;
+          const d = editDistance(a, b);
+          if (d === 0) return { verdict: "match", heard: alt, distance: 0 };
+          if (d < best.distance) {
+            best = { verdict: d <= closeLimit([...a].length) ? "close" : "no", heard: alt, distance: d };
+          }
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * The first akshara of a word (consonant cluster plus its vowel sign), used as
+ * the "first sound" cue: "चश्मा" → "च", "स्टूल" → "स्टू", "आम" → "आ".
+ */
+export function firstAkshara(word: string): string {
+  const chars = [...word.normalize("NFC").trim()];
+  if (!chars.length) return "";
+  if (!isDevanagari(chars[0])) return chars[0].toUpperCase();
+  let out = chars[0];
+  let i = 1;
+  while (i < chars.length) {
+    const c = chars[i];
+    if (c === "्" && chars[i + 1]) {
+      out += c + chars[i + 1];
+      i += 2;
+    } else if (/[़ा-ौँ-ः]/.test(c)) {
+      out += c;
+      i++;
+    } else break;
+  }
+  return out;
+}

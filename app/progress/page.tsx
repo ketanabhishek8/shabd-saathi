@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useProfile } from "../components/useProfile";
+import { Spark } from "../components/Spark";
+import { allAttempts, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
+import { attemptsCsv, wordStats, type WordStat } from "@/lib/stats";
+import { LEVELS } from "@/lib/levels";
+import { wisprAvailable } from "@/lib/stt";
+import { t } from "@/lib/i18n";
+import type { Attempt, SessionRecord, Word } from "@/lib/types";
+
+export default function Progress() {
+  const { profile } = useProfile();
+  const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [stats, setStats] = useState<WordStat[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [words, setWords] = useState<Map<string, Word>>(new Map());
+  const [wispr, setWispr] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
+
+  useEffect(() => {
+    Promise.all([allSessions(), allAttempts(), allWords()]).then(([s, a, w]) => {
+      setSessions(s);
+      setAttempts(a);
+      setWords(new Map(w.map((x) => [x.id, x])));
+      setStats(wordStats(w, a));
+    });
+    Promise.all([wisprAvailable(), getMeta<boolean>("preferWispr")]).then(([available, on]) => setWispr({ available, on: Boolean(on) }));
+  }, []);
+
+  if (!profile) return <main className="wrap" />;
+  const lang = profile.lang;
+  const mr = lang === "mr";
+  const weekAgo = Date.now() - 7 * 86_400_000;
+  const week = sessions.filter((s) => s.startedAt >= weekAgo);
+  const minutes = Math.round(week.reduce((m, s) => m + (s.endedAt - s.startedAt), 0) / 60000);
+  const mastered = stats.filter((s) => s.recent.slice(-2).every((v) => v === 0) && s.recent.length >= 2).length;
+
+  function downloadCsv() {
+    const blob = new Blob(["﻿" + attemptsCsv(attempts, words)], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `shabd-saathi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  async function startOver() {
+    if (!confirm(mr ? "या फोनवरचा सगळा डेटा कायमचा पुसायचा?" : "इस फ़ोन का सारा डेटा हमेशा के लिए मिटाना है?")) return;
+    await wipeAll();
+    location.href = "/setup";
+  }
+
+  return (
+    <main className="wrap stack">
+      <h1>{t("progress", lang)}</h1>
+      <section className="stats">
+        <div className="card stat">
+          <span className="muted">{t("level", lang)}</span>
+          <b>{profile.level} / {LEVELS.length}</b>
+          <small>{LEVELS[profile.level - 1].name[lang]}</small>
+        </div>
+        <div className="card stat">
+          <span className="muted">{mr ? "या आठवड्यात" : "इस हफ़्ते"}</span>
+          <b>{week.length}</b>
+          <small>{mr ? "सराव" : "अभ्यास"} · {minutes} min</small>
+        </div>
+        <div className="card stat">
+          <span className="muted">{mr ? "पक्के झालेले शब्द" : "पक्के हुए शब्द"}</span>
+          <b>{mastered}</b>
+          <small>{mr ? "शेवटचे 2 वेळा स्वतः" : "पिछली 2 बार खुद बोले"}</small>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>{mr ? "शब्दवार प्रगती" : "शब्द-दर-शब्द प्रगति"}</h2>
+        {stats.length === 0 ? (
+          <p className="muted">{mr ? "अजून सराव झालेला नाही." : "अभी तक कोई अभ्यास नहीं हुआ।"}</p>
+        ) : (
+          <table>
+            <thead>
+              <tr><th>{t("word", lang)}</th><th>{mr ? "स्वतः" : "खुद"}</th><th>{mr ? "शेवटचे प्रयत्न" : "पिछली कोशिशें"}</th></tr>
+            </thead>
+            <tbody>
+              {stats.map((s) => (
+                <tr key={s.word.id}>
+                  <td><b>{s.word.text}</b> <small>L{s.word.level}</small></td>
+                  <td>{s.alone}/{s.tries}</td>
+                  <td><Spark values={s.recent} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>{mr ? "मागचे सराव" : "पिछले अभ्यास"}</h2>
+        <table>
+          <tbody>
+            {[...sessions].reverse().slice(0, 20).map((s) => (
+              <tr key={s.id}>
+                <td>{new Date(s.startedAt).toLocaleDateString(mr ? "mr-IN" : "hi-IN", { day: "numeric", month: "short" })}</td>
+                <td>L{s.level}</td>
+                <td>{s.report.trainedAlone}/{s.report.trainedN}</td>
+                <td><Link href={`/practice/summary?id=${s.id}`}>{mr ? "अहवाल" : "रिपोर्ट"}</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="row">
+        <Link className="btn primary" href="/report">{t("report", lang)}</Link>
+        <button onClick={downloadCsv} disabled={!attempts.length}>CSV</button>
+      </section>
+
+      <section className="card stack">
+        <h2>{mr ? "सेटिंग" : "सेटिंग"}</h2>
+        <label className="row" style={{ fontWeight: 400 }}>
+          <input
+            type="checkbox"
+            style={{ width: 24, height: 24 }}
+            disabled={!wispr.available}
+            checked={wispr.on}
+            onChange={async (e) => {
+              await setMeta("preferWispr", e.target.checked);
+              setWispr({ ...wispr, on: e.target.checked });
+            }}
+          />
+          <span>
+            Wispr Flow {mr ? "आवाज ओळख वापरा" : "आवाज़ पहचान इस्तेमाल करें"}{" "}
+            <small>{wispr.available ? "" : "(key not set)"}</small>
+          </span>
+        </label>
+        <p className="muted">
+          {mr
+            ? "नाहीतर ब्राउझरची स्वतःची आवाज ओळख वापरली जाते (Chrome मध्ये जमेल तिथे फोनवरच)."
+            : "वरना ब्राउज़र की अपनी आवाज़ पहचान इस्तेमाल होती है (Chrome में जहाँ हो सके, फ़ोन पर ही)।"}
+        </p>
+        <button className="ghost" onClick={startOver}>{mr ? "सगळं पुसून नव्याने सुरू करा" : "सब मिटाकर नए सिरे से शुरू करें"}</button>
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,98 @@
+// The cue engine for one word: a small state machine, with no browser code, so
+// it can be tested on its own.
+//
+// Order of help (an increasing cueing hierarchy, as used in naming therapy):
+//   level 0  the photo alone            – "said alone"
+//   level 1  the sentence to complete   – a meaning cue
+//   level 2  the first sound (akshara)  – a sound cue
+//   level 3  hearing the whole word     – then the patient repeats it
+// If it still isn't said after level 3, the outcome is 4 ("not said").
+// The patient always tries before the next cue: retrieval first, help second.
+
+import type { ErrorType } from "./types";
+import type { Verdict } from "./match";
+
+export const MAX_CUE = 3;
+export const NOT_SAID = 4;
+
+export type Mode = "carer" | "solo";
+
+export type Phase =
+  | { kind: "listening"; cue: number } // waiting for the patient at this cue level
+  | { kind: "cueing"; cue: number } // showing/playing the cue for this level
+  | { kind: "done"; outcome: number; source: "speech" | "carer" | "unsure" | "skipped" };
+
+export interface WordState {
+  mode: Mode;
+  phase: Phase;
+  /** First thing heard and what kind of mistake it was, for the report. */
+  firstHeard?: string;
+  firstError?: ErrorType;
+  /** ms from start to the correct answer, when speech decided it. */
+  latencyMs?: number;
+  startedAt: number;
+}
+
+export type WordEvent =
+  | { type: "heard"; verdict: Verdict; heard: string; error?: ErrorType; at: number }
+  | { type: "silence"; at: number } // the listening window ended with nothing usable
+  | { type: "cueShown" } // the cue finished playing; listen again
+  | { type: "carer"; correct: boolean; at: number }
+  | { type: "skip" };
+
+export function startWord(mode: Mode, now: number): WordState {
+  return { mode, phase: { kind: "listening", cue: 0 }, startedAt: now };
+}
+
+function failAt(state: WordState, cue: number, heard: string | undefined, error: ErrorType | undefined): WordState {
+  const first = state.phase.kind === "listening" && cue === 0 && state.firstError === undefined;
+  const base: WordState = first ? { ...state, firstHeard: heard, firstError: error } : state;
+  if (cue >= MAX_CUE) {
+    // In solo mode nobody can confirm, so an unclear last try is "unsure", for the carer to review.
+    const source = state.mode === "solo" && error === "phonemic" ? "unsure" : "speech";
+    return { ...base, phase: { kind: "done", outcome: NOT_SAID, source } };
+  }
+  return { ...base, phase: { kind: "cueing", cue: cue + 1 } };
+}
+
+export function reduceWord(state: WordState, event: WordEvent): WordState {
+  const { phase } = state;
+  if (phase.kind === "done") return state;
+
+  if (event.type === "skip") {
+    // A skipped word (blurry photo, wrong word) is not practice: it isn't logged or scheduled.
+    return { ...state, phase: { kind: "done", outcome: NOT_SAID, source: "skipped" } };
+  }
+
+  if (event.type === "carer") {
+    if (state.mode === "solo") return state; // no carer buttons in solo mode
+    const cue = phase.cue;
+    if (event.correct) return { ...state, phase: { kind: "done", outcome: cue, source: "carer" } };
+    // "Not right": count it as a miss at this level and move to the next cue.
+    if (phase.kind === "cueing") return state; // the cue is still playing
+    // Without speech we don't know what kind of mistake it was, so none is recorded.
+    return failAt(state, cue, state.firstHeard, state.firstError);
+  }
+
+  if (event.type === "cueShown") {
+    return phase.kind === "cueing" ? { ...state, phase: { kind: "listening", cue: phase.cue } } : state;
+  }
+
+  if (phase.kind !== "listening") return state;
+
+  if (event.type === "silence") return failAt(state, phase.cue, undefined, "none");
+
+  // event.type === "heard"
+  if (event.verdict === "match") {
+    const latencyMs = phase.cue === 0 ? event.at - state.startedAt : undefined;
+    return { ...state, latencyMs, phase: { kind: "done", outcome: phase.cue, source: "speech" } };
+  }
+  return failAt(state, phase.cue, event.heard, event.error ?? (event.verdict === "close" ? "phonemic" : "other"));
+}
+
+/** Plain-language name of each outcome, for reports. */
+export const OUTCOME_LABEL = {
+  hi: ["खुद बोला", "वाक्य से बोला", "पहली आवाज़ से बोला", "सुनकर दोहराया", "नहीं बोल पाए"],
+  mr: ["स्वतः बोलले", "वाक्यावरून बोलले", "पहिल्या आवाजावरून बोलले", "ऐकून म्हटले", "बोलता आले नाही"],
+  en: ["Said alone", "After sentence cue", "After first sound", "Repeated after hearing", "Not said"],
+} as const;
