@@ -9,16 +9,16 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 | # | What the standard says | Source | App today | Status |
 |---|---|---|---|---|
 | C1 | Speech and language therapy helps functional communication after stroke (vs no therapy). Higher dose and intensity help more, but very intensive programmes (up to 15 h/week) see more people drop out. | Cochrane review, Brady et al. 2016 (57 trials, 3,002 people) | Practice is short and daily by design (about 10 minutes, 6–12 words). | ✅ |
-| C2 | The biggest language gains go with **about 20–50 hours in total**, **2–4 hours a week**, spread over **3–5 days a week**. Therapy that is **functionally tailored with prescribed home practice** did best. | RELEASE Collaboration, *Stroke* 2022 (individual data from many trials) | Home practice of personally relevant words ✅. The app doesn't show days practised per week or total hours against these targets. | 🟡 |
+| C2 | The biggest language gains go with **about 20–50 hours in total**, **2–4 hours a week**, spread over **3–5 days a week**. Therapy that is **functionally tailored with prescribed home practice** did best. | RELEASE Collaboration, *Stroke* 2022 (individual data from many trials) | Home practice of personally relevant words, and the Progress page and therapist report now show practice days this week (target 3–5), minutes this week and total hours (20–50 h band). | ✅ |
 | C3 | Offer **practice-based digital therapy** alongside social and participation activities; therapy should continue as long as people keep making meaningful gains. | National Clinical Guideline for Stroke, UK & Ireland 2023 | That's exactly the app's role. It has no expiry, and levels keep moving. | ✅ |
 | C4 | Computerised aphasia treatment is a **supplement** to traditional therapy, not a replacement (Class 2b). | AHA/ASA Adult Stroke Rehabilitation guideline 2026 | Shown everywhere as "a practice tool to use alongside a speech therapist". | ✅ |
-| C5 | **Supported communication / communication partner training** for families is recommended alongside therapy. | AHA/ASA 2026; Kagan, Supported Conversation for Adults with Aphasia (SCA) | The carer is built into every session, but the app doesn't **teach** the carer how to support conversation (wait, don't finish sentences, acknowledge competence). | 🟡 |
+| C5 | **Supported communication / communication partner training** for families is recommended alongside therapy. | AHA/ASA 2026; Kagan, Supported Conversation for Adults with Aphasia (SCA) | The carer is in every session, and a **guide for the family** based on Supported Conversation (give time, don't finish the word, praise attempts, talk to them as an adult) is shown before the first session. | ✅ |
 | C6 | Services should be **culturally appropriate and personally relevant**. | Aphasia United Best Practice Recommendations (2017, 10 statements, 500+ experts) | Hindi, Marathi and English; the family's own photos and words; Indian everyday objects. | ✅ |
-| C7 | Refer people with aphasia to a speech-language pathologist **early and repeatedly**. | Indian Academy of Neurology expert group (Pauranik et al. 2019); ICMR stroke workflow lists speech therapy in rehab | The app flags "show this to the therapist" after 3 sessions with nothing said alone, but it doesn't help families **find** a speech therapist. | 🟡 |
+| C7 | Refer people with aphasia to a speech-language pathologist **early and repeatedly**. | Indian Academy of Neurology expert group (Pauranik et al. 2019); ICMR stroke workflow lists speech therapy in rehab | The home screen, the family guide and any report that flags "show the therapist" link to ISHA, the RCI register and AIISH. | ✅ |
 | C8 | Aim for **mixed receptive and expressive** therapy; comprehension gains need more practice than expression gains. | RELEASE 2022 | Expressive only (saying words). There's no comprehension task such as "point to the picture you hear". | ❌ |
-| C9 | Up to about **70% of people with aphasia experience depression**, which lowers adherence. | Studies summarised in ADaPT and adherence research | No mood check; the report can't spot a low mood pattern for the therapist. | ❌ |
+| C9 | Up to about **70% of people with aphasia experience depression**, which lowers adherence. | Studies summarised in ADaPT and adherence research | A **mood check** after each session (good / okay / low). If 2 of the last 3 are low, the app suggests telling the doctor or therapist. Mood appears in the therapist report. It doesn't screen for depression. | ✅ |
 | C10 | Adherence to home practice improves with **goal setting, feedback and positive reinforcement**, and with therapist support. | Big CACTUS adherence study (Harrison et al. 2020); adherence reviews | Feedback and praise after each word ✅, a report after each session ✅, levels as visible goals ✅. No personal goal ("what do you most want to say?"). | 🟡 |
-| C11 | Choosing the **therapy language** for multilingual patients needs guidance; treatment in one language may or may not carry over to the other. | Indian Academy of Neurology expert group; Kannada–English study (*Frontiers in Psychology* 2014) | The carer picks one language, and other-language words can be accepted as variants (चाय / चहा / chai). No guidance on which language to choose. | 🟡 |
+| C11 | Choosing the **therapy language** for multilingual patients needs guidance; treatment in one language may or may not carry over to the other. | Indian Academy of Neurology expert group; Kannada–English study (*Frontiers in Psychology* 2014) | The carer picks one language, other-language words can count (चाय / चहा / chai), and setup advises "the language they spoke most before the stroke". | ✅ |
 
 ## 2. Therapy methods (anomia treatment)
 
@@ -37,13 +37,13 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 |---|---|---|---|---|
 | D1 | Aphasia-friendly information: short sentences, everyday words, **large sans-serif type**, key words in bold, lots of white space, **photographs** preferred. | Stroke Association Accessible Information Guidelines; Herbert, Haw & Gregory | Mukta (sans-serif) at 18–19 px body, huge cue letters, real photos, one item per screen. | ✅ |
 | D2 | Touch targets at least 24×24 CSS px (AA), ideally 44×44 (AAA); visible keyboard focus. | WCAG 2.2 (2.5.8, 2.4.13) | Buttons are 50–68 px tall; marigold focus ring on everything. | ✅ |
-| D3 | Give the person **time**: don't rush or finish their words. | Kagan SCA; Aphasia United | Fixed 8-second listening window; no "more time" setting. | 🟡 |
+| D3 | Give the person **time**: don't rush or finish their words. | Kagan SCA; Aphasia United | The family guide says to wait at least 10 seconds, and the listening time can be set to 8, 15 or 25 seconds. | ✅ |
 
 ## 4. Privacy, regulation and evidence
 
 | # | Standard | Source | App today | Status |
 |---|---|---|---|---|
-| R1 | Personal data needs a clear **notice and consent**, plus rights to access and erase it. Health data is personal data. | Digital Personal Data Protection Act 2023 and 2025 Rules (India) | Data never leaves the device ✅; "erase everything" ✅; CSV export (access) ✅. No explicit consent step at setup. | 🟡 |
+| R1 | Personal data needs a clear **notice and consent**, plus rights to access and erase it. Health data is personal data. | Digital Personal Data Protection Act 2023 and 2025 Rules (India) | Data never leaves the device; setup shows a **data notice** (what's stored, where, Chrome speech, erasing) that the carer must accept, saved with a timestamp; "erase everything" and CSV export cover the rights to erase and access. | ✅ |
 | R2 | Software with a medical purpose that refers to a disease is **medical device software**. General-wellness apps must not refer to diseases or support clinical decisions. | CDSCO Guidance on Medical Device Software under MDR 2017 (final 2026) | The app names aphasia and stroke, so a commercial launch would need CDSCO classification (likely low-risk Class A/B). It makes no diagnostic claims, and all reports say "practice summary, not assessment". | 🟡 |
 | R3 | Digital health technologies that **deliver interventions** (NICE tier C) must show effectiveness evidence before commissioning. | NICE Evidence Standards Framework 2022 | Built on published evidence, but the app itself hasn't been evaluated. Needs a pilot with patients and a therapist. | ❌ |
 | R4 | Data security for health information. | DPDP Act security duties; OWASP basics | On-device only, CSP and security headers, no secrets in the code, rate-limited speech route. | ✅ |
@@ -52,16 +52,12 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 
 **Already in line with the evidence:** retrieval-first practice, spacing, cueing hierarchy, personal words, measuring untrained words, culturally relevant content in Indian languages, "supplement, not replacement", aphasia-friendly design, on-device privacy.
 
-**Gaps, in order of value for effort:**
-1. **Carer guide based on Supported Conversation** (C5, D3): a short screen before the first session (wait 10 seconds, don't finish the word, praise attempts, use gestures and writing), plus a "more time" setting.
-2. **Dose tracking against RELEASE** (C2): days practised this week (target 3–5), minutes this week (target 2–4 h including other therapy) and total hours (20–50 h band) on the Progress page and in the therapist report.
-3. **Mood check after each session** (C9): three faces, logged, with a gentle prompt to the therapist if low mood repeats.
-4. **Consent notice at setup** (R1): what's stored, where, and how to erase it.
-5. **Help finding a speech therapist** (C7): a link to the Indian Speech and Hearing Association directory and nearby options.
-6. **Language-choice guidance** (C11): at setup, "choose the language they used most before the stroke".
-7. **"Describe it" semantic step** (M4): SFA-style questions as part of the first cue.
-8. **Comprehension practice** (C8): "point to the photo you hear".
-9. **Pilot evaluation** (R3) and **CDSCO classification** (R2): needed before a real launch, not for a prototype.
+**Done on 29 Nov 2026:** the family guide and wait setting, dose tracking, mood check, data notice and consent, links to find a speech therapist, and language advice.
+
+**Gaps that remain, in order of value for effort:**
+1. **"Describe it" semantic step** (M4): SFA-style questions as part of the first cue.
+2. **Comprehension practice** (C8): "point to the photo you hear".
+3. **Pilot evaluation** (R3) and **CDSCO classification** (R2): needed before a real launch, not for a prototype.
 
 ## Sources
 

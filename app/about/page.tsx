@@ -33,7 +33,7 @@ export default function About() {
         </li>
       </ul>
 
-      <h2>Privacy</h2>
+      <h2 id="privacy">Privacy</h2>
       <p>
         Photos, recordings and results are stored only in this browser on this device. There is no account and no server
         database. In Chrome, speech recognition may be processed by Google&apos;s service unless on-device recognition is

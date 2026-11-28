@@ -31,7 +31,7 @@ Without Docker:
 ```bash
 npm install
 npm run build && npm start   # http://localhost:3000
-npm test                     # 35 unit tests
+npm test                     # 42 unit tests
 ```
 
 ### Optional: Wispr Flow speech recognition
@@ -53,6 +53,18 @@ We deliberately **don't** send the expected word to the recognizer as a hint. Hi
 | Storage | `lib/db.ts` | IndexedDB on the device. No account, no server database |
 
 **Speed.** Every page loads at most 117 KB of JavaScript. Photos are resized to 800 px WebP and recordings are ≤3 s Opus clips. The next word is preloaded, and a correct word is accepted from interim results the moment it's heard. A service worker lets the app open offline.
+
+## Built to published standards
+
+[docs/STANDARDS.md](docs/STANDARDS.md) maps the app against 24 published standards for aphasia care, therapy methods, aphasia-friendly design and Indian privacy and device rules (Cochrane 2016, RELEASE 2022, the UK & Ireland stroke guideline 2023, AHA/ASA 2026, Aphasia United, the Indian Academy of Neurology, WCAG 2.2, the DPDP Act 2023 and CDSCO's 2026 guidance on medical device software). 17 are met, 5 are partly met and 2 are open, with a source for each.
+
+Following those standards, the app also includes:
+- **a guide for the family** based on Supported Conversation for Adults with Aphasia, and a choice of 8, 15 or 25 seconds of waiting time;
+- **practice-dose tracking** against RELEASE (3–5 days a week, 2–4 hours a week, 20–50 hours in total);
+- **a mood check** after each session, with a prompt to tell the doctor or therapist if low mood keeps coming up;
+- **a data notice and consent** at setup (DPDP Act 2023);
+- **links to find a speech therapist** (ISHA, RCI, AIISH);
+- **advice on choosing the practice language**.
 
 ## The research behind the design
 

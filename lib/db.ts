@@ -105,6 +105,12 @@ export async function getSession(id: string): Promise<SessionRecord | undefined>
   return (await db()).get("sessions", id);
 }
 
+export async function saveMood(sessionId: string, mood: 1 | 2 | 3): Promise<void> {
+  const d = await db();
+  const s = await d.get("sessions", sessionId);
+  if (s) await d.put("sessions", { ...s, mood });
+}
+
 export async function sessionAttempts(sessionId: string): Promise<Attempt[]> {
   return (await db()).getAllFromIndex("attempts", "sessionId", sessionId);
 }

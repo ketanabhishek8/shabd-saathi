@@ -5,6 +5,7 @@
 // The carer can always overrule the recognizer with सही / नहीं.
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useProfile } from "../components/useProfile";
 import { Picture } from "../components/Picture";
@@ -18,9 +19,9 @@ import { MAX_LEVEL } from "@/lib/levels";
 import { pickEngine, type Engine } from "@/lib/stt";
 import { playUrl, speak } from "@/lib/media";
 import { blank, pick, t } from "@/lib/i18n";
+import { DEFAULT_WAIT } from "@/lib/guide";
 import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
 
-const LISTEN_MS = 8000;
 
 type Notice = "" | "carerOnly" | "micDenied";
 
@@ -42,6 +43,8 @@ export default function Practice() {
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState<Notice>("");
   const [flash, setFlash] = useState(false);
+  const [listenMs, setListenMs] = useState(DEFAULT_WAIT * 1000);
+  const [guideSeen, setGuideSeen] = useState(true);
   const [state, dispatch] = useReducer(
     (s: WordState | null, e: WordEvent | { type: "reset"; at: number }) =>
       e.type === "reset" ? startWord("carer", e.at) : s ? reduceWord(s, e) : s,
@@ -61,6 +64,8 @@ export default function Practice() {
     if (ready && !profile) router.replace("/setup");
     if (!profile) return;
     planToday(profile).then(setPlan);
+    getMeta<number>("waitSeconds").then((w) => w && setListenMs(w * 1000));
+    getMeta<boolean>("guideSeen").then((seen) => setGuideSeen(Boolean(seen)));
     allWords().then((w) => (words.current = w));
   }, [ready, profile, router]);
 
@@ -116,7 +121,7 @@ export default function Practice() {
     const cue = state.phase.cue;
     setListening(true);
     engine.current
-      .listen({ lang, windowMs: LISTEN_MS, onHeard: (alts, final) => onHeard(alts, final, cue) })
+      .listen({ lang, windowMs: listenMs, onHeard: (alts, final) => onHeard(alts, final, cue) })
       .then((end) => {
         if (!live) return;
         setListening(false);
@@ -131,7 +136,7 @@ export default function Practice() {
       engine.current?.cancel();
       setListening(false);
     };
-  }, [started, state, lang, onHeard]);
+  }, [started, state, lang, onHeard, listenMs]);
 
   // Playing cues.
   useEffect(() => {
@@ -273,6 +278,13 @@ export default function Practice() {
               "Show the patient the photo and let them find the word themselves. Help comes only when needed. If the app mishears, use the buttons below.",
             )}
           </p>
+          {!guideSeen && (
+            <Link href="/guide" className="note" style={{ textDecoration: "none" }}>
+              <b>{pick(lang, "पहली बार? पहले 8 छोटे सुझाव पढ़िए", "पहिल्यांदा? आधी 8 छोट्या सूचना वाचा", "First time? Read 8 short tips first")}</b>
+              <br />
+              {pick(lang, "साथ अभ्यास कैसे करें, 2 मिनट में", "सोबत सराव कसा करायचा, 2 मिनिटांत", "How to practise together, in 2 minutes")}
+            </Link>
+          )}
           <button className="primary big" onClick={begin}>{t("start", lang)}</button>
           <button className="ghost" onClick={() => router.push("/")}>{pick(lang, "वापस", "मागे", "Back")}</button>
         </div>

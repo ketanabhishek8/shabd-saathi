@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
+import { DoseCard } from "../components/DoseCard";
+import { summariseDose } from "@/lib/dose";
 import { allAttempts, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
@@ -71,6 +73,8 @@ export default function Progress() {
           <small>{pick(lang, "पिछली 2 बार खुद बोले", "शेवटचे 2 वेळा स्वतः", "said alone the last 2 times")}</small>
         </div>
       </section>
+
+      <DoseCard dose={summariseDose(sessions)} lang={lang} />
 
       <section className="card">
         <h2>{pick(lang, "शब्द-दर-शब्द प्रगति", "शब्दवार प्रगती", "Progress by word")}</h2>

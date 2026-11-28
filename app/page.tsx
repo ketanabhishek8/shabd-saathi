@@ -100,6 +100,8 @@ export default function Home() {
       <section className="links">
         <Link className="btn" href="/words/edit">+ {t("addWord", lang)}</Link>
         <Link className="btn" href="/report">{t("report", lang)}</Link>
+        <Link className="btn" href="/guide">{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Tips for practising together")}</Link>
+        <Link className="btn" href="/guide#therapist">{pick(lang, "स्पीच थेरेपिस्ट ढूँढें", "स्पीच थेरपिस्ट शोधा", "Find a speech therapist")}</Link>
       </section>
       <p className="muted">{t("disclaimer", lang)}</p>
     </main>

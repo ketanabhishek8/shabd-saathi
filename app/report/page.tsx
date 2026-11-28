@@ -9,6 +9,7 @@ import { Spark } from "../components/Spark";
 import { allAttempts, allSessions, allWords } from "@/lib/db";
 import { minutesLabel, pool, wordStats, type Pooled, type WordStat } from "@/lib/stats";
 import { OUTCOME_LABEL } from "@/lib/session";
+import { summariseDose, totalHoursLabel, weekMinutesLabel, type DoseSummary } from "@/lib/dose";
 import { LEVELS } from "@/lib/levels";
 import type { SessionRecord } from "@/lib/types";
 
@@ -20,12 +21,14 @@ export default function Report() {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [pooled, setPooled] = useState<Pooled | null>(null);
   const [stats, setStats] = useState<WordStat[]>([]);
+  const [dose, setDose] = useState<DoseSummary | null>(null);
 
   useEffect(() => {
     const since = Date.now() - DAYS * 86_400_000;
     Promise.all([allSessions(), allAttempts(), allWords()]).then(([s, a, w]) => {
       const recent = a.filter((x) => x.at >= since);
       setSessions(s.filter((x) => x.startedAt >= since));
+      setDose(summariseDose(s));
       setPooled(pool(recent));
       setStats(wordStats(w, recent));
     });
@@ -65,6 +68,20 @@ export default function Report() {
         </div>
       </section>
 
+      {dose && (
+        <section className="card stack">
+          <h2>Practice dose</h2>
+          <p>
+            In-app practice: <b>{dose.daysThisWeek} days</b> this week (Mon–Sun), <b>{weekMinutesLabel(dose)}</b> this week,{" "}
+            <b>{totalHoursLabel(dose)}</b> in total.
+          </p>
+          <p className="muted">
+            For reference, the RELEASE Collaboration (Stroke, 2022) associated the largest language gains with 20–50 h of
+            therapy in total, 2–4 h a week, over 3–5 days a week, including therapist-led sessions.
+          </p>
+        </section>
+      )}
+
       <section className="card stack">
         <h2>Cue level needed (trained items)</h2>
         <div className="bars">
@@ -103,7 +120,7 @@ export default function Report() {
       <section className="card">
         <h2>Sessions</h2>
         <table>
-          <thead><tr><th>Date</th><th>Level</th><th>Unaided</th><th>Median latency</th><th>Trend vs last 3</th></tr></thead>
+          <thead><tr><th>Date</th><th>Level</th><th>Unaided</th><th>Median latency</th><th>Trend vs last 3</th><th>Mood (carer)</th></tr></thead>
           <tbody>
             {sessions.map((s) => (
               <tr key={s.id}>
@@ -112,6 +129,7 @@ export default function Report() {
                 <td>{s.report.trainedAlone}/{s.report.trainedN}</td>
                 <td>{s.report.medianLatencyMs === null ? "—" : `${(s.report.medianLatencyMs / 1000).toFixed(1)} s`}</td>
                 <td>{s.report.trend === "tooEarly" ? "too early" : s.report.trend}</td>
+                <td>{s.mood === 3 ? "good" : s.mood === 2 ? "okay" : s.mood === 1 ? "low / tired" : "—"}</td>
               </tr>
             ))}
           </tbody>

@@ -7,6 +7,8 @@ export interface Profile {
   patientName: string;
   carerName: string;
   lang: Lang;
+  /** When the carer accepted the data notice at setup (DPDP Act 2023). */
+  consentAt?: number;
   /** The highest level unlocked so far (1–5). */
   level: number;
   createdAt: number;
@@ -73,4 +75,6 @@ export interface SessionRecord {
   level: number;
   mode: "carer" | "solo";
   report: import("./analysis").SessionReport;
+  /** How the patient seemed after practice, chosen by the carer: 1 low, 2 okay, 3 good. */
+  mood?: 1 | 2 | 3;
 }

@@ -3,6 +3,7 @@
 import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
+import { TherapistLinks } from "./TherapistLinks";
 import type { SessionReport } from "@/lib/analysis";
 import type { Attempt, Lang, Word } from "@/lib/types";
 
@@ -180,7 +181,12 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
 
       <section className="card stack">
         <h2>{c.next}</h2>
-        {report.tellTherapist && <p className="alert">{c.therapist}</p>}
+        {report.tellTherapist && (
+          <div className="alert stack">
+            <p>{c.therapist}</p>
+            <TherapistLinks lang={lang} />
+          </div>
+        )}
         <p>{c.level[report.levelDecision]}</p>
         {report.focusWords.length > 0 && (
           <p>

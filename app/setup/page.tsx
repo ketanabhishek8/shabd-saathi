@@ -15,13 +15,14 @@ export default function Setup() {
   const [carerName, setCarer] = useState("");
   const [starter, setStarter] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!patientName.trim()) return;
+    if (!patientName.trim() || !agreed) return;
     setBusy(true);
     const now = Date.now();
-    await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now });
+    await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now });
     if (starter) for (const w of starterWords(lang, now)) await saveWord(w);
     router.replace("/words?welcome=1");
   }
@@ -62,6 +63,14 @@ export default function Setup() {
               </button>
             ))}
           </div>
+          <small>
+            {pick(
+              lang,
+              "वह भाषा चुनिए जो वे स्ट्रोक से पहले सबसे ज़्यादा बोलते थे। दूसरी भाषा के शब्द भी सही माने जा सकते हैं।",
+              "स्ट्रोकपूर्वी ते सर्वात जास्त जी भाषा बोलायचे ती निवडा. दुसऱ्या भाषेतले शब्दही बरोबर मानता येतात.",
+              "Choose the language they spoke most before the stroke. Words in another language can still count as right.",
+            )}
+          </small>
         </fieldset>
         <div className="field">
           <label htmlFor="patient">{pick(lang, "मरीज़ का नाम", "रुग्णाचं नाव", "Patient's name")}</label>
@@ -78,7 +87,22 @@ export default function Setup() {
             <small>{pick(lang, "तस्वीरों के साथ, 5 स्तर। बाद में अपने शब्द भी जोड़ सकते हैं।", "फोटोंसह, 5 पातळ्या. नंतर स्वतःचे शब्दही जोडता येतील.", "With photos, in 5 levels. You can add your own words later.")}</small>
           </span>
         </label>
-        <button className="primary big" disabled={busy || !patientName.trim()}>
+        <label className="check-row consent">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required />
+          <span>
+            <b>{pick(lang, "जानकारी के बारे में", "माहितीबद्दल", "About your data")}</b>
+            <small>
+              {pick(
+                lang,
+                "नाम, फ़ोटो, आवाज़ की रिकॉर्डिंग और अभ्यास के नतीजे सिर्फ़ इसी फ़ोन में रहेंगे, किसी सर्वर पर नहीं। Chrome में आवाज़ पहचानने के लिए आवाज़ Google को जा सकती है। आप कभी भी सब मिटा सकते हैं। मैं मरीज़ की ओर से इसके लिए सहमति देता/देती हूँ।",
+                "नाव, फोटो, आवाजाचे रेकॉर्डिंग आणि सरावाचे निकाल फक्त या फोनवर राहतील, कोणत्याही सर्व्हरवर नाही. Chrome मध्ये आवाज ओळखण्यासाठी आवाज Google कडे जाऊ शकतो. तुम्ही कधीही सगळं पुसू शकता. मी रुग्णाच्या वतीने याला संमती देतो/देते.",
+                "Names, photos, voice recordings and practice results stay only on this phone, not on any server. In Chrome, speech may be sent to Google to be recognised. You can erase everything at any time. I agree to this on the patient's behalf.",
+              )}{" "}
+              <a href="/about#privacy">{pick(lang, "और जानें", "अधिक माहिती", "Learn more")}</a>
+            </small>
+          </span>
+        </label>
+        <button className="primary big" disabled={busy || !patientName.trim() || !agreed}>
           {pick(lang, "शुरू करें", "सुरू करा", "Continue")}
         </button>
       </form>

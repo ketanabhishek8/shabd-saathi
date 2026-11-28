@@ -264,3 +264,24 @@ input::placeholder { color: #aaa192; }
 .check-row b { display: block; }
 .check-row small { display: block; }
 .privacy { text-align: center; font-size: 0.9rem; }
+
+/* ---------- guide ---------- */
+.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tips li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 14px 16px; }
+.tips .num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--marigold); color: #fff; }
+.tips b { display: block; font-size: 1.1rem; }
+.tips .muted { display: block; }
+.links-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.dose { display: grid; gap: 14px; }
+.dose-row { display: grid; gap: 6px; }
+.dose-row .top-line { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+.dose-track { height: 12px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; position: relative; }
+.dose-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.dose-band { position: absolute; top: 0; bottom: 0; background: rgba(31, 138, 76, 0.18); border-left: 2px solid var(--ok); border-right: 2px solid var(--ok); }
+.week-days { display: flex; gap: 6px; }
+.week-days i { flex: 1; height: 30px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 0.8rem; color: var(--ink-2); }
+.week-days i.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mood { flex-direction: column; min-height: 96px; font-size: 0.95rem; }
+.mood .face { font-size: 2.2rem; line-height: 1; }
+.mood[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
