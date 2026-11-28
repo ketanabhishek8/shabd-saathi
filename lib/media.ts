@@ -71,14 +71,16 @@ export function playUrl(url: string): Promise<void> {
 }
 
 /** Speaks a short prompt with the browser's voice, if it has one for the language. */
-export function speak(text: string, lang: "hi" | "mr"): Promise<void> {
+export function speak(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
   return new Promise((resolve) => {
     if (typeof speechSynthesis === "undefined") return resolve();
-    const tag = lang === "mr" ? "mr-IN" : "hi-IN";
-    const voices = speechSynthesis.getVoices();
-    const voice =
-      voices.find((v) => v.lang === tag) ??
-      (lang === "mr" ? voices.find((v) => v.lang === "hi-IN") : undefined);
+    const tag = lang === "mr" ? "mr-IN" : lang === "en" ? "en-IN" : "hi-IN";
+    const voices = speechSynthesis.getVoices().map((v) => ({ v, lang: v.lang.replace("_", "-") }));
+    const voice = (
+      voices.find((x) => x.lang === tag) ??
+      (lang === "mr" ? voices.find((x) => x.lang === "hi-IN") : undefined) ??
+      (lang === "en" ? voices.find((x) => x.lang.startsWith("en-")) : undefined)
+    )?.v;
     if (!voice) return resolve(); // no voice: the prompt is shown as text instead
     // Some browsers never fire "end"; don't let that freeze the session.
     setTimeout(resolve, 1500 + text.length * 180);

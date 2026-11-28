@@ -1,6 +1,6 @@
 # Shabd Saathi (शब्द साथी)
 
-**Voice word-practice at home for stroke survivors with aphasia, in Hindi and Marathi.**
+**Voice word-practice at home for stroke survivors with aphasia, in Hindi, Marathi and English.**
 
 After a stroke, many people know what they want to say but can't find the word. This is aphasia. India has an estimated 20 lakh people living with it and only about 2,500 speech therapists and audiologists combined. Most patients get a few hospital sessions, then little or no practice at home.
 
@@ -31,7 +31,7 @@ Without Docker:
 ```bash
 npm install
 npm run build && npm start   # http://localhost:3000
-npm test                     # 32 unit tests
+npm test                     # 35 unit tests
 ```
 
 ### Optional: Wispr Flow speech recognition
@@ -49,7 +49,7 @@ We deliberately **don't** send the expected word to the recognizer as a hint. Hi
 | Spacing | `lib/schedule.ts` | Leitner boxes. Words said alone return after 1 → 2 → 4 → 7 days; words that needed help return tomorrow |
 | Levels | `lib/levels.ts` | 5 levels. 80% said alone over 2 sessions unlocks the next; 40% or less mixes in easier words. All thresholds are in this one file |
 | Analysis | `lib/analysis.ts` | Per-session report: said-alone rate with 95% Wilson interval, cue levels, median response time, error types, untrained check words, a trend vs the last 3 sessions, and when to show the therapist |
-| Speech | `lib/stt.ts` | Browser Web Speech API (`hi-IN` / `mr-IN`, on-device when Chrome supports it), optional Wispr Flow, or carer-only |
+| Speech | `lib/stt.ts` | Browser Web Speech API (`hi-IN` / `mr-IN` / `en-IN`, on-device when Chrome supports it), optional Wispr Flow, or carer-only |
 | Storage | `lib/db.ts` | IndexedDB on the device. No account, no server database |
 
 **Speed.** Every page loads at most 117 KB of JavaScript. Photos are resized to 800 px WebP and recordings are ≤3 s Opus clips. The next word is preloaded, and a correct word is accepted from interim results the moment it's heard. A service worker lets the app open offline.

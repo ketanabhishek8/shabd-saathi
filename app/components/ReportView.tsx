@@ -2,6 +2,7 @@
 
 import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
+import { pick } from "@/lib/i18n";
 import type { SessionReport } from "@/lib/analysis";
 import type { Attempt, Lang, Word } from "@/lib/types";
 
@@ -64,6 +65,34 @@ export const COPY = {
     words: "शब्दवार",
     home: "मुख्य पानावर जा",
   },
+  en: {
+    title: "Today's practice: analysis",
+    alone: "Said alone (no help)",
+    help: "How much help was needed",
+    speed: "Time to answer (median)",
+    errors: "Kind of mistake on the first try",
+    errNames: { none: "Said nothing", phonemic: "Similar sound", semantic: "Related word", other: "Something else" },
+    probes: "Check words (not practised)",
+    trend: "Compared with the last 3 sessions",
+    trendText: {
+      improving: "Improving, by more than chance would explain.",
+      slipping: "Lower today, by more than chance would explain. Watch for tiredness, sleep or medicines.",
+      steady: "About the same. With this many words, a small change could be chance.",
+      tooEarly: "At least 3 earlier sessions are needed before comparing.",
+    },
+    next: "What to do next",
+    level: {
+      up: "Well done! The next level is unlocked.",
+      stay: "Keep practising at this level.",
+      easeOff: "Next time some easier words will be mixed in, to keep confidence up.",
+      tooFew: "The level will be decided after 2 sessions.",
+    },
+    focus: "Practise these words more",
+    therapist: "No word was said alone in 3 sessions in a row. Please show this report to the speech therapist.",
+    carer: "Decided by you with the buttons",
+    words: "Word by word",
+    home: "Go home",
+  },
 };
 
 export function ReportView({ report, lang, attempts, words }: { report: SessionReport; lang: Lang; attempts: Attempt[]; words: Map<string, Word> }) {
@@ -84,7 +113,7 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
           <span className="muted">{c.speed}</span>
           <b>{report.medianLatencyMs === null ? "—" : `${(report.medianLatencyMs / 1000).toFixed(1)} s`}</b>
           <small>
-            {LEVELS[report.level - 1].name[lang]} · {lang === "mr" ? "सरासरी मदत" : "औसत मदत"} {report.meanCue.toFixed(1)} / 4
+            {LEVELS[report.level - 1].name[lang]} · {pick(lang, "औसत मदत", "सरासरी मदत", "avg help")} {report.meanCue.toFixed(1)} / 4
           </small>
         </div>
       </section>
@@ -121,9 +150,7 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
           <h2>{c.probes}</h2>
           <p>
             <b>{report.probeAlone}/{report.probeN}</b>{" "}
-            {lang === "mr"
-              ? "स्वतः बोलले. सराव केलेले शब्द सुधारले आणि हे नाही, तर सुधारणा सरावामुळे आहे, पण अजून इतर शब्दांपर्यंत पोचलेली नाही."
-              : "खुद बोले। अगर अभ्यास वाले शब्द सुधरें और ये नहीं, तो सुधार अभ्यास से है, पर अभी दूसरे शब्दों तक नहीं पहुँचा।"}
+            {pick(lang, "खुद बोले। अगर अभ्यास वाले शब्द सुधरें और ये नहीं, तो सुधार अभ्यास से है, पर अभी दूसरे शब्दों तक नहीं पहुँचा।", "स्वतः बोलले. सराव केलेले शब्द सुधारले आणि हे नाही, तर सुधारणा सरावामुळे आहे, पण अजून इतर शब्दांपर्यंत पोचलेली नाही.", "said alone. If practised words improve and these don't, the gain comes from practice and hasn't carried over to other words yet.")}
           </p>
         </section>
       )}
@@ -133,7 +160,7 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
         <p>{c.trendText[report.trend]}</p>
         {report.baselineRate !== null && (
           <p className="muted">
-            {lang === "mr" ? "आधीचं सरासरी" : "पहले का औसत"}: {pct(report.baselineRate)} → {lang === "mr" ? "आज" : "आज"}: {pct(report.aloneRate)}
+            {pick(lang, "पहले का औसत", "आधीचं सरासरी", "Earlier average")}: {pct(report.baselineRate)} → {pick(lang, "आज", "आज", "today")}: {pct(report.aloneRate)}
           </p>
         )}
       </section>

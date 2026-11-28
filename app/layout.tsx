@@ -5,7 +5,7 @@ import { RegisterSW } from "./components/RegisterSW";
 
 export const metadata: Metadata = {
   title: "Shabd Saathi · शब्द साथी",
-  description: "Voice word-practice at home for stroke survivors with aphasia, in Hindi and Marathi.",
+  description: "Voice word-practice at home for stroke survivors with aphasia, in Hindi, Marathi and English.",
   manifest: "/manifest.webmanifest",
 };
 

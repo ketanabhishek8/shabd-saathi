@@ -197,7 +197,8 @@ export function matchUtterance(alternatives: string[], target: Target): MatchRes
 export function firstAkshara(word: string): string {
   const chars = [...word.normalize("NFC").trim()];
   if (!chars.length) return "";
-  if (!isDevanagari(chars[0])) return chars[0].toUpperCase();
+  // English: the opening consonants plus the first vowel ("phone" → "pho", "tea" → "te").
+  if (!isDevanagari(chars[0])) return (word.trim().match(/^[^aeiouy\s]*[aeiouy]?/i)?.[0] || chars[0]).toLowerCase();
   let out = chars[0];
   let i = 1;
   while (i < chars.length) {

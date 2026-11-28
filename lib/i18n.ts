@@ -51,8 +51,55 @@ const STRINGS = {
 
 export type StringKey = keyof typeof STRINGS;
 
+const EN: Record<StringKey, string> = {
+  appName: "Shabd Saathi",
+  tagline: "Daily practice at home to bring words back after a stroke",
+  practice: "Practice",
+  words: "Words",
+  progress: "Progress",
+  start: "Start practice",
+  todayWords: "Today's words",
+  nothingDue: "All of today's words are done. See you tomorrow.",
+  whatIsThis: "What is this?",
+  whatAction: "What is happening?",
+  listening: "Listening…",
+  correct: "Said it",
+  notRight: "No",
+  skip: "Skip",
+  wellDone: "Well done!",
+  cue1: "Finish the sentence",
+  cue2: "First sound",
+  cue3: "Listen and repeat",
+  carerOnly: "This browser has no speech recognition. Mark each answer with the Said it / No buttons.",
+  micDenied: "Microphone permission was not given. Mark each answer with the Said it / No buttons.",
+  endSession: "End session",
+  sessionDone: "Today's practice is done",
+  level: "Level",
+  addWord: "Add a word",
+  save: "Save",
+  delete: "Delete",
+  photo: "Photo",
+  word: "Word",
+  variants: "Other ways to say it (comma separated)",
+  sentence: "Sentence to complete (___ where the word goes)",
+  recordWord: "Record the word in your own voice",
+  recording: "Recording…",
+  report: "Report for the therapist",
+  disclaimer: "A practice tool, not a treatment or diagnosis. Use it with a speech therapist's advice.",
+};
+
 export function t(key: StringKey, lang: Lang): string {
-  return STRINGS[key][lang];
+  return lang === "en" ? EN[key] : STRINGS[key][lang];
+}
+
+/** Picks the text for the current language: pick(lang, hindi, marathi, english). */
+export function pick(lang: Lang, hi: string, mr: string, en: string): string {
+  return lang === "mr" ? mr : lang === "en" ? en : hi;
+}
+
+/** BCP-47 tag for dates, speech recognition and voices. */
+export function langTag(lang: Lang): string {
+  return lang === "mr" ? "mr-IN" : lang === "en" ? "en-IN" : "hi-IN";
 }
 
 /** Replaces "___" in a cue sentence with a visible blank. */

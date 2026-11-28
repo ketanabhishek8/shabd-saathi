@@ -7,7 +7,7 @@ import { useProfile } from "../components/useProfile";
 import { Picture } from "../components/Picture";
 import { allCards, allWords } from "@/lib/db";
 import { LEVELS } from "@/lib/levels";
-import { t } from "@/lib/i18n";
+import {langTag,pick,t} from "@/lib/i18n";
 import type { Card, Word } from "@/lib/types";
 
 function WordsInner() {
@@ -23,15 +23,17 @@ function WordsInner() {
 
   if (!profile) return <main className="wrap" />;
   const lang = profile.lang;
-  const mr = lang === "mr";
 
   return (
     <main className="wrap stack">
       {welcome && (
         <p className="note">
-          {mr
-            ? "आता घरच्या लोकांचे आणि रोजच्या वस्तूंचे फोटो जोडा. सराव त्याच शब्दांवर सर्वात जास्त मदत करतो जे रुग्णासाठी महत्त्वाचे आहेत."
-            : "अब घर के लोगों और रोज़ की चीज़ों की फ़ोटो जोड़िए। अभ्यास उन्हीं शब्दों पर सबसे ज़्यादा मदद करता है जो मरीज़ के लिए मायने रखते हैं।"}
+          {pick(
+            lang,
+            "अब घर के लोगों और रोज़ की चीज़ों की फ़ोटो जोड़िए। अभ्यास उन्हीं शब्दों पर सबसे ज़्यादा मदद करता है जो मरीज़ के लिए मायने रखते हैं।",
+            "आता घरच्या लोकांचे आणि रोजच्या वस्तूंचे फोटो जोडा. सराव त्याच शब्दांवर सर्वात जास्त मदत करतो जे रुग्णासाठी महत्त्वाचे आहेत.",
+            "Now add photos of family members and everyday things. Practice helps most with the words that matter to the patient.",
+          )}
         </p>
       )}
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -58,7 +60,7 @@ function WordsInner() {
                   <div className="meta">
                     <b>{w.text}</b>
                     <div className="row" style={{ gap: 6 }}>
-                      {w.personal && <span className="chip">{mr ? "आपला" : "अपना"}</span>}
+                      {w.personal && <span className="chip">{pick(lang, "अपना", "आपला", "own")}</span>}
                       {cards.has(w.id) && <span className="chip">box {cards.get(w.id)!.box}</span>}
                     </div>
                   </div>

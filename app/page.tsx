@@ -7,7 +7,7 @@ import { useProfile } from "./components/useProfile";
 import { planToday } from "@/lib/today";
 import { allSessions } from "@/lib/db";
 import { LEVELS } from "@/lib/levels";
-import { t } from "@/lib/i18n";
+import {langTag,pick,t} from "@/lib/i18n";
 import type { SessionRecord } from "@/lib/types";
 
 export default function Home() {
@@ -51,15 +51,15 @@ export default function Home() {
 
       {last && (
         <section className="card">
-          <h2>{lang === "mr" ? "मागचा सराव" : "पिछला अभ्यास"}</h2>
+          <h2>{pick(lang, "पिछला अभ्यास", "मागचा सराव", "Last session")}</h2>
           <p>
-            {new Date(last.startedAt).toLocaleDateString(lang === "mr" ? "mr-IN" : "hi-IN", { weekday: "long", day: "numeric", month: "long" })}:{" "}
+            {new Date(last.startedAt).toLocaleDateString(langTag(lang), { weekday: "long", day: "numeric", month: "long" })}:{" "}
             <b>
               {last.report.trainedAlone}/{last.report.trainedN}
             </b>{" "}
-            {lang === "mr" ? "शब्द स्वतः बोलले" : "शब्द खुद बोले"}
+            {pick(lang, "शब्द खुद बोले", "शब्द स्वतः बोलले", "words said alone")}
           </p>
-          <Link href={`/practice/summary?id=${last.id}`}>{lang === "mr" ? "पूर्ण अहवाल पहा" : "पूरी रिपोर्ट देखें"}</Link>
+          <Link href={`/practice/summary?id=${last.id}`}>{pick(lang, "पूरी रिपोर्ट देखें", "पूर्ण अहवाल पहा", "See full report")}</Link>
         </section>
       )}
 

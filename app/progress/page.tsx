@@ -8,7 +8,7 @@ import { allAttempts, allSessions, allWords, getMeta, setMeta, wipeAll } from "@
 import { attemptsCsv, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { wisprAvailable } from "@/lib/stt";
-import { t } from "@/lib/i18n";
+import {langTag,pick,t} from "@/lib/i18n";
 import type { Attempt, SessionRecord, Word } from "@/lib/types";
 
 export default function Progress() {
@@ -31,7 +31,6 @@ export default function Progress() {
 
   if (!profile) return <main className="wrap" />;
   const lang = profile.lang;
-  const mr = lang === "mr";
   const weekAgo = Date.now() - 7 * 86_400_000;
   const week = sessions.filter((s) => s.startedAt >= weekAgo);
   const minutes = Math.round(week.reduce((m, s) => m + (s.endedAt - s.startedAt), 0) / 60000);
@@ -46,7 +45,7 @@ export default function Progress() {
   }
 
   async function startOver() {
-    if (!confirm(mr ? "या फोनवरचा सगळा डेटा कायमचा पुसायचा?" : "इस फ़ोन का सारा डेटा हमेशा के लिए मिटाना है?")) return;
+    if (!confirm(pick(lang, "इस फ़ोन का सारा डेटा हमेशा के लिए मिटाना है?", "या फोनवरचा सगळा डेटा कायमचा पुसायचा?", "Erase all data on this phone for good?"))) return;
     await wipeAll();
     location.href = "/setup";
   }
@@ -61,25 +60,25 @@ export default function Progress() {
           <small>{LEVELS[profile.level - 1].name[lang]}</small>
         </div>
         <div className="card stat">
-          <span className="muted">{mr ? "या आठवड्यात" : "इस हफ़्ते"}</span>
+          <span className="muted">{pick(lang, "इस हफ़्ते", "या आठवड्यात", "This week")}</span>
           <b>{week.length}</b>
-          <small>{mr ? "सराव" : "अभ्यास"} · {minutes} min</small>
+          <small>{pick(lang, "अभ्यास", "सराव", "sessions")} · {minutes} min</small>
         </div>
         <div className="card stat">
-          <span className="muted">{mr ? "पक्के झालेले शब्द" : "पक्के हुए शब्द"}</span>
+          <span className="muted">{pick(lang, "पक्के हुए शब्द", "पक्के झालेले शब्द", "Words secured")}</span>
           <b>{mastered}</b>
-          <small>{mr ? "शेवटचे 2 वेळा स्वतः" : "पिछली 2 बार खुद बोले"}</small>
+          <small>{pick(lang, "पिछली 2 बार खुद बोले", "शेवटचे 2 वेळा स्वतः", "said alone the last 2 times")}</small>
         </div>
       </section>
 
       <section className="card">
-        <h2>{mr ? "शब्दवार प्रगती" : "शब्द-दर-शब्द प्रगति"}</h2>
+        <h2>{pick(lang, "शब्द-दर-शब्द प्रगति", "शब्दवार प्रगती", "Progress by word")}</h2>
         {stats.length === 0 ? (
-          <p className="muted">{mr ? "अजून सराव झालेला नाही." : "अभी तक कोई अभ्यास नहीं हुआ।"}</p>
+          <p className="muted">{pick(lang, "अभी तक कोई अभ्यास नहीं हुआ।", "अजून सराव झालेला नाही.", "No practice yet.")}</p>
         ) : (
           <table>
             <thead>
-              <tr><th>{t("word", lang)}</th><th>{mr ? "स्वतः" : "खुद"}</th><th>{mr ? "शेवटचे प्रयत्न" : "पिछली कोशिशें"}</th></tr>
+              <tr><th>{t("word", lang)}</th><th>{pick(lang, "खुद", "स्वतः", "Alone")}</th><th>{pick(lang, "पिछली कोशिशें", "शेवटचे प्रयत्न", "Recent tries")}</th></tr>
             </thead>
             <tbody>
               {stats.map((s) => (
@@ -95,15 +94,15 @@ export default function Progress() {
       </section>
 
       <section className="card">
-        <h2>{mr ? "मागचे सराव" : "पिछले अभ्यास"}</h2>
+        <h2>{pick(lang, "पिछले अभ्यास", "मागचे सराव", "Past sessions")}</h2>
         <table>
           <tbody>
             {[...sessions].reverse().slice(0, 20).map((s) => (
               <tr key={s.id}>
-                <td>{new Date(s.startedAt).toLocaleDateString(mr ? "mr-IN" : "hi-IN", { day: "numeric", month: "short" })}</td>
+                <td>{new Date(s.startedAt).toLocaleDateString(langTag(lang), { day: "numeric", month: "short" })}</td>
                 <td>L{s.level}</td>
                 <td>{s.report.trainedAlone}/{s.report.trainedN}</td>
-                <td><Link href={`/practice/summary?id=${s.id}`}>{mr ? "अहवाल" : "रिपोर्ट"}</Link></td>
+                <td><Link href={`/practice/summary?id=${s.id}`}>{pick(lang, "रिपोर्ट", "अहवाल", "Report")}</Link></td>
               </tr>
             ))}
           </tbody>
@@ -116,7 +115,7 @@ export default function Progress() {
       </section>
 
       <section className="card stack">
-        <h2>{mr ? "सेटिंग" : "सेटिंग"}</h2>
+        <h2>{pick(lang, "सेटिंग", "सेटिंग", "Settings")}</h2>
         <label className="row" style={{ fontWeight: 400 }}>
           <input
             type="checkbox"
@@ -129,16 +128,19 @@ export default function Progress() {
             }}
           />
           <span>
-            Wispr Flow {mr ? "आवाज ओळख वापरा" : "आवाज़ पहचान इस्तेमाल करें"}{" "}
+            Wispr Flow {pick(lang, "आवाज़ पहचान इस्तेमाल करें", "आवाज ओळख वापरा", "speech recognition")}{" "}
             <small>{wispr.available ? "" : "(key not set)"}</small>
           </span>
         </label>
         <p className="muted">
-          {mr
-            ? "नाहीतर ब्राउझरची स्वतःची आवाज ओळख वापरली जाते (Chrome मध्ये जमेल तिथे फोनवरच)."
-            : "वरना ब्राउज़र की अपनी आवाज़ पहचान इस्तेमाल होती है (Chrome में जहाँ हो सके, फ़ोन पर ही)।"}
+          {pick(
+            lang,
+            "वरना ब्राउज़र की अपनी आवाज़ पहचान इस्तेमाल होती है (Chrome में जहाँ हो सके, फ़ोन पर ही)।",
+            "नाहीतर ब्राउझरची स्वतःची आवाज ओळख वापरली जाते (Chrome मध्ये जमेल तिथे फोनवरच).",
+            "Otherwise the browser's own speech recognition is used (on the phone itself where Chrome supports it).",
+          )}
         </p>
-        <button className="ghost" onClick={startOver}>{mr ? "सगळं पुसून नव्याने सुरू करा" : "सब मिटाकर नए सिरे से शुरू करें"}</button>
+        <button className="ghost" onClick={startOver}>{pick(lang, "सब मिटाकर नए सिरे से शुरू करें", "सगळं पुसून नव्याने सुरू करा", "Erase everything and start over")}</button>
       </section>
     </main>
   );

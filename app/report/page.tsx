@@ -40,7 +40,7 @@ export default function Report() {
       <div className="card stack">
         <h1>Home naming practice: last {DAYS} days</h1>
         <p>
-          <b>{profile.patientName}</b> · {profile.lang === "mr" ? "Marathi" : "Hindi"} · current level {profile.level} (
+          <b>{profile.patientName}</b> · {profile.lang === "mr" ? "Marathi" : profile.lang === "en" ? "English" : "Hindi"} · current level {profile.level} (
           {LEVELS[profile.level - 1].name.en}) · printed {new Date().toLocaleDateString("en-IN")}
           {profile.carerName && <> · practised with {profile.carerName}</>}
         </p>

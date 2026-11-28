@@ -28,7 +28,7 @@ export interface Engine {
   cancel(): void;
 }
 
-const langTag = (l: Lang) => (l === "mr" ? "mr-IN" : "hi-IN");
+import { langTag } from "./i18n";
 
 // Minimal typing for the Web Speech API (not in TypeScript's DOM lib everywhere).
 interface SRAlternative { transcript: string }

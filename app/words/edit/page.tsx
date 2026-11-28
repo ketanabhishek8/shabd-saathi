@@ -7,7 +7,7 @@ import { Picture } from "../../components/Picture";
 import { deleteWord, getWord, mediaUrl, putMedia, saveWord, uid } from "@/lib/db";
 import { playUrl, recordClip, shrinkPhoto } from "@/lib/media";
 import { LEVELS } from "@/lib/levels";
-import { t } from "@/lib/i18n";
+import {langTag,pick,t} from "@/lib/i18n";
 import type { Word, WordKind } from "@/lib/types";
 
 const CATEGORIES = ["family", "drink", "food", "health", "thing", "furniture", "bath", "fruit", "vegetable", "animal", "action", "place", "other"];
@@ -42,7 +42,6 @@ function EditInner() {
 
   if (!profile || !word) return <main className="wrap" />;
   const lang = profile.lang;
-  const mr = lang === "mr";
   const set = (patch: Partial<Word>) => setWord({ ...word, ...patch });
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -52,7 +51,7 @@ function EditInner() {
     try {
       setPhotoKey(await putMedia(await shrinkPhoto(file)));
     } catch {
-      setError(mr ? "फोटो वाचता आला नाही." : "फ़ोटो नहीं पढ़ पाए।");
+      setError(pick(lang, "फ़ोटो नहीं पढ़ पाए।", "फोटो वाचता आला नाही.", "Couldn't read the photo."));
     }
     setBusy(false);
   }
@@ -71,7 +70,7 @@ function EditInner() {
       setAudioKey(await putMedia(blob));
     } catch {
       setRecording(false);
-      setError(mr ? "माईक वापरता आला नाही." : "माइक इस्तेमाल नहीं हो पाया।");
+      setError(pick(lang, "माइक इस्तेमाल नहीं हो पाया।", "माईक वापरता आला नाही.", "Couldn't use the microphone."));
     }
   }
 
@@ -90,7 +89,7 @@ function EditInner() {
   }
 
   async function remove() {
-    if (!word || !confirm(mr ? "हा शब्द काढायचा?" : "यह शब्द हटाना है?")) return;
+    if (!word || !confirm(pick(lang, "यह शब्द हटाना है?", "हा शब्द काढायचा?", "Delete this word?"))) return;
     await deleteWord(word.id);
     router.push("/words");
   }
@@ -106,23 +105,23 @@ function EditInner() {
             {photoKey ? <Picture src={photoKey} alt={word.text} /> : <span className="muted">📷</span>}
           </div>
           <label className="btn" style={{ marginTop: 10, fontWeight: 400 }}>
-            {mr ? "फोटो घ्या / निवडा" : "फ़ोटो लें / चुनें"}
+            {pick(lang, "फ़ोटो लें / चुनें", "फोटो घ्या / निवडा", "Take / choose a photo")}
             <input type="file" accept="image/*" capture="environment" onChange={onPhoto} hidden />
           </label>
-          {word.kind === "category" && <p className="muted">{mr ? "गट-प्रश्नाला फोटो लागत नाही." : "श्रेणी वाले सवाल में फ़ोटो की ज़रूरत नहीं।"}</p>}
+          {word.kind === "category" && <p className="muted">{pick(lang, "श्रेणी वाले सवाल में फ़ोटो की ज़रूरत नहीं।", "गट-प्रश्नाला फोटो लागत नाही.", "Category questions don't need a photo.")}</p>}
         </div>
 
         <div>
           <label htmlFor="text">{t("word", lang)}</label>
-          <input id="text" value={word.text} onChange={(e) => set({ text: e.target.value })} required lang={lang} placeholder={mr ? "उदा. आजोबा, चहा" : "जैसे: दादाजी, चाय"} />
+          <input id="text" value={word.text} onChange={(e) => set({ text: e.target.value })} required lang={lang} placeholder={pick(lang, "जैसे: दादाजी, चाय", "उदा. आजोबा, चहा", "e.g. Grandpa, tea")} />
         </div>
         <div>
           <label htmlFor="variants">{t("variants", lang)}</label>
-          <input id="variants" value={word.variants.join(", ")} onChange={(e) => set({ variants: e.target.value.split(/[,،]/).map((v) => v.trim()).filter(Boolean) })} placeholder={mr ? "उदा. चाय, chai" : "जैसे: चहा, chai"} />
+          <input id="variants" value={word.variants.join(", ")} onChange={(e) => set({ variants: e.target.value.split(/[,،]/).map((v) => v.trim()).filter(Boolean) })} placeholder={pick(lang, "जैसे: चहा, chai", "उदा. चाय, chai", "e.g. chai, cuppa")} />
         </div>
         <div>
           <label htmlFor="sentence">{t("sentence", lang)}</label>
-          <input id="sentence" value={word.sentence} onChange={(e) => set({ sentence: e.target.value })} placeholder={mr ? "सकाळी गरम ___ घेतात" : "सुबह गरम ___ पीते हैं"} />
+          <input id="sentence" value={word.sentence} onChange={(e) => set({ sentence: e.target.value })} placeholder={pick(lang, "सुबह गरम ___ पीते हैं", "सकाळी गरम ___ घेतात", "In the morning we drink hot ___")} />
         </div>
 
         <div className="row">
@@ -135,15 +134,15 @@ function EditInner() {
             </select>
           </div>
           <div style={{ flex: 1, minWidth: 140 }}>
-            <label htmlFor="kind">{mr ? "प्रकार" : "प्रकार"}</label>
+            <label htmlFor="kind">{pick(lang, "प्रकार", "प्रकार", "Type")}</label>
             <select id="kind" value={word.kind} onChange={(e) => set({ kind: e.target.value as WordKind })}>
-              <option value="noun">{mr ? "वस्तू / व्यक्ती" : "चीज़ / व्यक्ति"}</option>
-              <option value="verb">{mr ? "क्रिया" : "काम (क्रिया)"}</option>
-              <option value="category">{mr ? "गट" : "श्रेणी"}</option>
+              <option value="noun">{pick(lang, "चीज़ / व्यक्ति", "वस्तू / व्यक्ती", "Thing / person")}</option>
+              <option value="verb">{pick(lang, "काम (क्रिया)", "क्रिया", "Action (verb)")}</option>
+              <option value="category">{pick(lang, "श्रेणी", "गट", "Category")}</option>
             </select>
           </div>
           <div style={{ flex: 1, minWidth: 140 }}>
-            <label htmlFor="cat">{mr ? "गट" : "समूह"}</label>
+            <label htmlFor="cat">{pick(lang, "समूह", "गट", "Group")}</label>
             <select id="cat" value={word.category} onChange={(e) => set({ category: e.target.value })}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -158,7 +157,7 @@ function EditInner() {
             </button>
             {audioKey && !recording && <button type="button" onClick={play}>▶</button>}
           </div>
-          <p className="muted">{mr ? "ओळखीचा आवाज रुग्णाला जास्त मदत करतो. 3 सेकंदात आपोआप थांबतं." : "जाना-पहचाना आवाज़ मरीज़ की ज़्यादा मदद करता है। 3 सेकंड में अपने-आप रुकता है।"}</p>
+          <p className="muted">{pick(lang, "जाना-पहचाना आवाज़ मरीज़ की ज़्यादा मदद करता है। 3 सेकंड में अपने-आप रुकता है।", "ओळखीचा आवाज रुग्णाला जास्त मदत करतो. 3 सेकंदात आपोआप थांबतं.", "A familiar voice helps the patient more. It stops by itself after 3 seconds.")}</p>
         </div>
 
         {error && <p className="alert">{error}</p>}

@@ -1,4 +1,4 @@
-export type Lang = "hi" | "mr";
+export type Lang = "hi" | "mr" | "en";
 
 export type WordKind = "noun" | "verb" | "category";
 

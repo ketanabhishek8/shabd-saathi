@@ -1,5 +1,7 @@
 "use client";
 
+import { pick, langTag } from "@/lib/i18n";
+
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -29,7 +31,7 @@ function SummaryInner() {
     <main className="wrap stack">
       <h1>{COPY[lang].title}</h1>
       <p className="muted">
-        {new Date(session.startedAt).toLocaleString(lang === "mr" ? "mr-IN" : "hi-IN")} · {mins} min
+        {new Date(session.startedAt).toLocaleString(langTag(lang))} · {mins} min
       </p>
       <ReportView report={session.report} lang={lang} attempts={attempts} words={words} />
       <div className="row no-print">

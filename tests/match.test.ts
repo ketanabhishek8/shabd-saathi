@@ -77,6 +77,26 @@ describe("firstAkshara", () => {
     expect(firstAkshara("आम")).toBe("आ");
     expect(firstAkshara("दवाई")).toBe("द");
     expect(firstAkshara("कीबोर्ड")).toBe("की");
-    expect(firstAkshara("phone")).toBe("P");
+    expect(firstAkshara("phone")).toBe("pho");
+    expect(firstAkshara("tea")).toBe("te");
+    expect(firstAkshara("glasses")).toBe("gla");
+  });
+});
+
+describe("English", () => {
+  it("matches English words inside a sentence, and listed variants", () => {
+    expect(matchUtterance(["it is tea"], { text: "tea", variants: ["chai"] }).verdict).toBe("match");
+    expect(matchUtterance(["chai"], { text: "tea", variants: ["chai"] }).verdict).toBe("match");
+    expect(matchUtterance(["my spectacles"], { text: "glasses", variants: ["spectacles"] }).verdict).toBe("match");
+    expect(matchUtterance(["he is eating"], { text: "eating", variants: ["eat"] }).verdict).toBe("match");
+  });
+
+  it("is not fooled by capitals or punctuation", () => {
+    expect(matchUtterance(["Umbrella!"], { text: "umbrella" }).verdict).toBe("match");
+  });
+
+  it("calls a near miss close and a different word no", () => {
+    expect(matchUtterance(["chain"], { text: "chair" }).verdict).toBe("close");
+    expect(matchUtterance(["window"], { text: "chair" }).verdict).toBe("no");
   });
 });

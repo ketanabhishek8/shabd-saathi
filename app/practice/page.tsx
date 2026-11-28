@@ -17,7 +17,7 @@ import { analyseSession } from "@/lib/analysis";
 import { MAX_LEVEL } from "@/lib/levels";
 import { pickEngine, type Engine } from "@/lib/stt";
 import { playUrl, speak } from "@/lib/media";
-import { blank, t } from "@/lib/i18n";
+import {blank,langTag,pick,t} from "@/lib/i18n";
 import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
 
 const LISTEN_MS = 8000;
@@ -256,9 +256,12 @@ export default function Practice() {
       <main className="wrap stack">
         <h1>{t("todayWords", lang)}: {plan.length}</h1>
         <p className="muted">
-          {lang === "mr"
-            ? "रुग्णाला फोटो दाखवा आणि त्यांना स्वतः शब्द आठवू द्या. गरज पडली तरच मदत येईल. ॲप चुकलं तर खालची बटणं वापरा."
-            : "मरीज़ को फ़ोटो दिखाइए और उन्हें खुद शब्द याद करने दीजिए। ज़रूरत हो तभी मदद आएगी। ऐप गलत सुने तो नीचे के बटन इस्तेमाल करें।"}
+          {pick(
+            lang,
+            "मरीज़ को फ़ोटो दिखाइए और उन्हें खुद शब्द याद करने दीजिए। ज़रूरत हो तभी मदद आएगी। ऐप गलत सुने तो नीचे के बटन इस्तेमाल करें।",
+            "रुग्णाला फोटो दाखवा आणि त्यांना स्वतः शब्द आठवू द्या. गरज पडली तरच मदत येईल. ॲप चुकलं तर खालची बटणं वापरा.",
+            "Show the patient the photo and let them find the word themselves. Help comes only when needed. If the app mishears, use the buttons below.",
+          )}
         </p>
         <button className="primary big" onClick={begin}>{t("start", lang)}</button>
       </main>
@@ -297,7 +300,7 @@ export default function Practice() {
       ) : (
         <div className="cue">
           <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : "cue3", lang)}</span>
-          {cue === 1 && <div className="sentence">{word.kind === "category" ? `${lang === "mr" ? "उदा." : "जैसे:"} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
+          {cue === 1 && <div className="sentence">{word.kind === "category" ? `${pick(lang, "जैसे:", "उदा.", "e.g.")} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
           {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
           {cue === 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
         </div>
@@ -309,7 +312,7 @@ export default function Practice() {
       </div>
       <p className="heard">{heard && `“${heard}”`}</p>
       {notice && <p className="note">{t(notice, lang)}</p>}
-      {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{lang === "mr" ? "तपासणीचा शब्द" : "जाँच वाला शब्द"} · check word</p>}
+      {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{pick(lang, "जाँच वाला शब्द", "तपासणीचा शब्द", "Check word")} · check word</p>}
 
       {phase.kind !== "done" && (
         <div className="carer-bar">
