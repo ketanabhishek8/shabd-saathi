@@ -47,6 +47,7 @@ export default function About() {
           Starter pictures: <a href="https://openmoji.org">OpenMoji</a>, the open-source emoji and icon project, licensed{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. All emojis designed by OpenMoji.
         </li>
+        <li>Font: Anek Devanagari by the Anek Project Authors, SIL Open Font License 1.1.</li>
         <li>Starter words and sentences were written for this app; no items are taken from published naming tests.</li>
       </ul>
     </main>

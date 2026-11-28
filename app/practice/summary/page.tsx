@@ -28,7 +28,7 @@ function SummaryInner() {
   const lang = profile.lang;
   const mins = Math.max(1, Math.round((session.endedAt - session.startedAt) / 60000));
   return (
-    <main className="wrap stack">
+    <main className="wrap stack" style={{ paddingTop: 10 }}>
       <h1>{COPY[lang].title}</h1>
       <p className="muted">
         {new Date(session.startedAt).toLocaleString(langTag(lang))} · {mins} min

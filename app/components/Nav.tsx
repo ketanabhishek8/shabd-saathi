@@ -17,8 +17,11 @@ export function Nav() {
   ];
   return (
     <header className="top">
-      <Link href="/" className="brand">
-        शब्द <span>साथी</span>
+      <Link href="/" className="brand" aria-label="Shabd Saathi home">
+        <span className="brand-mark" aria-hidden>
+          <span><i /><i /><i /></span>
+        </span>
+        <span className="brand-name">{lang === "en" ? "Shabd Saathi" : "शब्द साथी"}</span>
       </Link>
       {profile && (
         <nav className="nav" aria-label="Main">

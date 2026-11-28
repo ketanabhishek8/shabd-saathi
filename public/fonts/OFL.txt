@@ -1,0 +1,2 @@
+Anek Devanagari, Copyright 2022 The Anek Project Authors (https://github.com/EkType/Anek).
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

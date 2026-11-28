@@ -244,26 +244,38 @@ export default function Practice() {
 
   if (!plan.length) {
     return (
-      <main className="wrap stack">
-        <p className="note">{t("nothingDue", lang)}</p>
-        <button className="primary" onClick={() => router.push("/")}>←</button>
+      <main className="wrap stack" style={{ paddingTop: 40 }}>
+        <h1>{t("nothingDue", lang)}</h1>
+        <button className="primary big" onClick={() => router.push("/")}>{pick(lang, "होम पर जाएँ", "मुख्य पानावर जा", "Go home")}</button>
       </main>
     );
   }
 
   if (!started || !state || !word) {
     return (
-      <main className="wrap stack">
-        <h1>{t("todayWords", lang)}: {plan.length}</h1>
-        <p className="muted">
-          {pick(
-            lang,
-            "मरीज़ को फ़ोटो दिखाइए और उन्हें खुद शब्द याद करने दीजिए। ज़रूरत हो तभी मदद आएगी। ऐप गलत सुने तो नीचे के बटन इस्तेमाल करें।",
-            "रुग्णाला फोटो दाखवा आणि त्यांना स्वतः शब्द आठवू द्या. गरज पडली तरच मदत येईल. ॲप चुकलं तर खालची बटणं वापरा.",
-            "Show the patient the photo and let them find the word themselves. Help comes only when needed. If the app mishears, use the buttons below.",
-          )}
-        </p>
-        <button className="primary big" onClick={begin}>{t("start", lang)}</button>
+      <main className="practice">
+        <div className="start-screen">
+          <div className="fan" aria-hidden>
+            {plan.slice(0, 4).map((p) => (
+              <div className="print" key={p.word.id}>
+                {p.word.photo ? <Picture src={p.word.photo} alt="" /> : <span className="ph">{p.word.text}</span>}
+              </div>
+            ))}
+          </div>
+          <h1 style={{ textAlign: "center" }}>
+            {pick(lang, `आज के ${plan.length} शब्द`, `आजचे ${plan.length} शब्द`, `${plan.length} words today`)}
+          </h1>
+          <p className="muted" style={{ textAlign: "center", maxWidth: "38ch", margin: "0 auto" }}>
+            {pick(
+              lang,
+              "मरीज़ को फ़ोटो दिखाइए और उन्हें खुद शब्द याद करने दीजिए। ज़रूरत हो तभी मदद आएगी। ऐप गलत सुने तो नीचे के बटन इस्तेमाल करें।",
+              "रुग्णाला फोटो दाखवा आणि त्यांना स्वतः शब्द आठवू द्या. गरज पडली तरच मदत येईल. ॲप चुकलं तर खालची बटणं वापरा.",
+              "Show the patient the photo and let them find the word themselves. Help comes only when needed. If the app mishears, use the buttons below.",
+            )}
+          </p>
+          <button className="primary big" onClick={begin}>{t("start", lang)}</button>
+          <button className="ghost" onClick={() => router.push("/")}>{pick(lang, "वापस", "मागे", "Back")}</button>
+        </div>
       </main>
     );
   }
@@ -271,61 +283,72 @@ export default function Practice() {
   const phase = state.phase;
   const cue = phase.kind === "done" ? 0 : phase.cue;
   const categoryTarget = word.variants.find((v) => !found.current.has(v)) ?? "";
+  const question = word.kind === "verb" ? t("whatAction", lang) : t("whatIsThis", lang);
 
   return (
-    <main className="wrap stage" aria-live="polite">
-      <div className="progress-dots" aria-label={`${index + 1} / ${plan.length}`}>
-        {plan.map((p, i) => (
-          <i key={p.word.id} className={i < index ? "done" : i === index ? "now" : ""} />
-        ))}
+    <main className="practice">
+      <div className="practice-top">
+        <div className="bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={plan.length} aria-valuenow={index}>
+          <div className="bar-fill" style={{ width: `${(index / plan.length) * 100}%` }} />
+        </div>
+        <small>{index + 1} / {plan.length}</small>
       </div>
 
-      {word.kind === "category" ? (
-        <div className="cue" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
-          <div className="sentence">{word.sentence}</div>
-          {found.current.size > 0 && <p className="muted">✓ {[...found.current].join(", ")}</p>}
-        </div>
-      ) : (
-        <div className={`picture ${word.photo?.startsWith("/") ? "starter" : ""} ${flash ? "flash-ok" : ""}`}>
-          {word.photo ? <Picture src={word.photo} alt="" className="" /> : <span className="prompt">?</span>}
-        </div>
-      )}
+      <div className="stage" aria-live="polite">
+        {word.kind === "category" ? (
+          <div className="question">
+            {word.sentence}
+            {found.current.size > 0 && <p className="muted" style={{ marginTop: 8 }}>✓ {[...found.current].join(", ")}</p>}
+          </div>
+        ) : (
+          <div className={`print ${flash ? "flash-ok" : ""}`}>
+            {word.photo ? <Picture src={word.photo} alt="" /> : <span className="ph">?</span>}
+          </div>
+        )}
 
-      {phase.kind === "done" ? (
-        <p className="prompt" style={{ color: phase.outcome < NOT_SAID ? "var(--ok)" : "var(--muted)" }}>
-          {phase.outcome < NOT_SAID ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
-        </p>
-      ) : cue === 0 ? (
-        <p className="prompt">{word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? "" : t("whatIsThis", lang)}</p>
-      ) : (
-        <div className="cue">
-          <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : "cue3", lang)}</span>
-          {cue === 1 && <div className="sentence">{word.kind === "category" ? `${pick(lang, "जैसे:", "उदा.", "e.g.")} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
-          {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
-          {cue === 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
-        </div>
-      )}
+        {phase.kind === "done" ? (
+          <p className={`prompt ${phase.outcome < NOT_SAID ? "ok" : ""}`}>
+            {phase.outcome < NOT_SAID ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
+          </p>
+        ) : cue === 0 ? (
+          word.kind !== "category" && <p className="prompt">{question}</p>
+        ) : (
+          <div className="chit">
+            <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : "cue3", lang)}</span>
+            {cue === 1 && <div className="sentence">{word.kind === "category" ? `${pick(lang, "जैसे:", "उदा.", "e.g.")} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
+            {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
+            {cue === 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
+          </div>
+        )}
 
-      <div className="mic">
-        {listening && <span className="dot" aria-hidden />}
-        <span>{listening ? t("listening", lang) : ""}</span>
+        <div className="listen">
+          {listening && (
+            <span className="wave" aria-hidden>
+              <i /><i /><i /><i />
+            </span>
+          )}
+          <span>{listening ? t("listening", lang) : ""}</span>
+        </div>
+        <p className="heard">{heard && `“${heard}”`}</p>
+        {notice && <p className="note">{t(notice, lang)}</p>}
+        {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{pick(lang, "यह जाँच वाला शब्द है (अभ्यास में नहीं)", "हा तपासणीचा शब्द आहे (सरावात नाही)", "This is a check word (not practised)")}</p>}
       </div>
-      <p className="heard">{heard && `“${heard}”`}</p>
-      {notice && <p className="note">{t(notice, lang)}</p>}
-      {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{pick(lang, "जाँच वाला शब्द", "तपासणीचा शब्द", "Check word")} · check word</p>}
 
-      {phase.kind !== "done" && (
-        <div className="carer-bar">
-          <button className="ok" onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
-          <button className="miss" onClick={() => dispatch({ type: "carer", correct: false, at: Date.now() })} disabled={phase.kind === "cueing"}>
+      <footer className="carer-zone no-print">
+        <div className="who">
+          <span>{pick(lang, "देखभाल करने वाले के लिए", "काळजी घेणाऱ्यांसाठी", "For the carer")}</span>
+          <button onClick={() => attempts.current.length ? finishSession(attempts.current, profile) : router.push("/")}>
+            {t("endSession", lang)}
+          </button>
+        </div>
+        <div className="carer-buttons">
+          <button className="ok" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
+          <button className="miss" disabled={phase.kind !== "listening"} onClick={() => dispatch({ type: "carer", correct: false, at: Date.now() })}>
             ✗ {t("notRight", lang)}
           </button>
-          <button className="ghost" onClick={() => dispatch({ type: "skip" })}>{t("skip", lang)}</button>
+          <button className="skip" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "skip" })}>{t("skip", lang)}</button>
         </div>
-      )}
-      <button className="ghost no-print" onClick={() => attempts.current.length ? finishSession(attempts.current, profile) : router.push("/")}>
-        {t("endSession", lang)}
-      </button>
+      </footer>
     </main>
   );
 }

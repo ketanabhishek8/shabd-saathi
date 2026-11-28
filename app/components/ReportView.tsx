@@ -2,7 +2,7 @@
 
 import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
-import { pick } from "@/lib/i18n";
+import { pick, t } from "@/lib/i18n";
 import type { SessionReport } from "@/lib/analysis";
 import type { Attempt, Lang, Word } from "@/lib/types";
 
@@ -101,20 +101,33 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
   const labels = OUTCOME_LABEL[lang];
   return (
     <div className="stack">
-      <section className="stats">
-        <div className="card stat">
-          <span className="muted">{c.alone}</span>
+      <section className="card stack">
+        <div className="headline-stat">
           <b>{report.trainedAlone}/{report.trainedN}</b>
-          <small>
-            {pct(report.aloneRate)} · 95% CI {pct(report.aloneCI.low)}–{pct(report.aloneCI.high)}
-          </small>
+          <span>{c.alone}</span>
         </div>
-        <div className="card stat">
-          <span className="muted">{c.speed}</span>
-          <b>{report.medianLatencyMs === null ? "—" : `${(report.medianLatencyMs / 1000).toFixed(1)} s`}</b>
-          <small>
-            {LEVELS[report.level - 1].name[lang]} · {pick(lang, "औसत मदत", "सरासरी मदत", "avg help")} {report.meanCue.toFixed(1)} / 4
-          </small>
+        <p className="muted">
+          {pick(
+            lang,
+            `असली स्तर शायद ${pct(report.aloneCI.low)} से ${pct(report.aloneCI.high)} के बीच है (95% भरोसा)। ज़्यादा शब्दों से यह दायरा छोटा होगा।`,
+            `खरी पातळी बहुधा ${pct(report.aloneCI.low)} ते ${pct(report.aloneCI.high)} दरम्यान आहे (95% खात्री). जास्त शब्दांनी ही मर्यादा लहान होईल.`,
+            `The true rate is likely between ${pct(report.aloneCI.low)} and ${pct(report.aloneCI.high)} (95% confidence). More words will narrow this.`,
+          )}
+        </p>
+        <div className="stats">
+          <div className="stat">
+            <small>{c.speed}</small>
+            <b>{report.medianLatencyMs === null ? "—" : `${(report.medianLatencyMs / 1000).toFixed(1)} s`}</b>
+          </div>
+          <div className="stat">
+            <small>{pick(lang, "औसत मदत (0 सबसे अच्छा)", "सरासरी मदत (0 सर्वोत्तम)", "Average help (0 is best)")}</small>
+            <b>{report.meanCue.toFixed(1)} / 4</b>
+          </div>
+          <div className="stat">
+            <small>{t("level", lang)}</small>
+            <b>{report.level}</b>
+            <small>{LEVELS[report.level - 1].name[lang]}</small>
+          </div>
         </div>
       </section>
 
@@ -124,7 +137,7 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
           {report.cueCounts.map((n, i) => (
             <div className="bar" key={i}>
               <span>{labels[i]}</span>
-              <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--primary)" }} /></span>
+              <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--neem)" }} /></span>
               <b>{n}</b>
             </div>
           ))}

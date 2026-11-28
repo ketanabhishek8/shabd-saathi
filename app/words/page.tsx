@@ -36,7 +36,7 @@ function WordsInner() {
           )}
         </p>
       )}
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="row" style={{ justifyContent: "space-between", paddingTop: 10 }}>
         <h1>{t("words", lang)}</h1>
         <Link className="btn primary" href="/words/edit">
           + {t("addWord", lang)}
@@ -45,25 +45,34 @@ function WordsInner() {
       {LEVELS.map((lv) => {
         const list = words.filter((w) => w.level === lv.id);
         if (!list.length) return null;
+        const locked = lv.id > profile.level;
         return (
-          <section key={lv.id} className="stack">
-            <h2>
-              {t("level", lang)} {lv.id} · {lv.name[lang]}
-              {lv.id > profile.level && <span className="chip" style={{ marginLeft: 8 }}>🔒</span>}
-            </h2>
+          <section key={lv.id}>
+            <div className={`level-head ${locked ? "locked" : ""}`}>
+              <span className="step">{lv.id}</span>
+              <span>
+                <h2>{lv.name[lang]}</h2>
+                <small>
+                  {lv.about[lang]}
+                  {locked && ` · ${pick(lang, "अभी बंद", "अजून बंद", "unlocks later")}`}
+                </small>
+              </span>
+            </div>
             <div className="word-list">
               {list.map((w) => (
                 <Link key={w.id} href={`/words/edit?id=${encodeURIComponent(w.id)}`} className="word-tile">
-                  <div className="thumb">
-                    {w.photo ? <Picture src={w.photo} alt={w.text} /> : <span style={{ fontSize: "1.6rem" }}>{w.text}</span>}
+                  <div className="print">
+                    {w.photo ? <Picture src={w.photo} alt="" /> : <span className="ph">{w.kind === "category" ? "?" : w.text}</span>}
                   </div>
-                  <div className="meta">
-                    <b>{w.text}</b>
-                    <div className="row" style={{ gap: 6 }}>
+                  <b>{w.text}</b>
+                  {(w.personal || cards.has(w.id)) && (
+                    <span className="tags">
                       {w.personal && <span className="chip">{pick(lang, "अपना", "आपला", "own")}</span>}
-                      {cards.has(w.id) && <span className="chip">box {cards.get(w.id)!.box}</span>}
-                    </div>
-                  </div>
+                      {cards.has(w.id) && (
+                        <span className="chip">{pick(lang, "अभ्यास में", "सरावात", "practising")}</span>
+                      )}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>

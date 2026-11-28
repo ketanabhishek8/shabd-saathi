@@ -70,6 +70,7 @@ Photos, voice recordings and results stay in the browser on the family's device.
 
 - Code: [MIT](LICENSE).
 - Starter pictures: [OpenMoji](https://openmoji.org), the open-source emoji and icon project, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). All emojis designed by OpenMoji. The files in `public/starter/` keep that licence.
+- Font: [Anek Devanagari](https://github.com/EkType/Anek) by the Anek Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org) (`public/fonts/`).
 - Starter words and cue sentences were written for this project. No items come from published naming tests.
 
 ## Limits
