@@ -99,19 +99,23 @@ export default function Home() {
       {due === "weekly" && checkCard}
 
       <nav className="quick" aria-label={pick(lang, "जल्दी पहुँचें", "पटकन जा", "Shortcuts")}>
-        <Link href="/report">
+        <Link href="/report" className="tile-report">
+          <TileIcon name="report" />
           <b>{pick(lang, "थेरेपिस्ट रिपोर्ट", "थेरपिस्ट अहवाल", "Therapist report")}</b>
           <small>{pick(lang, "प्रिंट या PDF", "प्रिंट किंवा PDF", "Print or PDF")}</small>
         </Link>
-        <Link href="/words/edit">
-          <b>+ {t("addWord", lang)}</b>
+        <Link href="/words/edit" className="tile-add">
+          <TileIcon name="add" />
+          <b>{t("addWord", lang)}</b>
           <small>{pick(lang, "फ़ोटो और आवाज़ के साथ", "फोटो आणि आवाजासह", "With a photo and your voice")}</small>
         </Link>
         <Link href="/guide">
+          <TileIcon name="tips" />
           <b>{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Practice tips")}</b>
           <small>{pick(lang, "2 मिनट में", "2 मिनिटांत", "In 2 minutes")}</small>
         </Link>
         <Link href="/guide#therapist">
+          <TileIcon name="find" />
           <b>{pick(lang, "थेरेपिस्ट ढूँढें", "थेरपिस्ट शोधा", "Find a therapist")}</b>
           <small>{pick(lang, "भारत की सूचियाँ", "भारतातील याद्या", "Directories in India")}</small>
         </Link>
@@ -152,5 +156,20 @@ export default function Home() {
 
       <p className="muted">{t("disclaimer", lang)}</p>
     </main>
+  );
+}
+
+/** Line icons for the Home shortcut tiles, in a rounded badge. */
+function TileIcon({ name }: { name: "report" | "add" | "tips" | "find" }) {
+  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <span className="tile-icon" aria-hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        {name === "report" && (<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" {...p} /><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5" {...p} /></>)}
+        {name === "add" && (<><rect x="3.5" y="5" width="13" height="13" rx="2.5" {...p} /><path d="m3.5 15 3.5-3.5 4.5 4.5M19.5 3v6M16.5 6h6" {...p} /></>)}
+        {name === "tips" && (<><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" {...p} /></>)}
+        {name === "find" && (<><circle cx="10.5" cy="10.5" r="6" {...p} /><path d="m20 20-5-5M10.5 8v5M8 10.5h5" {...p} /></>)}
+      </svg>
+    </span>
   );
 }

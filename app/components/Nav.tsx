@@ -51,8 +51,8 @@ export function Nav() {
           <nav className="tabs" aria-label="Main">
             {tabs.map((tab) => (
               <Link key={tab.href} href={tab.href} aria-current={tab.match(path) ? "page" : undefined}>
-                <Icon name={tab.icon} />
-                <span>{tab.label}</span>
+                <span className="ic"><Icon name={tab.icon} /></span>
+                <span className="lbl">{tab.label}</span>
               </Link>
             ))}
           </nav>
