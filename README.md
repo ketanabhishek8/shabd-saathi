@@ -35,6 +35,8 @@ npm test                     # unit tests, voice clip checks and house rules
 npm run check                # type check + all tests (run before every commit)
 ```
 
+What was tested (unit, end-to-end, live site, fresh-clone Docker, security) and the known limits are in [docs/TESTING.md](docs/TESTING.md).
+
 `npm run check` includes the house rules in `tests/rules.test.ts`. Each one came from a real mistake or a privacy promise, and fails with a message saying how to fix it:
 - only `lib/media.ts` plays sound;
 - the mic opens only through `askThenListen()`;

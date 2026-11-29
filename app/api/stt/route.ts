@@ -24,6 +24,31 @@ function rateLimited(ip: string, now = Date.now()): boolean {
   return entry.count > LIMIT_PER_MINUTE;
 }
 
+/** Reads the body, stopping (null) as soon as it passes `max` bytes. */
+async function readCapped(req: Request, max: number): Promise<ArrayBuffer | null> {
+  if (!req.body) return new ArrayBuffer(0);
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out.buffer;
+}
+
 export async function GET() {
   return Response.json({ enabled: Boolean(process.env.WISPR_API_KEY) });
 }
@@ -39,9 +64,11 @@ export async function POST(req: Request) {
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (declared > MAX_BYTES) return Response.json({ error: "clip too long" }, { status: 413 });
 
-  const audio = await req.arrayBuffer();
+  // Read with a cap: a request without content-length (chunked) must not be able
+  // to fill the server's memory before the size check.
+  const audio = await readCapped(req, MAX_BYTES);
+  if (audio === null) return Response.json({ error: "clip too long" }, { status: 413 });
   if (!audio.byteLength) return Response.json({ error: "no audio" }, { status: 400 });
-  if (audio.byteLength > MAX_BYTES) return Response.json({ error: "clip too long" }, { status: 413 });
 
   // Only accept WAV (RIFF....WAVE), which is what the app sends.
   const head = new Uint8Array(audio, 0, Math.min(12, audio.byteLength));
