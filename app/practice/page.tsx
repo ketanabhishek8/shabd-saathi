@@ -17,7 +17,8 @@ import { newCard, reviewCard, dayNumber, type PlannedItem } from "@/lib/schedule
 import { analyseSession } from "@/lib/analysis";
 import { MAX_LEVEL } from "@/lib/levels";
 import { pickEngine, type Engine } from "@/lib/stt";
-import { playUrl, speak } from "@/lib/media";
+import { playUrl, speak, untilQuiet, warmVoice } from "@/lib/media";
+import { askThenListen } from "@/lib/turns";
 import { blank, pick, t } from "@/lib/i18n";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
@@ -59,11 +60,14 @@ export default function Practice() {
   const found = useRef<Set<string>>(new Set()); // category answers collected so far
   const finishing = useRef(false);
   const logged = useRef(-1); // index of the last word written to attempts (guards double effects)
+  const asked = useRef(-1); // index of the last word whose question was spoken
+  const readyFor = useRef(-1); // index of the last word whose answer timer started
 
   useEffect(() => {
     if (ready && !profile) router.replace("/setup");
     if (!profile) return;
     planToday(profile).then(setPlan);
+    warmVoice();
     getMeta<number>("waitSeconds").then((w) => w && setListenMs(w * 1000));
     getMeta<boolean>("guideSeen").then((seen) => setGuideSeen(Boolean(seen)));
     allWords().then((w) => (words.current = w));
@@ -113,30 +117,52 @@ export default function Practice() {
     [word],
   );
 
-  // Listening whenever the state machine says so.
+  const phaseKind = state?.phase.kind;
+  const phaseCue = state && state.phase.kind !== "done" ? state.phase.cue : -1;
+
+  // Listening whenever the state machine says so. For a new word the question is
+  // asked first, and the mic opens only once the app has stopped talking, so it
+  // never hears its own voice (which could be counted as a wrong answer).
   useEffect(() => {
-    if (!started || !state || state.phase.kind !== "listening" || !engine.current) return;
-    if (engine.current.kind === "none") return; // carer-only: wait for taps
+    if (!started || !state || state.phase.kind !== "listening" || !engine.current || !word) return;
     let live = true;
     const cue = state.phase.cue;
-    setListening(true);
-    engine.current
-      .listen({ lang, windowMs: listenMs, onHeard: (alts, final) => onHeard(alts, final, cue) })
-      .then((end) => {
-        if (!live) return;
-        setListening(false);
-        if (end === "silence") dispatch({ type: "silence", at: Date.now() });
-        if (end === "denied" || end === "error") {
-          setNotice(end === "denied" ? "micDenied" : "carerOnly");
-          engine.current = { kind: "none", listen: async () => "denied", cancel() {} };
-        }
-      });
+    const eng = engine.current;
+    const askNow = cue === 0 && asked.current !== index;
+    if (askNow) asked.current = index;
+    const q = word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? word.sentence : t("whatIsThis", lang);
+    askThenListen(
+      eng,
+      {
+        quiet: untilQuiet,
+        ask: askNow ? () => speak(q, lang) : undefined,
+        live: () => live,
+        onReady: () => {
+          if (cue === 0 && readyFor.current !== index) {
+            readyFor.current = index;
+            dispatch({ type: "ready", at: Date.now() });
+          }
+          if (eng.kind !== "none") setListening(true);
+        },
+      },
+      { lang, windowMs: listenMs, onHeard: (alts, final) => onHeard(alts, final, cue) },
+    ).then((end) => {
+      if (!live || eng.kind === "none" || end === "cancelled") return; // carer-only: wait for taps
+      setListening(false);
+      if (end === "silence") dispatch({ type: "silence", at: Date.now() });
+      if (end === "denied" || end === "error") {
+        setNotice(end === "denied" ? "micDenied" : "carerOnly");
+        engine.current = { kind: "none", listen: async () => "denied", cancel() {} };
+      }
+    });
     return () => {
       live = false;
       engine.current?.cancel();
       setListening(false);
     };
-  }, [started, state, lang, onHeard, listenMs]);
+    // Re-run only when the phase or cue changes, not on every state update ("ready" changes state too).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, phaseKind, phaseCue, index, lang, onHeard, listenMs]);
 
   // Playing cues.
   useEffect(() => {
@@ -234,16 +260,7 @@ export default function Practice() {
     startedAt.current = Date.now();
     setStarted(true);
     dispatch({ type: "reset", at: Date.now() });
-    if (word) speak(word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? word.sentence : t("whatIsThis", lang), lang);
   }
-
-  // Ask the question again for each new word.
-  useEffect(() => {
-    if (started && index > 0 && word) {
-      speak(word.kind === "verb" ? t("whatAction", lang) : word.kind === "category" ? word.sentence : t("whatIsThis", lang), lang);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
 
   if (!profile || !plan) return <main className="wrap" />;
 

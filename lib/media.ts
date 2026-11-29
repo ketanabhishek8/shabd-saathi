@@ -59,18 +59,43 @@ export async function recordClip(): Promise<{ stop: () => void; result: Promise<
   };
 }
 
-/** Plays a clip and resolves when it ends (or fails), so the next step can wait for it. */
-export function playUrl(url: string): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 6000); // never let a stuck clip freeze the session
-    const a = new Audio(url);
-    a.onended = () => resolve();
-    a.onerror = () => resolve();
-    a.play().catch(() => resolve());
-  });
+// One sound at a time: a new clip stops the one before, so prompts never overlap,
+// and listening can wait until the app has finished talking (see untilQuiet).
+let playing: { audio: HTMLAudioElement; finish: () => void } | null = null;
+let quiet: Promise<void> = Promise.resolve();
+
+/** Resolves once the app has stopped talking, so the mic doesn't hear the app's own voice. */
+export function untilQuiet(): Promise<void> {
+  return quiet;
 }
 
-/** Speaks a short prompt with the browser's voice, if it has one for the language. */
+/** Plays a clip and resolves when it ends (or fails), so the next step can wait for it. */
+export function playUrl(url: string): Promise<void> {
+  playing?.audio.pause();
+  playing?.finish();
+  const done = new Promise<void>((resolve) => {
+    const a = new Audio(url);
+    let timer = setTimeout(finish, 8000); // never let a stuck clip freeze the session
+    function finish() {
+      clearTimeout(timer);
+      if (playing?.audio === a) playing = null;
+      resolve();
+    }
+    playing = { audio: a, finish };
+    // Once the length is known, wait for the clip itself plus a little margin.
+    a.onloadedmetadata = () => {
+      if (!Number.isFinite(a.duration)) return;
+      clearTimeout(timer);
+      timer = setTimeout(finish, a.duration * 1000 + 1500);
+    };
+    a.onended = finish;
+    a.onerror = finish;
+    a.play().catch(finish);
+  });
+  quiet = done;
+  return done;
+}
+
 // Pre-generated voice clips (AI4Bharat Indic Parler-TTS, made once by scripts/make-voice.py).
 // The manifest maps the exact text the app speaks to a small audio file in /voice/.
 type VoiceManifest = Partial<Record<"hi" | "mr" | "en", Record<string, string>>>;
@@ -94,10 +119,16 @@ export async function voiceClip(text: string, lang: "hi" | "mr" | "en"): Promise
  * Speaks a line: the natural pre-made clip when there is one, otherwise the
  * browser's own voice (used for text the family typed themselves).
  */
-export async function speak(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
-  const clip = await voiceClip(text, lang);
-  if (clip) return playUrl(clip);
-  return speakWithBrowser(text, lang);
+export function speak(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
+  // Mark the app as talking right away, before the manifest lookup finishes.
+  const done = voiceClip(text, lang).then((clip) => (clip ? playUrl(clip) : speakWithBrowser(text, lang)));
+  quiet = done;
+  return done;
+}
+
+/** Loads the clip list early, so the first prompt plays without a wait. */
+export function warmVoice(): void {
+  void voiceManifest();
 }
 
 function speakWithBrowser(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
@@ -111,6 +142,8 @@ function speakWithBrowser(text: string, lang: "hi" | "mr" | "en"): Promise<void>
       (lang === "en" ? voices.find((x) => x.lang.startsWith("en-")) : undefined)
     )?.v;
     if (!voice) return resolve(); // no voice: the prompt is shown as text instead
+    playing?.audio.pause(); // one sound at a time
+    playing?.finish();
     // Some browsers never fire "end"; don't let that freeze the session.
     setTimeout(resolve, 1500 + text.length * 180);
     const u = new SpeechSynthesisUtterance(text);

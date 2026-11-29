@@ -37,6 +37,7 @@ export type WordEvent =
   | { type: "heard"; verdict: Verdict; heard: string; error?: ErrorType; at: number }
   | { type: "silence"; at: number } // the listening window ended with nothing usable
   | { type: "cueShown" } // the cue finished playing; listen again
+  | { type: "ready"; at: number } // the question finished playing; the answer time starts now
   | { type: "carer"; correct: boolean; at: number }
   | { type: "skip" };
 
@@ -73,6 +74,11 @@ export function reduceWord(state: WordState, event: WordEvent): WordState {
     // Without speech we don't know what kind of mistake it was, so none is recorded.
     const next = failAt(state, cue, state.firstHeard, state.firstError);
     return next.phase.kind === "done" ? { ...next, phase: { ...next.phase, source: "carer" } } : next;
+  }
+
+  if (event.type === "ready") {
+    // Time to answer is measured from when the question ends, not from when the photo appears.
+    return phase.kind === "listening" && phase.cue === 0 ? { ...state, startedAt: event.at } : state;
   }
 
   if (event.type === "cueShown") {

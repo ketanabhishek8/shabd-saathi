@@ -31,8 +31,19 @@ Without Docker:
 ```bash
 npm install
 npm run build && npm start   # http://localhost:3000
-npm test                     # 48 unit tests
+npm test                     # unit tests, voice clip checks and house rules
+npm run check                # type check + all tests (run before every commit)
 ```
+
+`npm run check` includes the house rules in `tests/rules.test.ts`. Each one came from a real mistake or a privacy promise, and fails with a message saying how to fix it:
+- only `lib/media.ts` plays sound;
+- the mic opens only through `askThenListen()`;
+- the browser fetches only this app's own paths;
+- data is kept only in IndexedDB;
+- no keys in the repo;
+- no AI attribution in commits.
+
+`tests/voice.test.ts` checks that every spoken line has a clip and that no clip runs long. The commit hook in `.githooks/` is enabled with `git config core.hooksPath .githooks`.
 
 ### Optional: Wispr Flow speech recognition
 
@@ -77,7 +88,7 @@ Following those standards, the app also includes:
 
 ## Privacy
 
-Photos, voice recordings and results stay in the browser on the family's device. In Chrome, speech recognition may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription.
+Photos, voice recordings and results stay in the browser on the family's device. In Chrome, speech recognition may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription. The app has a short [Privacy Policy](app/privacy) and [Terms of Use](app/terms) (`/privacy`, `/terms`) in Hindi, Marathi and English.
 
 ## Licences and credits
 

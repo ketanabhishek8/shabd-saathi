@@ -176,9 +176,11 @@ function EditInner() {
             <button type="button" className={recording ? "miss" : ""} onClick={toggleRecord}>
               {recording ? `■ ${t("recording", lang)}` : `● ${pick(lang, "रिकॉर्ड करें", "रेकॉर्ड करा", "Record")}`}
             </button>
-            {audioKey && !recording && <button type="button" onClick={play}>▶</button>}
+            {audioKey && !recording && (
+              <button type="button" onClick={play} aria-label={pick(lang, "रिकॉर्डिंग सुनें", "रेकॉर्डिंग ऐका", "Play the recording")}>▶</button>
+            )}
           </div>
-          <p className="muted">{pick(lang, "जाना-पहचाना आवाज़ मरीज़ की ज़्यादा मदद करता है। 3 सेकंड में अपने-आप रुकता है।", "ओळखीचा आवाज रुग्णाला जास्त मदत करतो. 3 सेकंदात आपोआप थांबतं.", "A familiar voice helps the patient more. It stops by itself after 3 seconds.")}</p>
+          <p className="muted">{pick(lang, "जानी-पहचानी आवाज़ मरीज़ की ज़्यादा मदद करती है। रिकॉर्डिंग 3 सेकंड में अपने-आप रुकती है।", "ओळखीचा आवाज रुग्णाला जास्त मदत करतो. 3 सेकंदात आपोआप थांबतं.", "A familiar voice helps the patient more. It stops by itself after 3 seconds.")}</p>
         </div>
 
         {error && <p className="alert">{error}</p>}

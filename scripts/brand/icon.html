@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- The square app icon as a PNG (home screen, Apple touch icon). The page fills the window,
+     so make-brand.sh renders it at each size it needs. Same shapes as app/components/Logo.tsx.
+       icon.html          framed: the logo inside a rounded black frame on cream (iPhone, most launchers)
+       icon.html?bare     no frame, logo inside the safe zone (Android "maskable": may be cut to a circle) -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* Sized by width only: headless Chrome's visible height can be shorter than the window. */
+  html, body { margin: 0; overflow: hidden; background: #f7f1e5; }
+  svg { display: block; width: 100vw; height: 100vw; }
+</style>
+</head>
+<body>
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect id="frame" x="7" y="7" width="86" height="86" rx="21" fill="#f7f1e5" stroke="#23201a" stroke-width="3.5"/>
+    <!-- the mark is centred on its own visual middle (50, 54) -->
+    <g id="mark" transform="translate(14 11.1) scale(.72)">
+      <rect x="10" y="20" width="80" height="8" rx="2" fill="#23201a"/>
+      <path d="M18 28H82V62Q82 74 70 74H44Q36 84 24 88Q30 81 30 74Q18 74 18 62Z" fill="#2f43a8"/>
+      <rect x="30.25" y="45" width="5.5" height="12" rx="2.75" fill="#e9a100"/>
+      <rect x="38.75" y="39" width="5.5" height="24" rx="2.75" fill="#e9a100"/>
+      <rect x="47.25" y="34" width="5.5" height="34" rx="2.75" fill="#ffffff"/>
+      <rect x="55.75" y="39" width="5.5" height="24" rx="2.75" fill="#e9a100"/>
+      <rect x="64.25" y="45" width="5.5" height="12" rx="2.75" fill="#e9a100"/>
+      <circle cx="25" cy="51" r="2.75" fill="#ffffff"/>
+      <circle cx="75" cy="51" r="2.75" fill="#ffffff"/>
+    </g>
+  </svg>
+  <script>
+    if (location.search.includes("bare")) {
+      document.getElementById("frame").remove();
+      // smaller, so it survives being cut to a circle
+      document.getElementById("mark").setAttribute("transform", "translate(17 14.4) scale(.66)");
+    }
+  </script>
+</body>
+</html>

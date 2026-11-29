@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveProfile, saveWord } from "@/lib/db";
 import { starterWords } from "@/lib/starter";
+import { Logo } from "../components/Logo";
 import type { Lang } from "@/lib/types";
 
 export default function Setup() {
@@ -36,9 +37,7 @@ export default function Setup() {
   return (
     <main className="wrap setup">
       <header className="setup-hero">
-        <span className="brand-mark big" aria-hidden>
-          <span><i /><i /><i /></span>
-        </span>
+        <Logo size={64} />
         <h1>{lang === "en" ? "Shabd Saathi" : "शब्द साथी"}</h1>
         <p>{t("tagline", lang)}</p>
       </header>
@@ -98,7 +97,9 @@ export default function Setup() {
                 "नाव, फोटो, आवाजाचे रेकॉर्डिंग आणि सरावाचे निकाल फक्त या फोनवर राहतील, कोणत्याही सर्व्हरवर नाही. Chrome मध्ये आवाज ओळखण्यासाठी आवाज Google कडे जाऊ शकतो. तुम्ही कधीही सगळं पुसू शकता. मी रुग्णाच्या वतीने याला संमती देतो/देते.",
                 "Names, photos, voice recordings and practice results stay only on this phone, not on any server. In Chrome, speech may be sent to Google to be recognised. You can erase everything at any time. I agree to this on the patient's behalf.",
               )}{" "}
-              <a href="/about#privacy">{pick(lang, "और जानें", "अधिक माहिती", "Learn more")}</a>
+              <a href="/privacy">{pick(lang, "गोपनीयता नीति", "गोपनीयता धोरण", "Privacy Policy")}</a>
+              {" · "}
+              <a href="/terms">{pick(lang, "उपयोग की शर्तें", "वापराच्या अटी", "Terms of Use")}</a>
             </small>
           </span>
         </label>

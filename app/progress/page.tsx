@@ -12,7 +12,7 @@ import { allAttempts, allProbes, allSessions, allWords, getMeta, setMeta, wipeAl
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { wisprAvailable } from "@/lib/stt";
-import {langTag,pick,t} from "@/lib/i18n";
+import { langTag, pick, t } from "@/lib/i18n";
 import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
 
 export default function Progress() {
@@ -49,6 +49,7 @@ export default function Progress() {
     const d = new Date();
     a.download = `shabd-saathi-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.csv`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); // free the file from memory
   }
 
   async function startOver() {
@@ -60,6 +61,12 @@ export default function Progress() {
   return (
     <main className="wrap stack">
       <h1>{t("progress", lang)}</h1>
+      <div className="row">
+        <Link className="btn primary" href="/report">{t("report", lang)}</Link>
+        <button onClick={downloadCsv} disabled={!attempts.length}>
+          {pick(lang, "डेटा डाउनलोड (CSV)", "डेटा डाउनलोड (CSV)", "Download data (CSV)")}
+        </button>
+      </div>
       <section className="stats">
         <div className="card stat">
           <span className="muted">{t("level", lang)}</span>
@@ -117,16 +124,11 @@ export default function Progress() {
                 <td>{new Date(s.startedAt).toLocaleDateString(langTag(lang), { day: "numeric", month: "short" })}</td>
                 <td>L{s.level}</td>
                 <td>{s.report.trainedAlone}/{s.report.trainedN}</td>
-                <td><Link href={`/practice/summary?id=${s.id}`}>{pick(lang, "रिपोर्ट", "अहवाल", "Report")}</Link></td>
+                <td><Link href={`/practice/summary?id=${s.id}`}>{pick(lang, "विश्लेषण", "विश्लेषण", "Summary")}</Link></td>
               </tr>
             ))}
           </tbody>
         </table>
-      </section>
-
-      <section className="row">
-        <Link className="btn primary" href="/report">{t("report", lang)}</Link>
-        <button onClick={downloadCsv} disabled={!attempts.length}>CSV</button>
       </section>
 
       <section className="card stack">

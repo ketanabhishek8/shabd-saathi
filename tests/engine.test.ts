@@ -13,6 +13,17 @@ describe("cue engine", () => {
     expect(s.latencyMs).toBe(1500);
   });
 
+  it("times the answer from the end of the question, and only once per word", () => {
+    let s = startWord("carer", 1000);
+    s = reduceWord(s, { type: "ready", at: 2200 }); // the question took 1.2 s to play
+    s = reduceWord(s, { type: "heard", verdict: "match", heard: "चाय", at: 3000 });
+    expect(s.latencyMs).toBe(800);
+    // "ready" after a cue (or after the word is done) changes nothing
+    let t = reduceWord(startWord("carer", 0), { type: "silence", at: 1 });
+    t = reduceWord(t, { type: "cueShown" });
+    expect(reduceWord(t, { type: "ready", at: 99 })).toBe(t);
+  });
+
   it("walks through every cue, then gives up at 'not said'", () => {
     let s: WordState = startWord("carer", 0);
     s = reduceWord(s, { type: "heard", verdict: "close", heard: "चाक", at: 1 });

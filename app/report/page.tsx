@@ -12,6 +12,7 @@ import { OUTCOME_LABEL } from "@/lib/session";
 import { maintenance, summariseProbes, type ProbeSummary } from "@/lib/probes";
 import { summariseDose, totalHoursLabel, weekMinutesLabel, type DoseSummary } from "@/lib/dose";
 import { LEVELS } from "@/lib/levels";
+import { pick } from "@/lib/i18n";
 import type { SessionRecord } from "@/lib/types";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -45,6 +46,19 @@ export default function Report() {
 
   return (
     <main className="wrap stack" lang="en">
+      <div className="report-actions no-print">
+        <p lang={profile.lang === "en" ? "en" : profile.lang === "mr" ? "mr" : "hi"}>
+          {pick(
+            profile.lang,
+            "यह रिपोर्ट थेरेपिस्ट के लिए अंग्रेज़ी में है। प्रिंट करें या PDF सहेजकर उन्हें भेजें।",
+            "हा अहवाल थेरपिस्टसाठी इंग्रजीत आहे. प्रिंट करा किंवा PDF जतन करून त्यांना पाठवा.",
+            "This report is written for the therapist. Print it or save it as a PDF to send.",
+          )}
+        </p>
+        <button className="primary" onClick={() => window.print()}>
+          {pick(profile.lang, "प्रिंट / PDF सहेजें", "प्रिंट / PDF जतन करा", "Print / save as PDF")}
+        </button>
+      </div>
       <div className="card stack">
         <h1>Home naming practice: last {DAYS} days</h1>
         <p>

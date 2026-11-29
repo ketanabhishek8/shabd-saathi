@@ -58,7 +58,7 @@ function SummaryInner() {
       <ReportView report={session.report} lang={lang} attempts={attempts} words={words} />
       <div className="row no-print">
         <Link className="btn primary" href="/">{COPY[lang].home}</Link>
-        <button onClick={() => window.print()}>🖨</button>
+        <button onClick={() => window.print()} aria-label={pick(lang, "प्रिंट करें", "प्रिंट करा", "Print")}>🖨</button>
       </div>
     </main>
   );

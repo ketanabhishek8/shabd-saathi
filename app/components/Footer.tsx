@@ -18,6 +18,11 @@ export function Footer() {
         "A practice tool to use alongside a speech therapist, not a diagnosis or treatment.",
       )}{" "}
       <a href="/about">{pick(lang, "जानकारी और श्रेय", "माहिती आणि श्रेय", "About, research and credits")}</a>
+      {" · "}
+      <a href="/privacy">{pick(lang, "गोपनीयता नीति", "गोपनीयता धोरण", "Privacy Policy")}</a>
+      {" · "}
+      <a href="/terms">{pick(lang, "उपयोग की शर्तें", "वापराच्या अटी", "Terms of Use")}</a>
+
     </p>
   );
 }

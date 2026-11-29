@@ -4,7 +4,22 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useProfile } from "./useProfile";
-import { t } from "@/lib/i18n";
+import { Logo } from "./Logo";
+import { pick, t } from "@/lib/i18n";
+
+type IconName = "home" | "words" | "progress" | "report";
+
+function Icon({ name }: { name: IconName }) {
+  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
+      {name === "home" && <path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" {...p} />}
+      {name === "words" && (<><rect x="3.5" y="4" width="17" height="14" rx="2.5" {...p} /><circle cx="9" cy="9.5" r="1.8" {...p} /><path d="m20.5 15-4.5-4.5L7 18" {...p} /></>)}
+      {name === "progress" && <path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8" {...p} />}
+      {name === "report" && (<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" {...p} /><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5" {...p} /></>)}
+    </svg>
+  );
+}
 
 export function Nav() {
   const path = usePathname();
@@ -16,27 +31,36 @@ export function Nav() {
     document.documentElement.lang = lang;
   }, [lang]);
   if (path === "/setup" || (path.startsWith("/practice") && !path.startsWith("/practice/summary")) || path === "/check") return null;
-  const links = [
-    { href: "/", label: t("practice", lang) },
-    { href: "/words", label: t("words", lang) },
-    { href: "/progress", label: t("progress", lang) },
+
+  // Four places, each one tap away. On phones they sit at the bottom, where the thumb is.
+  const tabs: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
+    { href: "/", label: t("practice", lang), icon: "home", match: (p) => p === "/" },
+    { href: "/words", label: t("words", lang), icon: "words", match: (p) => p.startsWith("/words") },
+    { href: "/progress", label: t("progress", lang), icon: "progress", match: (p) => p.startsWith("/progress") || p.startsWith("/practice/summary") },
+    { href: "/report", label: pick(lang, "रिपोर्ट", "अहवाल", "Report"), icon: "report", match: (p) => p.startsWith("/report") },
   ];
+
   return (
     <header className="top">
       <Link href="/" className="brand" aria-label="Shabd Saathi home">
-        <span className="brand-mark" aria-hidden>
-          <span><i /><i /><i /></span>
-        </span>
+        <Logo size={38} />
         <span className="brand-name">{lang === "en" ? "Shabd Saathi" : "शब्द साथी"}</span>
       </Link>
       {profile && (
-        <nav className="nav" aria-label="Main">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <>
+          <nav className="tabs" aria-label="Main">
+            {tabs.map((tab) => (
+              <Link key={tab.href} href={tab.href} aria-current={tab.match(path) ? "page" : undefined}>
+                <Icon name={tab.icon} />
+                <span>{tab.label}</span>
+              </Link>
+            ))}
+          </nav>
+          <Link href="/guide" className="help" aria-current={path === "/guide" ? "page" : undefined}>
+            <span className="help-q" aria-hidden>?</span>
+            <span>{pick(lang, "मदद", "मदत", "Help")}</span>
+          </Link>
+        </>
       )}
     </header>
   );

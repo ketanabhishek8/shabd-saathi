@@ -35,45 +35,46 @@ export default function Home() {
   const count = plan?.length ?? null;
   const today = new Date().toLocaleDateString(langTag(lang), { weekday: "long", day: "numeric", month: "long" });
 
+  const checkCard = due && (
+    <section className="card stack check-due">
+            <h2>
+              {due === "baseline"
+                ? pick(lang, "पहले: 2 मिनट की शब्द-जाँच", "आधी: 2 मिनिटांची शब्द-तपासणी", "First: a 2-minute naming check")
+                : pick(lang, "हफ़्ते की शब्द-जाँच का समय", "आठवड्याच्या शब्द-तपासणीची वेळ", "Weekly naming check is due")}
+            </h2>
+            <p className="muted">
+              {due === "baseline"
+                ? pick(
+                    lang,
+                    "अभ्यास से पहले कुछ शब्द बिना मदद के। फिर हर हफ़्ते वही शब्द, ताकि असली सुधार दिखे।",
+                    "सरावाआधी काही शब्द मदतीशिवाय. मग दर आठवड्याला तेच शब्द, म्हणजे खरी सुधारणा दिसेल.",
+                    "A few words with no help before practice starts, then the same words each week, so real progress shows.",
+                  )
+                : pick(
+                    lang,
+                    "वही शब्द, बिना मदद के। इससे पता चलता है कि अभ्यास से कितना बदला।",
+                    "तेच शब्द, मदतीशिवाय. यावरून कळतं की सरावाने किती बदललं.",
+                    "The same words, with no help. It shows what practice has changed.",
+                  )}
+            </p>
+            <Link className="btn primary" href="/check">{pick(lang, "जाँच शुरू करें", "तपासणी सुरू करा", "Start the check")}</Link>
+          </section>
+  );
+
   return (
     <main className="wrap stack">
       <header className="hello">
         <p className="muted">{today}</p>
         <h1>{profile.patientName}</h1>
-        <p>{t("tagline", lang)}</p>
       </header>
 
-      {due && (
-        <section className="card stack check-due">
-          <h2>
-            {due === "baseline"
-              ? pick(lang, "पहले: 2 मिनट की शब्द-जाँच", "आधी: 2 मिनिटांची शब्द-तपासणी", "First: a 2-minute naming check")
-              : pick(lang, "हफ़्ते की शब्द-जाँच का समय", "आठवड्याच्या शब्द-तपासणीची वेळ", "Weekly naming check is due")}
-          </h2>
-          <p className="muted">
-            {due === "baseline"
-              ? pick(
-                  lang,
-                  "अभ्यास से पहले कुछ शब्द बिना मदद के। फिर हर हफ़्ते वही शब्द, ताकि असली सुधार दिखे।",
-                  "सरावाआधी काही शब्द मदतीशिवाय. मग दर आठवड्याला तेच शब्द, म्हणजे खरी सुधारणा दिसेल.",
-                  "A few words with no help before practice starts, then the same words each week, so real progress shows.",
-                )
-              : pick(
-                  lang,
-                  "वही शब्द, बिना मदद के। इससे पता चलता है कि अभ्यास से कितना बदला।",
-                  "तेच शब्द, मदतीशिवाय. यावरून कळतं की सरावाने किती बदललं.",
-                  "The same words, with no help. It shows what practice has changed.",
-                )}
-          </p>
-          <Link className="btn primary" href="/check">{pick(lang, "जाँच शुरू करें", "तपासणी सुरू करा", "Start the check")}</Link>
-        </section>
-      )}
+      {/* The baseline check comes before any practice; the weekly one can wait below today's words. */}
+      {due === "baseline" && checkCard}
 
       <section className="today">
         {count === 0 ? (
           <div className="stack">
             <h2>{t("nothingDue", lang)}</h2>
-            <Link className="btn" href="/words/edit">+ {t("addWord", lang)}</Link>
           </div>
         ) : (
           <>
@@ -95,6 +96,27 @@ export default function Home() {
         )}
       </section>
 
+      {due === "weekly" && checkCard}
+
+      <nav className="quick" aria-label={pick(lang, "जल्दी पहुँचें", "पटकन जा", "Shortcuts")}>
+        <Link href="/report">
+          <b>{pick(lang, "थेरेपिस्ट रिपोर्ट", "थेरपिस्ट अहवाल", "Therapist report")}</b>
+          <small>{pick(lang, "प्रिंट या PDF", "प्रिंट किंवा PDF", "Print or PDF")}</small>
+        </Link>
+        <Link href="/words/edit">
+          <b>+ {t("addWord", lang)}</b>
+          <small>{pick(lang, "फ़ोटो और आवाज़ के साथ", "फोटो आणि आवाजासह", "With a photo and your voice")}</small>
+        </Link>
+        <Link href="/guide">
+          <b>{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Practice tips")}</b>
+          <small>{pick(lang, "2 मिनट में", "2 मिनिटांत", "In 2 minutes")}</small>
+        </Link>
+        <Link href="/guide#therapist">
+          <b>{pick(lang, "थेरेपिस्ट ढूँढें", "थेरपिस्ट शोधा", "Find a therapist")}</b>
+          <small>{pick(lang, "भारत की सूचियाँ", "भारतातील याद्या", "Directories in India")}</small>
+        </Link>
+      </nav>
+
       {last && (
         <Link href={`/practice/summary?id=${last.id}`} className="card row" style={{ textDecoration: "none", color: "inherit", justifyContent: "space-between" }}>
           <span>
@@ -103,7 +125,7 @@ export default function Home() {
               {last.report.trainedAlone}/{last.report.trainedN} {pick(lang, "शब्द खुद बोले", "शब्द स्वतः बोलले", "words said alone")}
             </b>
           </span>
-          <span className="chip">{pick(lang, "रिपोर्ट", "अहवाल", "Report")}</span>
+          <span className="chip">{pick(lang, "विश्लेषण देखें", "विश्लेषण पाहा", "See summary")}</span>
         </Link>
       )}
 
@@ -128,12 +150,6 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="links">
-        <Link className="btn" href="/words/edit">+ {t("addWord", lang)}</Link>
-        <Link className="btn" href="/report">{t("report", lang)}</Link>
-        <Link className="btn" href="/guide">{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Tips for practising together")}</Link>
-        <Link className="btn" href="/guide#therapist">{pick(lang, "स्पीच थेरेपिस्ट ढूँढें", "स्पीच थेरपिस्ट शोधा", "Find a speech therapist")}</Link>
-      </section>
       <p className="muted">{t("disclaimer", lang)}</p>
     </main>
   );

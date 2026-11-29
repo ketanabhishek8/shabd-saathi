@@ -84,6 +84,7 @@ def main() -> None:
     parser.add_argument("--sample", action="store_true", help="generate the 10-line sample only")
     parser.add_argument("--out", default=str(ROOT / ".voice" / "sample"))
     parser.add_argument("--all", action="store_true", help="generate every line in .voice/lines.json into public/voice/")
+    parser.add_argument("--redo-short", action="store_true", help="regenerate short clips that have extra talk after the word")
     args = parser.parse_args()
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -97,6 +98,9 @@ def main() -> None:
 
     if args.all:
         generate_all(model, tokenizer, desc_tokenizer, device, rate)
+        return
+    if args.redo_short:
+        redo_short(model, tokenizer, desc_tokenizer, device, rate)
         return
 
     lines = SAMPLE
@@ -174,6 +178,132 @@ def generate_all(model, tokenizer, desc_tokenizer, device, rate) -> None:
     (pub / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=0))
     (ROOT / ".voice" / "failed.json").write_text(json.dumps(failed, ensure_ascii=False, indent=1))
     print(f"done: {sum(len(v) for v in manifest.values())} clips, {len(failed)} failed", flush=True)
+
+
+def segments(audio: np.ndarray, rate: int, gap: float = 0.12) -> list[tuple[float, float]]:
+    """Voiced stretches (start, end) in seconds; pauses shorter than `gap` stay inside a stretch."""
+    win = max(1, int(rate * 0.02))
+    frames = len(audio) // win
+    if not frames:
+        return []
+    env = np.abs(audio[: frames * win]).reshape(frames, win).max(axis=1)
+    on = env > env.max() * 0.12
+    out: list[list[int]] = []
+    for i, v in enumerate(on):
+        if not v:
+            continue
+        if out and i - out[-1][1] <= gap / 0.02:
+            out[-1][1] = i
+        else:
+            out.append([i, i])
+    return [(a * 0.02, (b + 1) * 0.02) for a, b in out]
+
+
+def read_clip(path: pathlib.Path, rate: int) -> np.ndarray:
+    """Decodes a published .m4a back to float samples (for checking an existing clip)."""
+    wav = ROOT / ".voice" / "check.wav"
+    subprocess.run(["afconvert", "-f", "WAVE", "-d", f"LEI16@{rate}", str(path), str(wav)], check=True)
+    with wave.open(str(wav)) as w:
+        return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+
+
+def take(model, tokenizer, desc_tokenizer, device, rate, lang: str, text: str, seed: int) -> np.ndarray:
+    torch.manual_seed(seed)
+    desc = desc_tokenizer(VOICES[lang], return_tensors="pt").to(device)
+    prompt = tokenizer(text, return_tensors="pt").to(device)
+    with torch.no_grad():
+        gen = model.generate(
+            input_ids=desc.input_ids,
+            attention_mask=desc.attention_mask,
+            prompt_input_ids=prompt.input_ids,
+            prompt_attention_mask=prompt.attention_mask,
+        )
+    return trim(gen.to(torch.float32).cpu().numpy().squeeze(), rate)
+
+
+def redo_short(model, tokenizer, desc_tokenizer, device, rate) -> None:
+    """
+    Fixes two problems with very short lines:
+    - first sounds ("चा", "फ़ो") come out garbled when said alone, so they are regenerated
+      inside a short phrase ("यह शब्द चा से शुरू होता है।"), as listed in lines.json;
+    - single words and short prompts sometimes have extra talk after the word, so those
+      are regenerated until a take is one clean stretch.
+    Each clip is written over the same file, so the manifest doesn't change.
+    """
+    lines = json.loads((ROOT / ".voice" / "lines.json").read_text())
+    manifest = json.loads((ROOT / "public" / "voice" / "manifest.json").read_text())
+    backup = ROOT / ".voice" / "before-redo"
+    report_path = ROOT / ".voice" / "redo-short.json"
+    earlier = json.loads(report_path.read_text()) if report_path.exists() else []
+    done = {(r["lang"], r["key"]) for r in earlier if "seed" in r}
+    report = [r for r in earlier if "seed" in r]
+    todo = []
+    for l in lines:
+        url = manifest.get(l["lang"], {}).get(l["key"])
+        if not url:
+            # No clip yet (the first run failed on it): make one under the usual name.
+            name = hashlib.sha1(f"{l['lang']}:{l['key']}".encode()).hexdigest()[:12]
+            url = f"/voice/{l['lang']}/{name}.m4a"
+            todo.append((l, url))
+            continue
+        if l["kind"] not in ("sound", "word", "prompt") or (l["lang"], l["key"]) in done:
+            continue
+        if l["kind"] != "sound":
+            old = read_clip(ROOT / "public" / url.lstrip("/"), rate)
+            if len(segments(old, rate, gap=0.25)) <= 1 and len(old) / rate <= 1.6:
+                continue  # already one clean stretch
+        todo.append((l, url))
+    print(f"{len(todo)} clips to redo", flush=True)
+    for n, (line, url) in enumerate(todo, 1):
+        lang, key, kind = line["lang"], line["key"], line["kind"]
+        if kind == "sound":
+            text = line["say"]
+        else:
+            stop = "." if lang == "en" else "।"
+            text = line["say"] if line["say"].endswith(("!", "?", ".", "।")) else line["say"] + stop
+        best = None
+        for seed in (7, 11, 23, 31, 47):
+            audio = take(model, tokenizer, desc_tokenizer, device, rate, lang, text, seed)
+            peak = float(np.abs(audio).max()) if len(audio) else 0.0
+            secs = len(audio) / rate
+            if peak < 0.3:
+                continue
+            if kind == "sound":
+                voiced, _ = quality(audio, rate)
+                ok = voiced >= 0.8 and secs <= 4.5
+                score = (0 if ok else 1, abs(secs - 2.2))
+            else:
+                segs = segments(audio, rate)
+                ok = len(segs) == 1 and secs <= 1.6
+                score = (len(segs), secs)
+            if best is None or score < best[0]:
+                best = (score, audio, seed)
+            if ok:
+                break
+        if best is None:
+            report.append({"lang": lang, "key": key, "result": "kept old"})
+            print(f"[{n}/{len(todo)}] keep {lang} {key}", flush=True)
+            continue
+        (_, audio, seed) = best
+        cut = False
+        if kind != "sound" and len(segments(audio, rate)) > 1:
+            first = segments(audio, rate, gap=0.25)[0]  # pauses under 0.25 s count as part of the word
+            audio = audio[: min(len(audio), int((first[1] + 0.12) * rate))]
+            cut = True
+        audio = audio * (0.9 / (float(np.abs(audio).max()) or 1.0))
+        dest = ROOT / "public" / url.lstrip("/")
+        (backup / lang).mkdir(parents=True, exist_ok=True)
+        if dest.exists() and not (backup / lang / dest.name).exists():
+            (backup / lang / dest.name).write_bytes(dest.read_bytes())
+        wav = ROOT / ".voice" / "out" / lang / f"{dest.stem}.wav"
+        write_wav(wav, audio, rate)
+        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", str(wav), str(dest)], check=True)
+        manifest.setdefault(lang, {})[key] = url
+        report.append({"lang": lang, "key": key, "kind": kind, "seed": seed, "seconds": round(len(audio) / rate, 2), "cut": cut})
+        print(f"[{n}/{len(todo)}] ok {lang} {kind} {key}: {len(audio) / rate:.2f}s, seed {seed}{' (cut)' if cut else ''}", flush=True)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    (ROOT / "public" / "voice" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=0))
+    print(f"done: {len(report)} clips", flush=True)
 
 
 if __name__ == "__main__":

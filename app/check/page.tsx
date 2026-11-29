@@ -13,7 +13,8 @@ import { allCards, allProbes, allSessions, allWords, getMeta, saveProbes, setMet
 import { chooseProbeSet, type ProbeSet } from "@/lib/probes";
 import { matchUtterance } from "@/lib/match";
 import { pickEngine, type Engine } from "@/lib/stt";
-import { speak } from "@/lib/media";
+import { speak, untilQuiet, warmVoice } from "@/lib/media";
+import { askThenListen } from "@/lib/turns";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import { pick, t } from "@/lib/i18n";
 import type { ProbeResult, Word } from "@/lib/types";
@@ -49,6 +50,7 @@ export default function Check() {
   useEffect(() => {
     if (ready && !profile) router.replace("/setup");
     if (!profile) return;
+    warmVoice();
     (async () => {
       const [words, cards, probes, sessions, saved, used, wait] = await Promise.all([
         allWords(),
@@ -95,13 +97,19 @@ export default function Check() {
   // Listen once per word.
   useEffect(() => {
     if (!item || !engine.current) return;
-    speak(item.word.kind === "verb" ? t("whatAction", lang) : t("whatIsThis", lang), lang);
-    if (engine.current.kind === "none") return;
     let live = true;
-    setListening(true);
     let heardText = "";
-    engine.current
-      .listen({
+    const eng = engine.current;
+    // Ask, then open the mic only after the app stops talking, so it can't hear its own voice.
+    askThenListen(
+      eng,
+      {
+        quiet: untilQuiet,
+        ask: () => speak(item.word.kind === "verb" ? t("whatAction", lang) : t("whatIsThis", lang), lang),
+        live: () => live,
+        onReady: () => eng.kind !== "none" && setListening(true),
+      },
+      {
         lang,
         windowMs: waitMs.current,
         onHeard: (alts, final) => {
@@ -116,18 +124,19 @@ export default function Check() {
           }
           return false;
         },
-      })
-      .then((end) => {
-        if (!live) return;
-        setListening(false);
-        if (end === "silence") record(false, "speech", heardText || undefined);
-        if (end === "denied" || end === "error") {
-          setNotice(true);
-          engine.current = { kind: "none", listen: async () => "denied", cancel() {} };
-        }
-      });
+      },
+    ).then((end) => {
+      if (!live || eng.kind === "none" || end === "cancelled") return;
+      setListening(false);
+      if (end === "silence") record(false, "speech", heardText || undefined);
+      if (end === "denied" || end === "error") {
+        setNotice(true);
+        engine.current = { kind: "none", listen: async () => "denied", cancel() {} };
+      }
+    });
     return () => {
       live = false;
+      engine.current?.cancel();
       setListening(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,6 +242,13 @@ export default function Check() {
       <footer className="carer-zone no-print">
         <div className="who">
           <span>{pick(lang, "देखभाल करने वाले के लिए: बिना मदद, सिर्फ़ दर्ज कीजिए", "काळजी घेणाऱ्यांसाठी: मदत न करता फक्त नोंदवा", "For the carer: no help, just record it")}</span>
+          <button
+            onClick={() => {
+              if (confirm(pick(lang, "जाँच बीच में रोकें? अभी तक के जवाब सहेजे नहीं जाएँगे।", "तपासणी मध्येच थांबवायची? आतापर्यंतची उत्तरे जतन होणार नाहीत.", "Stop the check? Answers so far won't be saved."))) router.push("/");
+            }}
+          >
+            {pick(lang, "रोकें", "थांबवा", "Stop")}
+          </button>
         </div>
         <div className="carer-buttons" style={{ gridTemplateColumns: "1fr 1fr" }}>
           <button className="ok" onClick={() => record(true, "carer")}>✓ {t("correct", lang)}</button>

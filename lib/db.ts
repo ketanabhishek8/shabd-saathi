@@ -111,10 +111,12 @@ export async function getSession(id: string): Promise<SessionRecord | undefined>
   return (await db()).get("sessions", id);
 }
 
+/** Records the carer's one answer about mood for a session. A session is rated once; later calls change nothing. */
 export async function saveMood(sessionId: string, mood: 1 | 2 | 3): Promise<void> {
-  const d = await db();
-  const s = await d.get("sessions", sessionId);
-  if (s) await d.put("sessions", { ...s, mood });
+  const tx = (await db()).transaction("sessions", "readwrite");
+  const s = await tx.store.get(sessionId);
+  if (s && s.mood === undefined) await tx.store.put({ ...s, mood });
+  await tx.done;
 }
 
 export async function sessionAttempts(sessionId: string): Promise<Attempt[]> {

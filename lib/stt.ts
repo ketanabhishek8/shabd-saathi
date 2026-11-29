@@ -80,12 +80,16 @@ class WebSpeechEngine implements Engine {
   kind: EngineKind = "webspeech";
   private rec: SR | null = null;
   private finish: ((e: ListenEnd) => void) | null = null;
+  /** Bumped by cancel(), so a listen() cancelled while still starting never opens the mic. */
+  private generation = 0;
 
   async listen({ lang, windowMs, onHeard }: ListenOptions): Promise<ListenEnd> {
     const Ctor = srCtor();
     if (!Ctor) return "error";
     const tag = langTag(lang);
+    const started = this.generation;
     const local = await canRunLocally(Ctor, tag);
+    if (started !== this.generation) return "silence";
 
     return new Promise<ListenEnd>((resolve) => {
       const rec = new Ctor();
@@ -144,6 +148,7 @@ class WebSpeechEngine implements Engine {
   }
 
   cancel() {
+    this.generation++;
     this.finish?.("silence");
   }
 }
@@ -160,6 +165,10 @@ class WisprEngine implements Engine {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       return "denied";
+    }
+    if (this.cancelled) {
+      stream.getTracks().forEach((t) => t.stop());
+      return "silence";
     }
     const rec = new MediaRecorder(stream);
     const chunks: Blob[] = [];

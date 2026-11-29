@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { askThenListen } from "@/lib/turns";
+import type { Engine, ListenEnd } from "@/lib/stt";
+
+/** A fake recognizer and speaker that write down the order things happen in. */
+function setup(kind: Engine["kind"] = "webspeech") {
+  const log: string[] = [];
+  const engine: Engine = {
+    kind,
+    listen: async () => {
+      log.push("mic opens");
+      return "silence" as ListenEnd;
+    },
+    cancel() {},
+  };
+  const later = (what: string, ms: number) => () =>
+    new Promise<void>((r) => setTimeout(() => (log.push(what), r()), ms));
+  return { log, engine, later };
+}
+
+const opts = { lang: "hi" as const, windowMs: 1000, onHeard: () => false };
+
+describe("taking turns: the mic never opens while the app is talking", () => {
+  it("waits for earlier speech, then the question, then listens", async () => {
+    const { log, engine, later } = setup();
+    const end = await askThenListen(
+      engine,
+      { quiet: later("earlier clip ends", 15), ask: later("question ends", 10), live: () => true, onReady: () => log.push("ready") },
+      opts,
+    );
+    expect(log).toEqual(["earlier clip ends", "question ends", "ready", "mic opens"]);
+    expect(end).toBe("silence");
+  });
+
+  it("never opens the mic if the screen moved on while the app was talking", async () => {
+    const { log, engine, later } = setup();
+    let live = true;
+    const ask = later("question ends", 10);
+    const end = await askThenListen(
+      engine,
+      { quiet: async () => {}, ask: () => ask().then(() => void (live = false)), live: () => live },
+      opts,
+    );
+    expect(end).toBe("cancelled");
+    expect(log).not.toContain("mic opens");
+  });
+
+  it("in carer-only mode it still asks, but doesn't listen", async () => {
+    const { log, engine, later } = setup("none");
+    const end = await askThenListen(engine, { quiet: async () => {}, ask: later("question ends", 1), live: () => true }, opts);
+    expect(log).toEqual(["question ends"]);
+    expect(end).toBe("denied");
+  });
+});
