@@ -8,3 +8,6 @@ next-env.d.ts
 .DS_Store
 deck/*.pdf
 .claude/
+
+# temporary voice generation (delete after the competition)
+.voice/

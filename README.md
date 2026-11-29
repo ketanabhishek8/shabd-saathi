@@ -83,6 +83,7 @@ Photos, voice recordings and results stay in the browser on the family's device.
 
 - Code: [MIT](LICENSE).
 - Starter photos: from [Pexels](https://www.pexels.com) under the [Pexels License](https://www.pexels.com/license/); photographer and source for each are in `public/photos/CREDITS.md`.
+- Voice: the app's fixed spoken lines (prompts, cue sentences, first sounds, starter words) were pre-generated once with [AI4Bharat Indic Parler-TTS](https://huggingface.co/ai4bharat/indic-parler-tts) (Apache-2.0), voices Aman (Hindi), Varun (Marathi) and Mary (Indian English). The app only plays the resulting files in `public/voice/`; it never runs the model. To regenerate them, see `scripts/make-voice.py`. Text the family types themselves uses the browser's own voice.
 - Font: [Mukta](https://github.com/EkType/Mukta) by Ek Type, [SIL Open Font License 1.1](https://openfontlicense.org) (`public/fonts/`).
 - Starter words and cue sentences were written for this project. No items come from published naming tests.
 

@@ -71,7 +71,36 @@ export function playUrl(url: string): Promise<void> {
 }
 
 /** Speaks a short prompt with the browser's voice, if it has one for the language. */
-export function speak(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
+// Pre-generated voice clips (AI4Bharat Indic Parler-TTS, made once by scripts/make-voice.py).
+// The manifest maps the exact text the app speaks to a small audio file in /voice/.
+type VoiceManifest = Partial<Record<"hi" | "mr" | "en", Record<string, string>>>;
+let manifest: Promise<VoiceManifest> | null = null;
+
+function voiceManifest(): Promise<VoiceManifest> {
+  if (!manifest) {
+    manifest = fetch("/voice/manifest.json")
+      .then((r) => (r.ok ? (r.json() as Promise<VoiceManifest>) : {}))
+      .catch(() => ({}));
+  }
+  return manifest;
+}
+
+/** The pre-made clip for this exact line, if there is one. */
+export async function voiceClip(text: string, lang: "hi" | "mr" | "en"): Promise<string | undefined> {
+  return (await voiceManifest())[lang]?.[text.trim()];
+}
+
+/**
+ * Speaks a line: the natural pre-made clip when there is one, otherwise the
+ * browser's own voice (used for text the family typed themselves).
+ */
+export async function speak(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
+  const clip = await voiceClip(text, lang);
+  if (clip) return playUrl(clip);
+  return speakWithBrowser(text, lang);
+}
+
+function speakWithBrowser(text: string, lang: "hi" | "mr" | "en"): Promise<void> {
   return new Promise((resolve) => {
     if (typeof speechSynthesis === "undefined") return resolve();
     const tag = lang === "mr" ? "mr-IN" : lang === "en" ? "en-IN" : "hi-IN";

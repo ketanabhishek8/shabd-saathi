@@ -1,6 +1,6 @@
 // App-shell cache: pages and static files are served from cache when offline.
 // Patient data lives in IndexedDB, not here.
-const CACHE = "shabd-saathi-v2";
+const CACHE = "shabd-saathi-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -13,7 +13,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-  const isStatic = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/photos/") || url.pathname.startsWith("/fonts/");
+  const isStatic = url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/photos/") ||
+    url.pathname.startsWith("/voice/") || url.pathname.startsWith("/fonts/");
   if (isStatic) {
     // Fingerprinted files never change: cache first.
     e.respondWith(
