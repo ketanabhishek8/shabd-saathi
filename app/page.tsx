@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useProfile } from "./components/useProfile";
 import { Picture } from "./components/Picture";
 import { planToday } from "@/lib/today";
-import { allSessions } from "@/lib/db";
+import { allProbes, allSessions } from "@/lib/db";
+import { checkDue, type CheckDue } from "@/lib/probes";
 import { LEVELS } from "@/lib/levels";
 import { langTag, pick, t } from "@/lib/i18n";
 import type { PlannedItem } from "@/lib/schedule";
@@ -17,12 +18,16 @@ export default function Home() {
   const { profile, ready } = useProfile();
   const [plan, setPlan] = useState<PlannedItem[] | null>(null);
   const [last, setLast] = useState<SessionRecord | undefined>();
+  const [due, setDue] = useState<CheckDue>(null);
 
   useEffect(() => {
     if (ready && !profile) router.replace("/setup");
     if (!profile) return;
     planToday(profile).then(setPlan);
-    allSessions().then((s) => setLast(s[s.length - 1]));
+    Promise.all([allSessions(), allProbes()]).then(([s, probes]) => {
+      setLast(s[s.length - 1]);
+      setDue(checkDue(probes, s.map((x) => x.startedAt)));
+    });
   }, [ready, profile, router]);
 
   if (!profile) return <main className="wrap" />;
@@ -37,6 +42,32 @@ export default function Home() {
         <h1>{profile.patientName}</h1>
         <p>{t("tagline", lang)}</p>
       </header>
+
+      {due && (
+        <section className="card stack check-due">
+          <h2>
+            {due === "baseline"
+              ? pick(lang, "पहले: 2 मिनट की शब्द-जाँच", "आधी: 2 मिनिटांची शब्द-तपासणी", "First: a 2-minute naming check")
+              : pick(lang, "हफ़्ते की शब्द-जाँच का समय", "आठवड्याच्या शब्द-तपासणीची वेळ", "Weekly naming check is due")}
+          </h2>
+          <p className="muted">
+            {due === "baseline"
+              ? pick(
+                  lang,
+                  "अभ्यास से पहले कुछ शब्द बिना मदद के। फिर हर हफ़्ते वही शब्द, ताकि असली सुधार दिखे।",
+                  "सरावाआधी काही शब्द मदतीशिवाय. मग दर आठवड्याला तेच शब्द, म्हणजे खरी सुधारणा दिसेल.",
+                  "A few words with no help before practice starts, then the same words each week, so real progress shows.",
+                )
+              : pick(
+                  lang,
+                  "वही शब्द, बिना मदद के। इससे पता चलता है कि अभ्यास से कितना बदला।",
+                  "तेच शब्द, मदतीशिवाय. यावरून कळतं की सरावाने किती बदललं.",
+                  "The same words, with no help. It shows what practice has changed.",
+                )}
+          </p>
+          <Link className="btn primary" href="/check">{pick(lang, "जाँच शुरू करें", "तपासणी सुरू करा", "Start the check")}</Link>
+        </section>
+      )}
 
       <section className="today">
         {count === 0 ? (

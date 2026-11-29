@@ -78,3 +78,21 @@ export interface SessionRecord {
   /** How the patient seemed after practice, chosen by the carer: 1 low, 2 okay, 3 good. */
   mood?: 1 | 2 | 3;
 }
+
+/**
+ * One word in a naming check: named with no cues and no feedback, so results
+ * can be compared on the same words over time (baseline, then weekly).
+ */
+export interface ProbeResult {
+  id: string;
+  /** Which check this was: 0, 1, 2… in order. */
+  round: number;
+  wordId: string;
+  /** Practised words vs untrained control words, which are never practised. */
+  control: boolean;
+  correct: boolean;
+  /** What the recognizer heard, if anything. */
+  heard?: string;
+  source: "speech" | "carer";
+  at: number;
+}

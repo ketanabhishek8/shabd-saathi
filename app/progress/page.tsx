@@ -5,13 +5,15 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { DoseCard } from "../components/DoseCard";
+import { ProbeCard } from "../components/ProbeCard";
+import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
-import { allAttempts, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
+import { allAttempts, allProbes, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { wisprAvailable } from "@/lib/stt";
 import {langTag,pick,t} from "@/lib/i18n";
-import type { Attempt, SessionRecord, Word } from "@/lib/types";
+import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
 
 export default function Progress() {
   const { profile } = useProfile();
@@ -19,6 +21,7 @@ export default function Progress() {
   const [stats, setStats] = useState<WordStat[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [words, setWords] = useState<Map<string, Word>>(new Map());
+  const [probes, setProbes] = useState<ProbeResult[]>([]);
   const [wispr, setWispr] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
 
   useEffect(() => {
@@ -28,6 +31,7 @@ export default function Progress() {
       setWords(new Map(w.map((x) => [x.id, x])));
       setStats(wordStats(w, a));
     });
+    allProbes().then(setProbes);
     Promise.all([wisprAvailable(), getMeta<boolean>("preferWispr")]).then(([available, on]) => setWispr({ available, on: Boolean(on) }));
   }, []);
 
@@ -39,7 +43,7 @@ export default function Progress() {
   const mastered = stats.filter((s) => s.recent.slice(-2).every((v) => v === 0) && s.recent.length >= 2).length;
 
   function downloadCsv() {
-    const blob = new Blob(["﻿" + attemptsCsv(attempts, words)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["﻿" + attemptsCsv(attempts, words, probes)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     const d = new Date();
@@ -73,6 +77,12 @@ export default function Progress() {
           <small>{pick(lang, "पिछली 2 बार खुद बोले", "शेवटचे 2 वेळा स्वतः", "said alone the last 2 times")}</small>
         </div>
       </section>
+
+      <ProbeCard
+        summary={summariseProbes(probes, sessions.length ? Math.min(...sessions.map((x) => x.startedAt)) : null)}
+        maintained={maintenance(attempts)}
+        lang={lang}
+      />
 
       <DoseCard dose={summariseDose(sessions)} lang={lang} />
 

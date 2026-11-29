@@ -29,7 +29,7 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 | M3 | Gains are mostly on **practised words**; transfer to untrained words is limited and must be measured separately. | Big CACTUS RCT (Palmer et al. 2019); 2026 scoping review on generalisation | Untrained "check words" every 4th session, reported separately. | ✅ |
 | M4 | **Semantic Feature Analysis** (describe the category, use, where it's found, what it looks like) is a widely used naming treatment; feature generation is an active ingredient. | Efstratiadou et al. 2018 systematic review; AJSLP 2026 | The sentence cue is semantic, but there's no SFA-style "what is it used for? where is it found?" step. | 🟡 |
 | M5 | **Verbs** need their own treatment (e.g. VNeST, which builds verbs in sentence context). | Edmonds et al. 2009, 2014 | Level 4 practises action words with photos and sentences. | 🟡 |
-| M6 | Outcome measures: picture naming accuracy (e.g. Philadelphia Naming Test) correlates with overall aphasia severity. | Walker & Schwartz; PNT literature | Naming accuracy, cue level, latency and error types are tracked. Standard tests aren't included (copyright), so app results can't be compared to clinic test scores. | 🟡 |
+| M6 | Outcome measures: picture naming accuracy (e.g. Philadelphia Naming Test) correlates with overall aphasia severity. | Walker & Schwartz; PNT literature | Naming accuracy, cue level, response time and error types during practice, **plus naming checks** (see section 5). Standard tests aren't included (copyright); the report says app data adds to them. | ✅ |
 
 ## 3. Design for people with aphasia and older adults
 
@@ -48,7 +48,20 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 | R3 | Digital health technologies that **deliver interventions** (NICE tier C) must show effectiveness evidence before commissioning. | NICE Evidence Standards Framework 2022 | Built on published evidence, but the app itself hasn't been evaluated. Needs a pilot with patients and a therapist. | ❌ |
 | R4 | Data security for health information. | DPDP Act security duties; OWASP basics | On-device only, CSP and security headers, no secrets in the code, rate-limited speech route. | ✅ |
 
-## 5. What this means
+## 5. How progress is measured
+
+Research and clinics measure naming change with **probes**: a fixed set of words, named with no cues and no feedback, first before treatment (baseline) and then at regular points, including **untrained control words** so practice effects can be told apart from natural recovery. Results are reported as change from baseline, and often as an effect size (Beeson & Robey 2006).
+
+| Standard | Source | App |
+|---|---|---|
+| Baseline before treatment, on a fixed word set, with no cues or feedback | Single-case experimental design practice in aphasia (e.g. Robey et al. 1999; Beeson & Robey 2006) | **Naming check** before the first practice (home prompts it), then **weekly**, same words, one try, no hints, no right/wrong shown. |
+| Untreated control items | Same | 3 control words, chosen at the baseline, are **never practised**. |
+| Change from baseline; effect size | Beeson & Robey 2006; Archer et al. 2019 (autocorrelation caveat) | Change in percentage points for practised and control words; a Beeson & Robey style *d* when there are 2+ varying baseline rounds, with the caveat printed. |
+| Maintenance after training stops or spaces out | Overtesting and maintenance study (PMC5606155) | "Still said alone a week later" on Progress and in the report. |
+| Core outcomes: language (WAB-R), communication, emotional wellbeing (GHQ-12), quality of life (SAQOL-39), satisfaction | ROMA consensus (Wallace et al. 2019) and ROMA-2 | Not measured (clinician-run, mostly copyrighted). The therapist report says the app adds home-practice data to these and does not replace them. |
+| Error coding by type | Paraphasia classification literature | Estimated from speech recognition and labelled "estimated"; response time labelled "approximate"; the mixed-word trend is labelled as such and points to the naming check. |
+
+## 6. What this means
 
 **Already in line with the evidence:** retrieval-first practice, spacing, cueing hierarchy, personal words, measuring untrained words, culturally relevant content in Indian languages, "supplement, not replacement", aphasia-friendly design, on-device privacy.
 
@@ -60,6 +73,10 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 3. **Pilot evaluation** (R3) and **CDSCO classification** (R2): needed before a real launch, not for a prototype.
 
 ## Sources
+
+- Wallace SJ et al. A core outcome set for aphasia treatment research: the ROMA consensus statement. *Int J Stroke* 2019. https://eprints.whiterose.ac.uk/140819
+- Archer B et al. Effect sizes in single-case aphasia research. *JSLHR* 2019. https://pubs.asha.org/doi/10.1044/2019_JSLHR-L-18-0186
+- Overtesting and maintenance in anomia. https://pmc.ncbi.nlm.nih.gov/articles/PMC5606155
 
 - Brady MC et al. Speech and language therapy for aphasia following stroke. Cochrane Database Syst Rev 2016; CD000425. https://www.cochrane.org/CD000425
 - RELEASE Collaboration. Dosage, intensity, and frequency of language therapy for aphasia. *Stroke* 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC8884127

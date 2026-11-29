@@ -2,7 +2,7 @@
 // the patient is sent to our server: there is no server-side database at all.
 
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { Attempt, Card, Profile, SessionRecord, Word } from "./types";
+import type { Attempt, Card, ProbeResult, Profile, SessionRecord, Word } from "./types";
 
 interface Schema extends DBSchema {
   profile: { key: string; value: Profile };
@@ -12,14 +12,20 @@ interface Schema extends DBSchema {
   attempts: { key: string; value: Attempt; indexes: { sessionId: string; wordId: string } };
   media: { key: string; value: Blob };
   meta: { key: string; value: unknown };
+  probes: { key: string; value: ProbeResult; indexes: { round: number } };
 }
 
 let dbPromise: Promise<IDBPDatabase<Schema>> | null = null;
 
 export function db(): Promise<IDBPDatabase<Schema>> {
   if (!dbPromise) {
-    dbPromise = openDB<Schema>("shabd-saathi", 1, {
-      upgrade(d) {
+    dbPromise = openDB<Schema>("shabd-saathi", 2, {
+      upgrade(d, oldVersion) {
+        if (oldVersion < 2) {
+          // v2: naming checks (baseline and weekly probes, no cues or feedback)
+          d.createObjectStore("probes", { keyPath: "id" }).createIndex("round", "round");
+        }
+        if (oldVersion >= 1) return;
         d.createObjectStore("profile", { keyPath: "id" });
         d.createObjectStore("words", { keyPath: "id" }).createIndex("level", "level");
         d.createObjectStore("cards", { keyPath: "wordId" }).createIndex("due", "due");
@@ -130,6 +136,16 @@ export async function saveSession(s: SessionRecord, attempts: Attempt[], cards: 
   await tx.done;
 }
 
+export async function allProbes(): Promise<ProbeResult[]> {
+  return (await db()).getAll("probes");
+}
+
+export async function saveProbes(results: ProbeResult[]): Promise<void> {
+  const tx = (await db()).transaction("probes", "readwrite");
+  for (const r of results) await tx.store.put(r);
+  await tx.done;
+}
+
 export async function getMeta<T>(key: string): Promise<T | undefined> {
   return (await (await db()).get("meta", key)) as T | undefined;
 }
@@ -141,7 +157,7 @@ export async function setMeta(key: string, value: unknown): Promise<void> {
 /** Removes everything on this device (used by "start over"). */
 export async function wipeAll(): Promise<void> {
   const d = await db();
-  const stores = ["profile", "words", "cards", "sessions", "attempts", "media", "meta"] as const;
+  const stores = ["profile", "words", "cards", "sessions", "attempts", "media", "meta", "probes"] as const;
   const tx = d.transaction([...stores], "readwrite");
   for (const s of stores) await tx.objectStore(s).clear();
   await tx.done;

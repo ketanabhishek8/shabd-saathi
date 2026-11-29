@@ -31,7 +31,7 @@ Without Docker:
 ```bash
 npm install
 npm run build && npm start   # http://localhost:3000
-npm test                     # 42 unit tests
+npm test                     # 48 unit tests
 ```
 
 ### Optional: Wispr Flow speech recognition
@@ -56,7 +56,7 @@ We deliberately **don't** send the expected word to the recognizer as a hint. Hi
 
 ## Built to published standards
 
-[docs/STANDARDS.md](docs/STANDARDS.md) maps the app against 24 published standards for aphasia care, therapy methods, aphasia-friendly design and Indian privacy and device rules (Cochrane 2016, RELEASE 2022, the UK & Ireland stroke guideline 2023, AHA/ASA 2026, Aphasia United, the Indian Academy of Neurology, WCAG 2.2, the DPDP Act 2023 and CDSCO's 2026 guidance on medical device software). 17 are met, 5 are partly met and 2 are open, with a source for each.
+[docs/STANDARDS.md](docs/STANDARDS.md) maps the app against 24 published standards for aphasia care, therapy methods, aphasia-friendly design and Indian privacy and device rules (Cochrane 2016, RELEASE 2022, the UK & Ireland stroke guideline 2023, AHA/ASA 2026, Aphasia United, the Indian Academy of Neurology, WCAG 2.2, the DPDP Act 2023 and CDSCO's 2026 guidance on medical device software). 18 are met, 4 are partly met and 2 are open, with a source for each.
 
 Following those standards, the app also includes:
 - **a guide for the family** based on Supported Conversation for Adults with Aphasia, and a choice of 8, 15 or 25 seconds of waiting time;
@@ -64,7 +64,8 @@ Following those standards, the app also includes:
 - **a mood check** after each session, with a prompt to tell the doctor or therapist if low mood keeps coming up;
 - **a data notice and consent** at setup (DPDP Act 2023);
 - **links to find a speech therapist** (ISHA, RCI, AIISH);
-- **advice on choosing the practice language**.
+- **advice on choosing the practice language**;
+- **naming checks** the way therapy research measures change: a baseline before practice, then the same words weekly with no hints or feedback, including untrained control words, reported as change from baseline (and an effect size once there are 2+ baselines), plus how many words are still said a week later.
 
 ## The research behind the design
 

@@ -1,6 +1,6 @@
 // Per-word and per-week summaries for the progress page and therapist report.
 
-import type { Attempt, Word } from "./types";
+import type { Attempt, ProbeResult, Word } from "./types";
 import { NOT_SAID } from "./session";
 import { wilson, type Interval } from "./analysis";
 
@@ -70,8 +70,10 @@ export function pool(attempts: Attempt[]): Pooled {
 }
 
 /** CSV of every attempt, for the therapist's own records. */
-export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>): string {
-  const head = ["date", "time", "word", "level", "category", "check_word", "outcome", "first_heard", "first_error", "latency_ms", "decided_by"];
+export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>, probes: ProbeResult[] = []): string {
+  // "type": practice (with cues) or naming_check_N (fixed set, no cues, no feedback).
+  // For naming checks, outcome is 0 when named and 4 when not; check_word marks untreated controls.
+  const head = ["date", "time", "word", "level", "category", "check_word", "outcome", "first_heard", "first_error", "latency_ms", "decided_by", "type"];
   // Quote every cell, and neutralise text that a spreadsheet would run as a formula.
   const esc = (v: unknown) => {
     let text = String(v ?? "");
@@ -87,9 +89,23 @@ export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>): stri
         `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`,
         words.get(a.wordId)?.text ?? a.wordId, a.level,
         a.category, a.probe ? "yes" : "no", a.cueLevel, a.firstHeard ?? "", a.firstError ?? "", a.latencyMs ?? "", a.source,
+        "practice",
       ].map(esc).join(",");
     });
-  return [head.join(","), ...rows].join("\n");
+  const date = (at: number) => {
+    const d = new Date(at);
+    return [`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`];
+  };
+  const checkRows = [...probes]
+    .sort((a, b) => a.at - b.at)
+    .map((p) => {
+      const w = words.get(p.wordId);
+      return [
+        ...date(p.at), w?.text ?? p.wordId, w?.level ?? "", w?.category ?? "", p.control ? "yes" : "no",
+        p.correct ? 0 : 4, p.heard ?? "", "", "", p.source, `naming_check_${p.round}`,
+      ].map(esc).join(",");
+    });
+  return [head.join(","), ...rows, ...checkRows].join("\n");
 }
 
 /** Practice time as shown to people: never "0 min" for a session that happened. */

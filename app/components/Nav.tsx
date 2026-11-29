@@ -15,7 +15,7 @@ export function Nav() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  if (path === "/setup" || (path.startsWith("/practice") && !path.startsWith("/practice/summary"))) return null;
+  if (path === "/setup" || (path.startsWith("/practice") && !path.startsWith("/practice/summary")) || path === "/check") return null;
   const links = [
     { href: "/", label: t("practice", lang) },
     { href: "/words", label: t("words", lang) },

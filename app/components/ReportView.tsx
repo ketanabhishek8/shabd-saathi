@@ -14,11 +14,11 @@ export const COPY = {
     title: "आज का अभ्यास: विश्लेषण",
     alone: "खुद बोले (बिना मदद)",
     help: "कितनी मदद लगी",
-    speed: "जवाब देने का समय (बीच का)",
-    errors: "पहली कोशिश में गलती किस तरह की",
+    speed: "जवाब देने का समय (लगभग)",
+    errors: "पहली कोशिश में गलती किस तरह की (अनुमान)",
     errNames: { none: "कुछ नहीं बोले", phonemic: "मिलती-जुलती आवाज़", semantic: "उसी तरह का दूसरा शब्द", other: "कुछ और" },
     probes: "जाँच वाले शब्द (जिनका अभ्यास नहीं हुआ)",
-    trend: "पिछले 3 अभ्यास से तुलना",
+    trend: "पिछले 3 अभ्यास से तुलना (हर बार अलग शब्द)",
     trendText: {
       improving: "सुधार दिख रहा है, और यह संयोग से बड़ा है।",
       slipping: "आज कम रहा, और यह संयोग से बड़ा अंतर है। थकान, नींद या दवा पर ध्यान दें।",
@@ -42,11 +42,11 @@ export const COPY = {
     title: "आजचा सराव: विश्लेषण",
     alone: "स्वतः बोलले (मदतीशिवाय)",
     help: "किती मदत लागली",
-    speed: "उत्तर द्यायला लागलेला वेळ (मधला)",
-    errors: "पहिल्या प्रयत्नातली चूक कशी होती",
+    speed: "उत्तर द्यायला लागलेला वेळ (अंदाजे)",
+    errors: "पहिल्या प्रयत्नातली चूक कशी होती (अंदाज)",
     errNames: { none: "काहीच बोलले नाहीत", phonemic: "मिळताजुळता आवाज", semantic: "त्याच प्रकारचा दुसरा शब्द", other: "दुसरं काही" },
     probes: "तपासणीचे शब्द (ज्यांचा सराव झाला नाही)",
-    trend: "मागच्या 3 सरावांशी तुलना",
+    trend: "मागच्या 3 सरावांशी तुलना (प्रत्येक वेळी वेगळे शब्द)",
     trendText: {
       improving: "सुधारणा दिसते आहे, आणि ती योगायोगापेक्षा मोठी आहे.",
       slipping: "आज कमी झालं, आणि हा फरक योगायोगापेक्षा मोठा आहे. थकवा, झोप किंवा औषधांकडे लक्ष द्या.",
@@ -70,11 +70,11 @@ export const COPY = {
     title: "Today's practice: analysis",
     alone: "Said alone (no help)",
     help: "How much help was needed",
-    speed: "Time to answer (median)",
-    errors: "Kind of mistake on the first try",
+    speed: "Time to answer (approx., median)",
+    errors: "Kind of mistake on the first try (estimated)",
     errNames: { none: "Said nothing", phonemic: "Similar sound", semantic: "Related word", other: "Something else" },
     probes: "Check words (not practised)",
-    trend: "Compared with the last 3 sessions",
+    trend: "Compared with the last 3 sessions (different words each time)",
     trendText: {
       improving: "Improving, by more than chance would explain.",
       slipping: "Lower today, by more than chance would explain. Watch for tiredness, sleep or medicines.",
@@ -172,6 +172,14 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
       <section className="card stack">
         <h2>{c.trend}</h2>
         <p>{c.trendText[report.trend]}</p>
+        <small>
+          {pick(
+            lang,
+            "सबसे सही तुलना हफ़्ते की शब्द-जाँच से होती है, जिसमें हर बार वही शब्द होते हैं (प्रगति पेज देखें)।",
+            "सर्वात योग्य तुलना आठवड्याच्या शब्द-तपासणीतून होते, ज्यात प्रत्येक वेळी तेच शब्द असतात (प्रगती पान पाहा).",
+            "The fairest comparison is the weekly naming check, which uses the same words every time (see Progress).",
+          )}
+        </small>
         {report.baselineRate !== null && (
           <p className="muted">
             {pick(lang, "पहले का औसत", "आधीचं सरासरी", "Earlier average")}: {pct(report.baselineRate)} → {pick(lang, "आज", "आज", "today")}: {pct(report.aloneRate)}

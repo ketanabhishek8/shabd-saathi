@@ -7,7 +7,7 @@ import { pick } from "@/lib/i18n";
 export function Footer() {
   const path = usePathname();
   const { profile } = useProfile(path);
-  if (path.startsWith("/practice") && !path.startsWith("/practice/summary")) return null;
+  if ((path.startsWith("/practice") && !path.startsWith("/practice/summary")) || path === "/check") return null;
   const lang = profile?.lang ?? "hi";
   return (
     <p className="footer">
