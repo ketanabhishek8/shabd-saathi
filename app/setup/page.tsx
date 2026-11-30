@@ -29,7 +29,7 @@ export default function Setup() {
     const now = Date.now();
     await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now });
     if (starter) for (const w of starterWords(lang, now)) await saveWord(w);
-    router.replace("/words?welcome=1");
+    router.replace("/");
   }
 
   const steps = [
