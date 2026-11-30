@@ -1,6 +1,6 @@
 // App-shell cache: pages and static files are served from cache when offline.
 // Patient data lives in IndexedDB, not here.
-const CACHE = "shabd-saathi-v6";
+const CACHE = "shabd-saathi-v7";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -39,7 +39,17 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(req, copy));
         }
         return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+      }).catch(async () => {
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        // A page that was never opened online isn't cached. Serving Home's HTML at this address would
+        // show Home under the wrong URL, so send the browser to Home itself (if Home is cached).
+        if (req.mode === "navigate" && url.pathname !== "/" && (await caches.match("/"))) return Response.redirect(new URL("/", self.location.origin).href, 302);
+        return new Response("Offline: open Shabd Saathi once with internet first.", {
+          status: 503,
+          headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+      }),
     );
   }
 });
