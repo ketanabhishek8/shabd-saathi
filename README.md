@@ -18,9 +18,9 @@
 
 After a stroke, many people know exactly what they want to say but can't find the word. This is **aphasia**.
 
-- India has **about 20 lakh people living with aphasia**, and it persists in **21–38% of stroke survivors** ([Pauranik et al., *Annals of Indian Academy of Neurology*, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6472241)).
-- There are only **about 2,500 registered speech therapists and audiologists** in the whole country, for 140 crore people ([ISHA, via Careers360](https://news.careers360.com/baslp-course-100-pc-placement-audiology-speech-therapy-pathology-allied-health-science-rci-aiish-mahe-amity-msc-phd-neuroscience)).
-- Recovery needs **hours of practice**: the largest gains came with 20–50 hours in total, 2–4 hours a week (RELEASE Collaboration, *Stroke*, 2022). Most families get a few hospital sessions, then nothing at home.
+- About **12.5 lakh people in India have a stroke every year** ([GBD 2021, *The Lancet Neurology*, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC12254192/)). Up to 1 in 3 survivors are left with aphasia, and **about 20 lakh people live with it** ([*Aphasia Rehabilitation in India*, *Healthcare*, 2026](https://doi.org/10.3390/healthcare14040434)).
+- There are only **2,866 registered speech therapists and audiologists** for 140 crore people (Rehabilitation Council of India register, February 2022, the latest published count, [via PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC10449094)).
+- Recovery needs **hours of practice**: the largest gains came with 20–50 hours of therapy, with prescribed practice at home ([RELEASE Collaboration, *Stroke*, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884127)). Most families get a few hospital sessions, then nothing at home.
 
 The person who is there every day is a family member. They want to help, but don't know how.
 
@@ -57,7 +57,7 @@ The person who is there every day is a family member. They want to help, but don
 | **The carer** (spouse, child, grandchild) | A step-by-step routine: what to show, when to help, when to wait, and whether it's working |
 | **The speech therapist** | Home-practice data between visits: cue levels, error types, response times, naming checks, practice dose |
 
-**How many people.** About **20 lakh** people already live with aphasia in India, each with at least one family carer. Applying published stroke incidence (105–152 per lakh a year) and the 21–38% aphasia rate to India's population gives **roughly 3–8 lakh new people with aphasia every year** (our estimate from those rates). Hindi, Marathi and English cover the first wave; every new language reuses the same app.
+**How many people.** About **20 lakh** people already live with aphasia in India, each with at least one family carer. With about 12.5 lakh strokes a year and 21–38% of survivors left with aphasia, about **2.5–5 lakh people develop aphasia every year** (our estimate from those published figures). Hindi, Marathi and English cover the first wave; every new language reuses the same app.
 
 ## 4. How a session works
 
@@ -186,7 +186,7 @@ There are no server routes and no API keys: the app is static pages plus the bro
 
 ## The research behind the design
 
-- **Practise the words that matter.** Big CACTUS (Palmer et al., *Lancet Neurology* 2019): self-managed practice improved finding the *practised* words, even years after stroke. So personal words come first, and untrained check words show honestly whether gains carry over.
+- **Practise at home, on a phone.** A 2025 randomised trial (VoiceAdapt, [*JMIR mHealth and uHealth*](https://pmc.ncbi.nlm.nih.gov/articles/PMC12440831/), 37 people) found that 5 weeks of naming practice on an app at home improved naming in people with long-term aphasia, with small effects. A 2025 systematic review of self-administered tablet therapy ([*Brain Sciences*](https://www.mdpi.com/2076-3425/15/2/122)) points the same way. Personal words come first, and untrained check words show honestly whether gains carry over.
 - **Try first, then help; spread practice out.** Retrieval practice and spacing beat errorless, massed repetition for anomia (Middleton et al., *JSLHR* 2016; Fridriksson et al., 2005).
 - **Cueing hierarchy.** Increasing and decreasing cue orders work similarly (Conroy, Sage & Lambon Ralph, 2009). We use the increasing order a carer can follow.
 - **Speech recognition on aphasic speech is imperfect.** So the app checks only for the expected word, and the carer can always overrule it.
