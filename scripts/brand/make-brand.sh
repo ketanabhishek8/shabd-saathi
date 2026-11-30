@@ -18,7 +18,13 @@ shot() { # page (with optional ?query), width, height, output
   echo "made $4 ($2×$3)"
 }
 shot og.html 1200 630 "$ROOT/public/og.png"
-shot icon.html 192 192 "$ROOT/public/icon-192.png"
 shot icon.html 512 512 "$ROOT/public/icon-512.png"
-shot icon.html 180 180 "$ROOT/app/apple-icon.png"
+# Headless Chrome won't make a window narrower than about 500 px, so a 192 px render comes
+# out as the corner of a bigger icon. Smaller icons are shrunk from the 512 px one instead.
+shrink() { # size, output
+  python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').resize((int(sys.argv[2]),)*2, Image.LANCZOS).save(sys.argv[3], optimize=True)" "$ROOT/public/icon-512.png" "$1" "$2"
+  echo "made $2 ($1×$1)"
+}
+shrink 192 "$ROOT/public/icon-192.png"
+shrink 180 "$ROOT/app/apple-icon.png"
 shot "icon.html?bare" 512 512 "$ROOT/public/icon-maskable-512.png"

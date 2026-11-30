@@ -1,6 +1,6 @@
 // App-shell cache: pages and static files are served from cache when offline.
 // Patient data lives in IndexedDB, not here.
-const CACHE = "shabd-saathi-v4";
+const CACHE = "shabd-saathi-v5";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
