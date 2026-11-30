@@ -50,10 +50,10 @@ describe("house rules", () => {
     );
   });
 
-  it("patient data stays on the phone: the browser only fetches this app's own files and /api/stt", () => {
+  it("patient data stays on the phone: the browser only fetches this app's own files", () => {
     rule(
-      offenders(/fetch\((?!\s*["'`]\/)/, ["app/api/stt/route.ts"]),
-      "Client code may only fetch same-origin paths (\"/voice/…\", \"/api/stt\"). Sending data elsewhere breaks the privacy promise; talk to other services only from a server route.",
+      offenders(/fetch\((?!\s*["'`]\/)/, []),
+      "Client code may only fetch same-origin paths (\"/voice/…\"). Sending data elsewhere breaks the privacy promise.",
     );
   });
 

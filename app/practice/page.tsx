@@ -297,8 +297,7 @@ export default function Practice() {
 
   async function begin() {
     // The first tap unlocks the mic and audio on mobile browsers.
-    const pref = await getMeta<boolean>("preferWispr");
-    engine.current = await pickEngine(Boolean(pref));
+    engine.current = await pickEngine();
     if (engine.current.kind === "none") setNotice("carerOnly");
     startedAt.current = Date.now();
     setStarted(true);

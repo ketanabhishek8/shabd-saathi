@@ -10,10 +10,9 @@ import { NameSettings } from "../components/NameSettings";
 import { ProbeCard } from "../components/ProbeCard";
 import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
-import { allAttempts, allProbes, allSessions, allWords, getMeta, setMeta, wipeAll } from "@/lib/db";
+import { allAttempts, allProbes, allSessions, allWords, wipeAll } from "@/lib/db";
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
-import { wisprAvailable } from "@/lib/stt";
 import { langTag, pick, t } from "@/lib/i18n";
 import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
 import { Skeleton } from "../components/Skeleton";
@@ -25,7 +24,6 @@ export default function Progress() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [words, setWords] = useState<Map<string, Word>>(new Map());
   const [probes, setProbes] = useState<ProbeResult[]>([]);
-  const [wispr, setWispr] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
 
   useEffect(() => {
     Promise.all([allSessions(), allAttempts(), allWords()]).then(([s, a, w]) => {
@@ -35,7 +33,6 @@ export default function Progress() {
       setStats(wordStats(w, a));
     });
     allProbes().then(setProbes);
-    Promise.all([wisprAvailable(), getMeta<boolean>("preferWispr")]).then(([available, on]) => setWispr({ available, on: Boolean(on) }));
   }, []);
 
   if (!profile) return <Skeleton kind="doc" />;
@@ -138,28 +135,12 @@ export default function Progress() {
         <h2>{pick(lang, "सेटिंग", "सेटिंग", "Settings")}</h2>
         <NameSettings profile={profile} onSaved={setProfile} />
         <LanguageSettings profile={profile} onSaved={setProfile} />
-        <label className="row" style={{ fontWeight: 400 }}>
-          <input
-            type="checkbox"
-            style={{ width: 24, height: 24 }}
-            disabled={!wispr.available}
-            checked={wispr.on}
-            onChange={async (e) => {
-              await setMeta("preferWispr", e.target.checked);
-              setWispr({ ...wispr, on: e.target.checked });
-            }}
-          />
-          <span>
-            Wispr Flow {pick(lang, "आवाज़ पहचान इस्तेमाल करें", "आवाज ओळख वापरा", "speech recognition")}{" "}
-            <small>{wispr.available ? "" : "(key not set)"}</small>
-          </span>
-        </label>
         <p className="muted">
           {pick(
             lang,
-            "वरना ब्राउज़र की अपनी आवाज़ पहचान इस्तेमाल होती है (Chrome में जहाँ हो सके, फ़ोन पर ही)।",
-            "नाहीतर ब्राउझरची स्वतःची आवाज ओळख वापरली जाते (Chrome मध्ये जमेल तिथे फोनवरच).",
-            "Otherwise the browser's own speech recognition is used (on the phone itself where Chrome supports it).",
+            "आवाज़ पहचान ब्राउज़र की अपनी है (Chrome में जहाँ हो सके, फ़ोन पर ही)।",
+            "आवाज ओळख ब्राउझरची स्वतःची आहे (Chrome मध्ये जमेल तिथे फोनवरच).",
+            "Speech recognition is the browser's own (on the phone itself where Chrome supports it).",
           )}
         </p>
         <button className="ghost" onClick={startOver}>{pick(lang, "सब मिटाकर नए सिरे से शुरू करें", "सगळं पुसून नव्याने सुरू करा", "Erase everything and start over")}</button>

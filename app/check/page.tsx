@@ -150,7 +150,7 @@ export default function Check() {
   }, [index, items]);
 
   async function begin() {
-    engine.current = await pickEngine(Boolean(await getMeta<boolean>("preferWispr")));
+    engine.current = await pickEngine();
     if (engine.current.kind === "none") setNotice(true);
     setIndex(0);
   }

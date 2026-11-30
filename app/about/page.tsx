@@ -37,7 +37,7 @@ export default function About() {
       <p>
         Photos, recordings and results are stored only in this browser on this device. There is no account and no server
         database. In Chrome, speech recognition may be processed by Google&apos;s service unless on-device recognition is
-        available for the language; if a Wispr Flow key is configured, short clips are sent to Wispr for transcription.
+        available for the language.
         See the <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Use</a>.
       </p>
 

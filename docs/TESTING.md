@@ -16,7 +16,6 @@ Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 97 test
 | `tests/real-hearing.test.ts` | 23 real transcripts from a person reading lines aloud into Chrome's recognizer (see "Real speech" below) |
 | `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
-| `tests/api.test.ts` | Attacks on the only server route (`/api/stt`): no key, wrong file type, empty, oversized and size-less uploads, flooding (30/min limit), key never leaked in errors, no word hints sent upstream |
 | `tests/rules.test.ts` | House rules: one place plays sound, mic only via `askThenListen`, no fetches to other sites, data only in IndexedDB, no keys in the repo, no AI attribution in commits |
 
 ## End-to-end (browser, phone size, production build)
@@ -72,23 +71,18 @@ On 30 Nov 2026 a team member read 24 lines aloud into Google Chrome, using the s
 - HTTP redirects to HTTPS.
 - Security headers are on: Content-Security-Policy, HSTS, X-Frame-Options DENY, nosniff, no-referrer, and a Permissions-Policy that allows only the mic and camera, only for this site.
 - Not reachable from the web: `.env`, `.git`, source files, JS source maps and the voice-model token. Path traversal is rejected.
-- `/api/stt`:
-  - answers "key not set" without a key;
-  - refuses other methods (405);
-  - gives other websites no CORS permission to call it.
+- No server routes: the app is static pages, so there is no API to attack.
 
 ## Fresh clone with Docker (as judges will run it)
 
-`git clone` from GitHub into an empty folder → `docker compose up` with no `.env` → port 3000 shows the app, pages and assets load, and the API reports "not enabled" instead of crashing. The container runs as a non-root user; the image is 231 MB.
+`git clone` from GitHub into an empty folder → `docker compose up` with no `.env` → port 3000 shows the app, and pages and assets load. The container runs as a non-root user; the image is 231 MB.
 
 ## Code and history
 
 - Every commit was scanned for keys, tokens and sensitive files: none found.
-- **Fixed in this pass:** `/api/stt` used to read the whole upload into memory before checking its size when no size header was sent. It now stops reading after 1 MB. A test confirms this: it fails on the old code and passes on the fix.
 - **Dependencies:** `npm audit` reports 0 vulnerabilities. Next.js 15 pins PostCSS 8.4.31, which had 4 advisories. An npm `overrides` entry in `package.json` now gives it PostCSS 8.5.34 (the fixed version, same major), so no breaking Next 16 upgrade was needed.
 
 ## Known and accepted (hackathon scope)
 
 - **CSP allows inline scripts,** which Next.js needs for its boot code. Removing that needs nonces.
-- **The `/api/stt` rate limit** is per server instance and trusts `X-Forwarded-For`. That's fine behind Vercel. A self-hosted public copy with a Wispr key should sit behind a proxy that sets that header.
 - **Not tested here: real speech recognition on a phone.** The browser pane blocks the mic; the app correctly falls back to carer buttons. Test it on Android Chrome over HTTPS.

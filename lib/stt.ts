@@ -1,13 +1,11 @@
 // Speech to text, behind one small interface so the practice screen doesn't
 // care which engine is listening:
-//   webspeech – the browser's own recognizer (default; on-device where Chrome offers it)
-//   wispr     – Wispr Flow API through our /api/stt route, only if a key is set
+//   webspeech – the browser's own recognizer (on-device where Chrome offers it)
 //   none      – no recognizer: the carer marks each answer by tapping
 
 import type { Lang } from "./types";
-import { toWav16k } from "./media";
 
-export type EngineKind = "webspeech" | "wispr" | "none";
+export type EngineKind = "webspeech" | "none";
 
 export interface ListenOptions {
   lang: Lang;
@@ -153,57 +151,6 @@ class WebSpeechEngine implements Engine {
   }
 }
 
-class WisprEngine implements Engine {
-  kind: EngineKind = "wispr";
-  private stopRec: (() => void) | null = null;
-  private cancelled = false;
-
-  async listen({ lang, windowMs, onHeard }: ListenOptions): Promise<ListenEnd> {
-    this.cancelled = false;
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      return "denied";
-    }
-    if (this.cancelled) {
-      stream.getTracks().forEach((t) => t.stop());
-      return "silence";
-    }
-    const rec = new MediaRecorder(stream);
-    const chunks: Blob[] = [];
-    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    const stopped = new Promise<void>((r) => (rec.onstop = () => r()));
-    rec.start();
-    this.stopRec = () => rec.state === "recording" && rec.stop();
-    const timer = setTimeout(() => this.stopRec?.(), Math.min(windowMs, 6000));
-    await stopped;
-    clearTimeout(timer);
-    stream.getTracks().forEach((t) => t.stop());
-    if (this.cancelled) return "silence";
-
-    try {
-      const wav = await toWav16k(new Blob(chunks, { type: rec.mimeType }));
-      const res = await fetch("/api/stt", {
-        method: "POST",
-        headers: { "content-type": "audio/wav", "x-lang": lang },
-        body: wav,
-      });
-      if (!res.ok) return "error";
-      const { text } = (await res.json()) as { text?: string };
-      if (!text?.trim()) return "silence";
-      return onHeard([text], true) ? "accepted" : "silence";
-    } catch {
-      return "error";
-    }
-  }
-
-  cancel() {
-    this.cancelled = true;
-    this.stopRec?.();
-  }
-}
-
 class NoEngine implements Engine {
   kind: EngineKind = "none";
   async listen(): Promise<ListenEnd> {
@@ -212,20 +159,7 @@ class NoEngine implements Engine {
   cancel() {}
 }
 
-/** Whether the server has a Wispr key configured (never exposes the key). */
-export async function wisprAvailable(): Promise<boolean> {
-  try {
-    const res = await fetch("/api/stt", { cache: "no-store" });
-    return ((await res.json()) as { enabled?: boolean }).enabled === true;
-  } catch {
-    return false;
-  }
-}
-
-/** The best engine on this device: the browser's own, else Wispr if configured, else none. */
-export async function pickEngine(preferWispr: boolean): Promise<Engine> {
-  if (preferWispr && (await wisprAvailable())) return new WisprEngine();
-  if (hasWebSpeech()) return new WebSpeechEngine();
-  if (await wisprAvailable()) return new WisprEngine();
-  return new NoEngine();
+/** The browser's own recognizer if it has one, otherwise carer-only mode. */
+export async function pickEngine(): Promise<Engine> {
+  return hasWebSpeech() ? new WebSpeechEngine() : new NoEngine();
 }

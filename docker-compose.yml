@@ -3,9 +3,7 @@ services:
     build: .
     ports:
       - "3000:3000"
-    # Optional: put WISPR_API_KEY in a .env file to use Wispr Flow speech recognition.
-    # The app starts and works without it.
-    env_file:
-      - path: .env
-        required: false
+    # Optional: the public address, for link previews. Works without it.
+    environment:
+      SITE_URL: ${SITE_URL:-}
     restart: unless-stopped

@@ -130,8 +130,7 @@ The one real-speech miss ("पानी" heard as "अपनी") is left as a n
 
 | Dependency | Used for | Cost today | If it gets expensive or stops |
 |---|---|---|---|
-| **Browser speech recognition** (Web Speech API, `hi-IN` / `mr-IN` / `en-IN`) | Hearing the patient and the carer | Free. On-device in Chrome where available, otherwise Google's service | Switch to Wispr Flow (below). If no recognizer works, the app keeps running in **carer mode**: the carer taps "Said it" / "No" |
-| **Wispr Flow** (optional) | Alternative recognizer | Pay per use; the key stays on our server, uploads are capped at 1 MB and 30 requests a minute per user | Turn it off; the browser recognizer is the default anyway |
+| **Browser speech recognition** (Web Speech API, `hi-IN` / `mr-IN` / `en-IN`) | Hearing the patient and the carer | Free. On-device in Chrome where available, otherwise Google's service | Any recognizer can sit behind the same small interface (`lib/stt.ts`). If none works, the app keeps running in **carer mode**: the carer taps "Said it" / "No" |
 | **AI4Bharat Indic Parler-TTS** (Apache-2.0) | The app's natural Hindi, Marathi and English voice | **Zero at runtime.** 389 short clips were generated once and ship as files (5.7 MB) | Nothing to pay or lose. New lines fall back to the phone's own voice |
 | **Hosting** (Vercel now, any Docker host) | Serving a static web app | Free tier; no server database | Any static host or the included Docker image |
 | **The phone's own storage** (IndexedDB) | All patient data | Free; nothing stored on our side | Not a service, so nothing can stop it |
@@ -147,7 +146,7 @@ The one real-speech miss ("पानी" heard as "अपनी") is left as a n
 
 ## 10. Privacy
 
-No account and no server database. Photos, voice recordings and results stay in the browser on the family's phone. In Chrome, speech may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription. The app has a short [Privacy Policy](app/privacy) and [Terms of Use](app/terms) in Hindi, Marathi and English, and asks for consent at setup (DPDP Act 2023).
+No account and no server database. Photos, voice recordings and results stay in the browser on the family's phone. In Chrome, speech may be processed by Google's service unless on-device recognition is available for the language. The app has a short [Privacy Policy](app/privacy) and [Terms of Use](app/terms) in Hindi, Marathi and English, and asks for consent at setup (DPDP Act 2023).
 
 ---
 
@@ -167,7 +166,7 @@ npm run build && npm start   # http://localhost:3000
 npm run check                # type check + all tests
 ```
 
-**Optional Wispr Flow:** copy `.env.example` to `.env` and set `WISPR_API_KEY`; the app then offers Wispr Flow under Progress → Settings. Audio goes through `app/api/stt/route.ts`, so the key never reaches the browser. We deliberately **don't** send the expected word as a hint: that would push the recognizer toward "correct" and hide the patient's real errors.
+There are no server routes and no API keys: the app is static pages plus the browser's own speech recognition. We deliberately **don't** tell the recognizer which word to expect: that would push it toward "correct" and hide the patient's real errors.
 
 ## How it's built
 

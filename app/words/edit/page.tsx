@@ -4,10 +4,10 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useProfile } from "../../components/useProfile";
 import { Picture } from "../../components/Picture";
-import { deleteWord, getMeta, getWord, mediaUrl, putMedia, saveWord, uid } from "@/lib/db";
+import { deleteWord, getWord, mediaUrl, putMedia, saveWord, uid } from "@/lib/db";
 import { playUrl, recordClip, shrinkPhoto, untilQuiet } from "@/lib/media";
 import { blankWord, cleanDictation } from "@/lib/match";
-import { hasWebSpeech, pickEngine, wisprAvailable, type Engine } from "@/lib/stt";
+import { hasWebSpeech, pickEngine, type Engine } from "@/lib/stt";
 import { dictate } from "@/lib/turns";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
@@ -51,8 +51,7 @@ function EditInner() {
 
   useEffect(() => {
     mounted.current = true;
-    if (hasWebSpeech()) setVoiceOk(true);
-    else wisprAvailable().then((ok) => mounted.current && setVoiceOk(ok));
+    setVoiceOk(hasWebSpeech());
     return () => {
       mounted.current = false;
       engineRef.current?.cancel();
@@ -129,7 +128,7 @@ function EditInner() {
 
   /** Listens once and puts what was said into one field. Returns the cleaned text, or null. */
   async function listenInto(field: "text" | "sentence", wordText: string): Promise<string | null> {
-    if (!engineRef.current) engineRef.current = await pickEngine(Boolean(await getMeta<boolean>("preferWispr")));
+    if (!engineRef.current) engineRef.current = await pickEngine();
     setError("");
     setVoice(field);
     setVoiceMsg(voiceText[field]);
