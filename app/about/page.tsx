@@ -54,7 +54,7 @@ export default function About() {
           <a href="https://huggingface.co/ai4bharat/indic-parler-tts">Indic Parler-TTS</a> (Apache-2.0). The app plays the saved
           audio files; it does not run the model.
         </li>
-        <li>Font: Mukta by Ek Type, SIL Open Font License 1.1.</li>
+        <li>Font: Martel by Dan Reynolds and Mathieu Réguer, SIL Open Font License 1.1.</li>
         <li>Starter words and sentences were written for this app; no items are taken from published naming tests.</li>
       </ul>
     </main>

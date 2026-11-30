@@ -1,2 +1,2 @@
-Mukta, Copyright 2017 Ek Type (https://github.com/EkType/Mukta).
+Martel, Copyright 2016 The Martel Project Authors (https://github.com/typeoff/martel).
 Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
