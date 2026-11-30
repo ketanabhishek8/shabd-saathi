@@ -328,7 +328,7 @@ export default function Practice() {
             ))}
           </div>
           <h1 style={{ textAlign: "center" }}>
-            {pick(lang, `आज के ${plan.length} शब्द`, `आजचे ${plan.length} शब्द`, `${plan.length} words today`)}
+            {pick(lang, `आज के ${plan.length} शब्द`, `आजचे ${plan.length} शब्द`, `${plan.length} ${plan.length === 1 ? "word" : "words"} today`)}
           </h1>
           <p className="muted" style={{ textAlign: "center", maxWidth: "38ch", margin: "0 auto" }}>
             {pick(

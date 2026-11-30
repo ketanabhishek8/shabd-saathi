@@ -168,7 +168,7 @@ export default function Report() {
         <section className="card stack">
           <h2>Practice dose</h2>
           <p>
-            In-app practice: <b>{dose.daysThisWeek} days</b> this week (Mon–Sun), <b>{weekMinutesLabel(dose)}</b> this week,{" "}
+            In-app practice: <b>{dose.daysThisWeek} {dose.daysThisWeek === 1 ? "day" : "days"}</b> this week (Mon–Sun), <b>{weekMinutesLabel(dose)}</b> this week,{" "}
             <b>{totalHoursLabel(dose)}</b> in total.
           </p>
           <p className="muted">

@@ -91,7 +91,7 @@ export default function Home() {
         ) : (
           <Link href="/practice" className="bt hero">
             <div>
-              <b>{pick(lang, `आज के ${count ?? "…"} शब्द`, `आजचे ${count ?? "…"} शब्द`, `${count ?? "…"} words today`)}</b>
+              <b>{pick(lang, `आज के ${count ?? "…"} शब्द`, `आजचे ${count ?? "…"} शब्द`, `${count ?? "…"} ${count === 1 ? "word" : "words"} today`)}</b>
               <span>{t("start", lang)}</span>
             </div>
             <span className="play" aria-hidden>▶</span>
@@ -105,7 +105,7 @@ export default function Home() {
         )}
 
         <Link href="/progress" className="bt week">
-          <b>{pick(lang, `${weekDays.filter(Boolean).length} दिन`, `${weekDays.filter(Boolean).length} दिवस`, `${weekDays.filter(Boolean).length} days`)}</b>
+          <b>{pick(lang, `${weekDays.filter(Boolean).length} दिन`, `${weekDays.filter(Boolean).length} दिवस`, `${weekDays.filter(Boolean).length} ${weekDays.filter(Boolean).length === 1 ? "day" : "days"}`)}</b>
           <span>{pick(lang, "इस हफ़्ते अभ्यास", "या आठवड्यात सराव", "practised this week")}</span>
           <span className="dots" aria-hidden>
             {weekDays.map((on, i) => <i key={i} className={on ? "on" : ""} />)}
