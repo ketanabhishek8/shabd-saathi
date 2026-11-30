@@ -19,6 +19,7 @@ import { askThenListen } from "@/lib/turns";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import { pick, t } from "@/lib/i18n";
 import type { ProbeResult, Word } from "@/lib/types";
+import { Skeleton } from "../components/Skeleton";
 
 interface Item {
   word: Word;
@@ -154,7 +155,7 @@ export default function Check() {
     setIndex(0);
   }
 
-  if (!profile || !items) return <main className="wrap" />;
+  if (!profile || !items) return <Skeleton kind="practice" />;
 
   if (!items.length) {
     return (

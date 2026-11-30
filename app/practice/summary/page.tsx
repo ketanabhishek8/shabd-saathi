@@ -12,6 +12,7 @@ import { lowMoodPattern, type Mood } from "@/lib/mood";
 import { langTag, pick } from "@/lib/i18n";
 import type { Attempt, SessionRecord, Word } from "@/lib/types";
 import { isInstalledApp } from "@/lib/reportSnapshot";
+import { Skeleton } from "../../components/Skeleton";
 
 function SummaryInner() {
   const id = useSearchParams().get("id");
@@ -32,7 +33,7 @@ function SummaryInner() {
     allWords().then((w) => setWords(new Map(w.map((x) => [x.id, x]))));
   }, [id]);
 
-  if (!profile || !session) return <main className="wrap" />;
+  if (!profile || !session) return <Skeleton kind="doc" />;
   const lang = profile.lang;
   const mins = Math.max(1, Math.round((session.endedAt - session.startedAt) / 60000));
   return (

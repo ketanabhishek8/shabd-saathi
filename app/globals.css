@@ -108,6 +108,8 @@ small, .muted { color: var(--ink-2); }
   transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s ease;
 }
 .tab-glow[data-hidden] { opacity: 0; }
+.tab-sk { display: grid; justify-items: center; gap: 6px; padding: 9px 2px 8px; color: var(--line); }
+@media (min-width: 720px) { .tab-sk { display: flex; align-items: center; padding: 7px 14px; } }
 .tabs a[aria-current="page"] { color: #fff; }
 .tabs a[aria-current="page"] .lbl { font-weight: 700; }
 .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -415,3 +417,24 @@ input::placeholder { color: #aaa192; }
 .bt.wide .grow span { font-size: 0.86rem; }
 @media (prefers-reduced-motion: reduce) { .bt { transition: none; } }
 .bt.hero > div { display: grid; gap: 4px; }
+
+/* ---------- loading skeletons ---------- */
+/* Shown only if loading takes longer than a blink, then fades in, so fast loads never flicker. */
+.sk-page { animation: sk-in 0.25s ease 0.15s both; }
+@keyframes sk-in { from { opacity: 0; } to { opacity: 1; } }
+.sk {
+  display: block; border-radius: 10px;
+  background: linear-gradient(100deg, #e4d8c2 30%, #f2eadb 50%, #e4d8c2 70%) 0 0 / 300% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk-dark { background: linear-gradient(100deg, #3d3326 30%, #4d4233 50%, #3d3326 70%) 0 0 / 300% 100%; }
+.sk-col { display: grid; gap: 10px; }
+.sk-tile { min-height: 104px; border-radius: 22px; }
+.sk-hero { grid-column: 1 / -1; min-height: 118px; background-color: var(--accent-soft); background-image: linear-gradient(100deg, #f1d9cb 30%, #fbece3 50%, #f1d9cb 70%); }
+.sk-tall { grid-row: span 2; }
+.sk-wide { grid-column: 1 / -1; min-height: 76px; }
+.sk-photo { aspect-ratio: 1; width: 100%; border-radius: 16px; }
+.sk-print { width: min(100%, 52vh); margin: 0 auto; border-radius: 22px; }
+.stage > .sk:not(.sk-print) { justify-self: center; }
+@media (prefers-reduced-motion: reduce) { .sk, .sk-page { animation: none; } }

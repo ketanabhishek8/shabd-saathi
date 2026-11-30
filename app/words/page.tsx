@@ -9,6 +9,7 @@ import { allCards, allWords } from "@/lib/db";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
 import type { Card, Word } from "@/lib/types";
+import { Skeleton } from "../components/Skeleton";
 
 function WordsInner() {
   const { profile } = useProfile();
@@ -21,7 +22,7 @@ function WordsInner() {
     allCards().then(setCards);
   }, []);
 
-  if (!profile) return <main className="wrap" />;
+  if (!profile) return <Skeleton kind="list" />;
   const lang = profile.lang;
 
   return (

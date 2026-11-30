@@ -10,6 +10,7 @@ import { TherapistLinks } from "../components/TherapistLinks";
 import { getMeta, setMeta } from "@/lib/db";
 import { DEFAULT_WAIT, GUIDE_TIPS, WAIT_OPTIONS } from "@/lib/guide";
 import { pick, t } from "@/lib/i18n";
+import { Skeleton } from "../components/Skeleton";
 
 export default function Guide() {
   const { profile } = useProfile();
@@ -20,7 +21,7 @@ export default function Guide() {
     getMeta<number>("waitSeconds").then((w) => w && setWait(w));
   }, []);
 
-  if (!profile) return <main className="wrap" />;
+  if (!profile) return <Skeleton kind="doc" />;
   const lang = profile.lang;
 
   async function chooseWait(seconds: number) {

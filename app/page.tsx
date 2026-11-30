@@ -13,6 +13,7 @@ import { LEVELS } from "@/lib/levels";
 import { langTag, pick, t } from "@/lib/i18n";
 import type { PlannedItem } from "@/lib/schedule";
 import type { SessionRecord } from "@/lib/types";
+import { Skeleton } from "./components/Skeleton";
 
 export default function Home() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function Home() {
     });
   }, [ready, profile, router]);
 
-  if (!profile) return <main className="wrap" />;
+  if (!profile) return <Skeleton kind="home" />;
   const lang = profile.lang;
   const count = plan?.length ?? null;
   const firstPhoto = plan?.find((p) => p.word.photo)?.word.photo;

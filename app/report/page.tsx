@@ -15,6 +15,7 @@ import { pick } from "@/lib/i18n";
 import type { ErrorType } from "@/lib/types";
 import { explainMiss } from "@/lib/errors";
 import { REPORT_DAYS as DAYS, buildReport, isInstalledApp, packReport, unpackReport, type ReportData } from "@/lib/reportSnapshot";
+import { Skeleton } from "../components/Skeleton";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const MISS_TYPE: Record<ErrorType, string> = { none: "No response", phonemic: "Phonologically close", semantic: "Same-category word", other: "Other" };
@@ -89,7 +90,7 @@ export default function Report() {
     }
   }
 
-  if (!data) return <main className="wrap" />;
+  if (!data) return <Skeleton kind="doc" />;
   const { profile, sessions, pooled, stats, misses, dose, probe, kept } = data;
   const minutes = minutesLabel(sessions.reduce((m, s) => m + (s.endedAt - s.startedAt), 0), sessions.length);
   const total = Math.max(1, pooled.n);

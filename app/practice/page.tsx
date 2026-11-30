@@ -24,6 +24,7 @@ import { classifyMiss } from "@/lib/errors";
 import { blank, pick, t } from "@/lib/i18n";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import type { Attempt, Profile, Word } from "@/lib/types";
+import { Skeleton } from "../components/Skeleton";
 
 
 type Notice = "" | "carerOnly" | "micDenied";
@@ -304,7 +305,7 @@ export default function Practice() {
     dispatch({ type: "reset", at: Date.now() });
   }
 
-  if (!profile || !plan) return <main className="wrap" />;
+  if (!profile || !plan) return <Skeleton kind="practice" />;
 
   if (!plan.length) {
     return (

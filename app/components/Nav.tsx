@@ -23,7 +23,7 @@ function Icon({ name }: { name: IconName }) {
 
 export function Nav() {
   const path = usePathname();
-  const { profile } = useProfile(path);
+  const { profile, ready } = useProfile(path);
   const lang = profile?.lang ?? "hi";
   // Keep the page language right for screen readers and fonts.
   // (All hooks must run before the early return below.)
@@ -48,6 +48,17 @@ export function Nav() {
         <Logo size={38} />
         <span className="brand-name">{lang === "en" ? "Shabd Saathi" : "शब्द साथी"}</span>
       </Link>
+      {!ready && (
+        // Still loading the profile: the tab bar's shape with placeholder labels, so it doesn't pop in later.
+        <nav className="tabs" aria-hidden>
+          {(["home", "words", "progress", "report"] as const).map((icon) => (
+            <span className="tab-sk" key={icon}>
+              <span className="ic"><Icon name={icon} /></span>
+              <span className="sk" style={{ width: 36, height: 9 }} />
+            </span>
+          ))}
+        </nav>
+      )}
       {profile && (
         <>
           <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, current) } as React.CSSProperties}>

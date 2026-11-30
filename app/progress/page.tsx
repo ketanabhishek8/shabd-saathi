@@ -16,6 +16,7 @@ import { LEVELS } from "@/lib/levels";
 import { wisprAvailable } from "@/lib/stt";
 import { langTag, pick, t } from "@/lib/i18n";
 import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
+import { Skeleton } from "../components/Skeleton";
 
 export default function Progress() {
   const { profile, setProfile } = useProfile();
@@ -37,7 +38,7 @@ export default function Progress() {
     Promise.all([wisprAvailable(), getMeta<boolean>("preferWispr")]).then(([available, on]) => setWispr({ available, on: Boolean(on) }));
   }, []);
 
-  if (!profile) return <main className="wrap" />;
+  if (!profile) return <Skeleton kind="doc" />;
   const lang = profile.lang;
   const weekAgo = Date.now() - 7 * 86_400_000;
   const week = sessions.filter((s) => s.startedAt >= weekAgo);

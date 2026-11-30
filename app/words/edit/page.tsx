@@ -12,6 +12,7 @@ import { dictate } from "@/lib/turns";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
 import type { Word, WordKind } from "@/lib/types";
+import { Skeleton } from "../../components/Skeleton";
 
 // Groups are used to spot "related word" mistakes (saying milk for tea).
 const CATEGORIES: Record<string, [string, string, string]> = {
@@ -74,7 +75,7 @@ function EditInner() {
     }
   }, [id]);
 
-  if (!profile || !word) return <main className="wrap" />;
+  if (!profile || !word) return <Skeleton kind="form" />;
   const lang = profile.lang;
   const set = (patch: Partial<Word>) => setWord({ ...word, ...patch });
 
