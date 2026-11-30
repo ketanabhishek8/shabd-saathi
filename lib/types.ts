@@ -67,6 +67,8 @@ export interface Attempt {
   firstError?: ErrorType;
   /** Who decided the final outcome. */
   source: "speech" | "carer";
+  /** Not said after every cue, then said together with the app ("say it with me")? */
+  saidTogether?: boolean;
   at: number;
 }
 

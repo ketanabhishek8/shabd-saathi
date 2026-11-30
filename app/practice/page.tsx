@@ -13,7 +13,7 @@ import { planToday } from "@/lib/today";
 import { withOtherLanguages } from "@/lib/starter";
 import { allCards, allSessions, allWords, getMeta, mediaUrl, saveSession, setMeta, uid } from "@/lib/db";
 import { firstAkshara, matchUtterance } from "@/lib/match";
-import { reduceWord, startWord, NOT_SAID, type WordEvent, type WordState } from "@/lib/session";
+import { reduceWord, startWord, NOT_SAID, TOGETHER, type WordEvent, type WordState } from "@/lib/session";
 import { newCard, reviewCard, dayNumber, type PlannedItem } from "@/lib/schedule";
 import { analyseSession } from "@/lib/analysis";
 import { MAX_LEVEL } from "@/lib/levels";
@@ -170,7 +170,9 @@ export default function Practice() {
         const target = word.kind === "category" ? word.variants.find((v) => !found.current.has(v)) ?? "" : word.text;
         await speak(firstAkshara(target), lang);
       }
-      if (cue === 3) {
+      if (cue >= 3) {
+        // Level 3: hear the whole word. Last try ("say it with me"): the same, introduced by the prompt.
+        if (cue === TOGETHER) await speak(t("together", lang), lang);
         const url = await mediaUrl(word.audio);
         const say = word.kind === "category" ? word.variants.find((v) => !found.current.has(v)) ?? word.text : word.text;
         if (url && word.kind !== "category") await playUrl(url);
@@ -227,11 +229,13 @@ export default function Practice() {
       latencyMs: state.latencyMs,
       firstHeard: state.firstHeard,
       firstError: state.firstError,
+      saidTogether: state.saidTogether,
       source: source === "carer" ? "carer" : "speech",
       at: Date.now(),
       });
     }
-    const ok = outcome < NOT_SAID;
+    // Saying it together at the end still scores "not said", but it ends the word on a success.
+    const ok = outcome < NOT_SAID || Boolean(state.saidTogether);
     setFlash(ok);
     if (ok && outcome === 0) speak(t("wellDone", lang), lang);
     const timer = setTimeout(() => {
@@ -331,17 +335,17 @@ export default function Practice() {
         )}
 
         {phase.kind === "done" ? (
-          <p className={`prompt ${phase.outcome < NOT_SAID ? "ok" : ""}`}>
-            {phase.outcome < NOT_SAID ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
+          <p className={`prompt ${phase.outcome < NOT_SAID || state.saidTogether ? "ok" : ""}`}>
+            {phase.outcome < NOT_SAID || state.saidTogether ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
           </p>
         ) : cue === 0 ? (
           word.kind !== "category" && <p className="prompt">{question}</p>
         ) : (
           <div className="chit">
-            <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : "cue3", lang)}</span>
+            <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : cue === 3 ? "cue3" : "together", lang)}</span>
             {cue === 1 && <div className="sentence">{word.kind === "category" ? `${pick(lang, "जैसे:", "उदा.", "e.g.")} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
             {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
-            {cue === 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
+            {cue >= 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
           </div>
         )}
 

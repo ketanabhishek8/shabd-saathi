@@ -138,7 +138,12 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
         <div className="bars">
           {report.cueCounts.map((n, i) => (
             <div className="bar" key={i}>
-              <span>{labels[i]}</span>
+              <span>
+                {labels[i]}
+                {i === 4 && !!report.saidTogether && (
+                  <small> ({pick(lang, `${report.saidTogether} साथ में बोले`, `${report.saidTogether} सोबत म्हटले`, `${report.saidTogether} said together`)})</small>
+                )}
+              </span>
               <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%`, background: i === 0 ? "var(--ok)" : i === 4 ? "var(--miss)" : "var(--ink-2)" }} /></span>
               <b>{n}</b>
             </div>

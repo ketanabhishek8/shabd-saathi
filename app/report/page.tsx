@@ -221,7 +221,10 @@ export default function Report() {
         <div className="bars">
           {pooled.cueCounts.map((n, i) => (
             <div className="bar" key={i}>
-              <span>{i} · {OUTCOME_LABEL.en[i]}</span>
+              <span>
+                {i} · {OUTCOME_LABEL.en[i]}
+                {i === 4 && pooled.saidTogether > 0 && <small> (then said together with the app: {pooled.saidTogether})</small>}
+              </span>
               <span className="track"><span className="fill" style={{ display: "block", width: `${(n / total) * 100}%` }} /></span>
               <b>{n}</b>
             </div>

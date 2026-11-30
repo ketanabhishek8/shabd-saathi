@@ -36,7 +36,7 @@ describe("minutes label", () => {
 describe("carer decisions", () => {
   it("records a carer 'no' on the last cue as the carer's decision", () => {
     let s: WordState = startWord("carer", 0);
-    for (let cue = 0; cue < 3; cue++) {
+    for (let cue = 0; cue <= 3; cue++) { // the three cues, then the last "say it with me"
       s = reduceWord(s, { type: "carer", correct: false, at: 1 });
       s = reduceWord(s, { type: "cueShown" });
     }

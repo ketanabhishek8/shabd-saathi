@@ -127,7 +127,8 @@
 "मटर": "/voice/hi/9ea708e7e632.m4a",
 "गाजर": "/voice/hi/18e27056c0a7.m4a",
 "लौ": "/voice/hi/5d7156006f3d.m4a",
-"लौकी": "/voice/hi/606c102e9817.m4a"
+"लौकी": "/voice/hi/606c102e9817.m4a",
+"मेरे साथ बोलिए": "/voice/hi/35dbbc94c57a.m4a"
 },
 "mr": {
 "हे काय आहे?": "/voice/mr/9a68ad61094f.m4a",
@@ -261,7 +262,8 @@
 "वाटाणा": "/voice/mr/bd4ffd547344.m4a",
 "गाजर": "/voice/mr/e397a5bc4181.m4a",
 "दु": "/voice/mr/510a13fa6917.m4a",
-"दुधी": "/voice/mr/5a8373404e57.m4a"
+"दुधी": "/voice/mr/5a8373404e57.m4a",
+"माझ्यासोबत म्हणा": "/voice/mr/42623e94131b.m4a"
 },
 "en": {
 "What is this?": "/voice/en/258a99d47595.m4a",
@@ -389,6 +391,7 @@
 "pe": "/voice/en/c4e355e99c81.m4a",
 "peas": "/voice/en/ee0b94871019.m4a",
 "carrot": "/voice/en/5c0d75dfda1d.m4a",
-"clock": "/voice/en/42b1d449c624.m4a"
+"clock": "/voice/en/42b1d449c624.m4a",
+"Say it with me": "/voice/en/c7a2aa19afa0.m4a"
 }
 }

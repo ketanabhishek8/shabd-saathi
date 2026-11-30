@@ -21,6 +21,7 @@ const STRINGS = {
   cue1: { hi: "वाक्य पूरा कीजिए", mr: "वाक्य पूर्ण करा" },
   cue2: { hi: "पहली आवाज़", mr: "पहिला आवाज" },
   cue3: { hi: "सुनिए और दोहराइए", mr: "ऐका आणि म्हणा" },
+  together: { hi: "मेरे साथ बोलिए", mr: "माझ्यासोबत म्हणा" },
   carerOnly: {
     hi: "इस ब्राउज़र में आवाज़ पहचान नहीं है। सही/नहीं बटन से जवाब दर्ज करें।",
     mr: "या ब्राउझरमध्ये आवाज ओळख नाही. बरोबर/नाही बटणाने उत्तर नोंदवा.",
@@ -67,6 +68,7 @@ const EN: Record<StringKey, string> = {
   cue1: "Finish the sentence",
   cue2: "First sound",
   cue3: "Listen and repeat",
+  together: "Say it with me",
   carerOnly: "This browser has no speech recognition. Mark each answer with the Said it / No buttons.",
   micDenied: "Microphone permission was not given. Mark each answer with the Said it / No buttons.",
   endSession: "End session",

@@ -6,7 +6,10 @@
 //   level 1  the sentence to complete   – a meaning cue
 //   level 2  the first sound (akshara)  – a sound cue
 //   level 3  hearing the whole word     – then the patient repeats it
-// If it still isn't said after level 3, the outcome is 4 ("not said").
+// If it still isn't said after level 3, the outcome is 4 ("not said"), but the word
+// doesn't end there: the app says it once more and asks the patient to say it together
+// ("say it with me"), so every word ends with a try at saying it. That last try never
+// changes the score; it is kept as `saidTogether` for the report.
 // The patient always tries before the next cue: retrieval first, help second.
 
 import type { ErrorType } from "./types";
@@ -14,6 +17,9 @@ import type { Verdict } from "./match";
 
 export const MAX_CUE = 3;
 export const NOT_SAID = 4;
+/** The "say it with me" step after the last cue. It shares the number 4 with NOT_SAID,
+ *  so a word finished there is scored "not said" whatever happens. */
+export const TOGETHER = 4;
 
 export type Mode = "carer" | "solo";
 
@@ -30,6 +36,8 @@ export interface WordState {
   firstError?: ErrorType;
   /** ms from start to the correct answer, when speech decided it. */
   latencyMs?: number;
+  /** After every cue failed: did the patient say it together with the app? */
+  saidTogether?: boolean;
   startedAt: number;
 }
 
@@ -48,10 +56,11 @@ export function startWord(mode: Mode, now: number): WordState {
 function failAt(state: WordState, cue: number, heard: string | undefined, error: ErrorType | undefined): WordState {
   const first = state.phase.kind === "listening" && cue === 0 && state.firstError === undefined;
   const base: WordState = first ? { ...state, firstHeard: heard, firstError: error } : state;
-  if (cue >= MAX_CUE) {
+  if (cue === MAX_CUE) return { ...base, phase: { kind: "cueing", cue: TOGETHER } };
+  if (cue >= TOGETHER) {
     // In solo mode nobody can confirm, so an unclear last try is "unsure", for the carer to review.
     const source = state.mode === "solo" && error === "phonemic" ? "unsure" : "speech";
-    return { ...base, phase: { kind: "done", outcome: NOT_SAID, source } };
+    return { ...base, saidTogether: false, phase: { kind: "done", outcome: NOT_SAID, source } };
   }
   return { ...base, phase: { kind: "cueing", cue: cue + 1 } };
 }
@@ -68,7 +77,10 @@ export function reduceWord(state: WordState, event: WordEvent): WordState {
   if (event.type === "carer") {
     if (state.mode === "solo") return state; // no carer buttons in solo mode
     const cue = phase.cue;
-    if (event.correct) return { ...state, phase: { kind: "done", outcome: cue, source: "carer" } };
+    if (event.correct) {
+      const together = cue === TOGETHER ? { saidTogether: true } : {};
+      return { ...state, ...together, phase: { kind: "done", outcome: cue, source: "carer" } };
+    }
     // "Not right": count it as a miss at this level and move to the next cue.
     if (phase.kind === "cueing") return state; // the cue is still playing
     // Without speech we don't know what kind of mistake it was, so none is recorded.
@@ -92,7 +104,8 @@ export function reduceWord(state: WordState, event: WordEvent): WordState {
   // event.type === "heard"
   if (event.verdict === "match") {
     const latencyMs = phase.cue === 0 ? event.at - state.startedAt : undefined;
-    return { ...state, latencyMs, phase: { kind: "done", outcome: phase.cue, source: "speech" } };
+    const together = phase.cue === TOGETHER ? { saidTogether: true } : {};
+    return { ...state, ...together, latencyMs, phase: { kind: "done", outcome: phase.cue, source: "speech" } };
   }
   return failAt(state, phase.cue, event.heard, event.error ?? (event.verdict === "close" ? "phonemic" : "other"));
 }

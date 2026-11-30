@@ -42,6 +42,7 @@ export function voiceLines(): VoiceLine[] {
     add(t("whatIsThis", lang), "prompt");
     add(t("whatAction", lang), "prompt");
     add(t("wellDone", lang), "prompt");
+    add(t("together", lang), "prompt"); // the last try: "say it with me", then the word
     for (const s of STARTER) {
       const side = s[lang];
       // cue 1: the sentence with the word left out (the app removes the blank)

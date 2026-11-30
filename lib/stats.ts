@@ -45,6 +45,8 @@ export interface Pooled {
   errors: Record<string, number>;
   probeN: number;
   probeAlone: number;
+  /** Not said after every cue, then said together with the app. */
+  saidTogether: number;
 }
 
 export function pool(attempts: Attempt[]): Pooled {
@@ -66,6 +68,7 @@ export function pool(attempts: Attempt[]): Pooled {
     errors,
     probeN: probes.length,
     probeAlone: probes.filter((a) => a.cueLevel === 0).length,
+    saidTogether: trained.filter((a) => a.saidTogether).length,
   };
 }
 

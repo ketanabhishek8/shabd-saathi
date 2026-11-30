@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reduceWord, startWord, NOT_SAID, type WordState } from "@/lib/session";
+import { reduceWord, startWord, NOT_SAID, TOGETHER, type WordState } from "@/lib/session";
 import { analyseSession, wilson, median } from "@/lib/analysis";
 import { decideLevel } from "@/lib/levels";
 import { newCard, planSession, reviewCard } from "@/lib/schedule";
@@ -24,18 +24,55 @@ describe("cue engine", () => {
     expect(reduceWord(t, { type: "ready", at: 99 })).toBe(t);
   });
 
-  it("walks through every cue, then gives up at 'not said'", () => {
+  it("walks through every cue and a last 'say it with me', then gives up at 'not said'", () => {
     let s: WordState = startWord("carer", 0);
     s = reduceWord(s, { type: "heard", verdict: "close", heard: "चाक", at: 1 });
     expect(s.phase).toEqual({ kind: "cueing", cue: 1 });
     expect(s.firstError).toBe("phonemic");
-    for (const cue of [1, 2, 3]) {
+    for (const cue of [1, 2, 3, TOGETHER]) {
       s = reduceWord(s, { type: "cueShown" });
       expect(s.phase).toEqual({ kind: "listening", cue });
       s = reduceWord(s, { type: "silence", at: 2 });
     }
     expect(s.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "speech" });
+    expect(s.saidTogether).toBe(false);
     expect(s.firstError).toBe("phonemic"); // later misses don't overwrite the first
+  });
+
+  it("saying it together at the end still scores 'not said', but is kept", () => {
+    const toLastTry = (mode: "carer" | "solo") => {
+      let s: WordState = startWord(mode, 0);
+      for (let cue = 0; cue <= 3; cue++) {
+        s = reduceWord(s, { type: "silence", at: 1 });
+        s = reduceWord(s, { type: "cueShown" });
+      }
+      expect(s.phase).toEqual({ kind: "listening", cue: TOGETHER });
+      return s;
+    };
+    const bySpeech = reduceWord(toLastTry("solo"), { type: "heard", verdict: "match", heard: "चाय", at: 9 });
+    expect(bySpeech.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "speech" });
+    expect(bySpeech.saidTogether).toBe(true);
+    expect(bySpeech.latencyMs).toBeUndefined();
+
+    const byCarer = reduceWord(toLastTry("carer"), { type: "carer", correct: true, at: 9 });
+    expect(byCarer.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "carer" });
+    expect(byCarer.saidTogether).toBe(true);
+
+    const carerNo = reduceWord(toLastTry("carer"), { type: "carer", correct: false, at: 9 });
+    expect(carerNo.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "carer" });
+    expect(carerNo.saidTogether).toBe(false);
+
+    // Solo, an unclear last try still goes to the carer to review.
+    const unclear = reduceWord(toLastTry("solo"), { type: "heard", verdict: "close", heard: "चाक", at: 9 });
+    expect(unclear.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "unsure" });
+  });
+
+  it("a word said at an earlier cue never gets the last try", () => {
+    let s: WordState = startWord("carer", 0);
+    s = reduceWord(s, { type: "silence", at: 1 });
+    s = reduceWord(s, { type: "cueShown" });
+    s = reduceWord(s, { type: "heard", verdict: "match", heard: "चाय", at: 2 });
+    expect(s.saidTogether).toBeUndefined();
   });
 
   it("finishes at the cue level where the word was said", () => {

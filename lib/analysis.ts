@@ -34,6 +34,8 @@ export interface SessionReport {
   probeAlone: number;
   /** Results the carer decided by tapping. */
   carerDecided: number;
+  /** Of the words not said after every cue, how many were then said together with the app. */
+  saidTogether?: number;
   /** Pooled said-alone share of the previous 3 sessions, if there were 3. */
   baselineRate: number | null;
   trend: Trend;
@@ -128,6 +130,7 @@ export function analyseSession(attempts: Attempt[], past: PastSession[], level: 
     probeN: probes.length,
     probeAlone: probes.filter((a) => a.cueLevel === 0).length,
     carerDecided: attempts.filter((a) => a.source === "carer").length,
+    saidTogether: trained.filter((a) => a.saidTogether).length,
     baselineRate,
     trend,
     level,
