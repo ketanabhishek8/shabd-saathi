@@ -3,7 +3,7 @@
 // One printable page for the speech therapist, in English with the patient's
 // own words: the last 7 days pooled, per-word detail, and every session.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { allAttempts, allProbes, allSessions, allWords } from "@/lib/db";
@@ -30,13 +30,16 @@ export default function Report() {
   const [safariLink, setSafariLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const carriedRef = useRef(false);
   useEffect(() => {
     let live = true;
     unpackReport(location.hash).then((snap) => {
-      if (!live) return;
+      // A report carried in from the installed app is never replaced by this browser's own data.
+      if (!live || carriedRef.current) return;
       if (snap) {
         // Take the report out of the address bar (and history) once it's read.
         history.replaceState(null, "", location.pathname);
+        carriedRef.current = true;
         setCarried(true);
         setData(snap);
         // If this still opened inside the home-screen app, printing can't work: say what to do.

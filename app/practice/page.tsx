@@ -223,10 +223,10 @@ export default function Practice() {
   const advanced = useRef(-1); // index of the last word moved past (guards timer + button)
   const [holdLeft, setHoldLeft] = useState(0);
 
-  const next = useCallback(() => {
+  /** Writes the finished word to this session's attempts, once. */
+  const logCurrent = useCallback(() => {
     const st = stateRef.current;
-    if (!st || st.phase.kind !== "done" || !word || !item || !profile || advanced.current === index) return;
-    advanced.current = index;
+    if (!st || st.phase.kind !== "done" || !word || !item) return;
     const { outcome, source } = st.phase;
     if (logged.current !== index && source !== "skipped") {
       logged.current = index;
@@ -246,6 +246,13 @@ export default function Practice() {
         at: Date.now(),
       });
     }
+  }, [word, item, index]);
+
+  const next = useCallback(() => {
+    const st = stateRef.current;
+    if (!st || st.phase.kind !== "done" || !word || !item || !profile || advanced.current === index) return;
+    advanced.current = index;
+    logCurrent();
     setFlash(false);
     setHoldLeft(0);
     setHeard("");
@@ -254,7 +261,7 @@ export default function Practice() {
       setIndex(index + 1);
       dispatch({ type: "reset", at: Date.now() });
     } else finishSession(attempts.current, profile);
-  }, [word, item, profile, index, plan, finishSession]);
+  }, [word, item, profile, index, plan, finishSession, logCurrent]);
 
   const held = state?.phase.kind === "done" && holdLeft > 0;
 
@@ -400,7 +407,13 @@ export default function Practice() {
       <footer className="carer-zone no-print">
         <div className="who">
           <span>{pick(lang, "देखभाल करने वाले के लिए", "काळजी घेणाऱ्यांसाठी", "For the carer")}</span>
-          <button onClick={() => attempts.current.length ? finishSession(attempts.current, profile) : router.push("/")}>
+          <button
+            onClick={() => {
+              logCurrent(); // a word still on screen (e.g. during the hold) counts too
+              if (attempts.current.length) finishSession(attempts.current, profile);
+              else router.push("/");
+            }}
+          >
             {t("endSession", lang)}
           </button>
         </div>

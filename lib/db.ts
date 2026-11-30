@@ -73,8 +73,17 @@ export async function getWord(id: string): Promise<Word | undefined> {
   return (await db()).get("words", id);
 }
 
+/** Saves a word. A photo or recording it no longer uses is deleted, so replaced files don't pile up. */
 export async function saveWord(w: Word): Promise<void> {
-  await (await db()).put("words", w);
+  const d = await db();
+  const tx = d.transaction(["words", "media"], "readwrite");
+  const before = await tx.objectStore("words").get(w.id);
+  for (const old of [before?.photo, before?.audio]) {
+    // Built-in pictures are paths ("/photos/…"); only stored files are keys.
+    if (old && !old.startsWith("/") && old !== w.photo && old !== w.audio) await tx.objectStore("media").delete(old);
+  }
+  await tx.objectStore("words").put(w);
+  await tx.done;
 }
 
 export async function deleteWord(id: string): Promise<void> {

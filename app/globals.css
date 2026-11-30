@@ -112,21 +112,6 @@ small, .muted { color: var(--ink-2); }
 .tabs a[aria-current="page"] .lbl { font-weight: 700; }
 .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .tab-glow, .tabs a, .tabs .ic { transition: none; } }
-body:has(.tabs) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-@media (min-width: 720px) {
-  .tabs {
-    position: static; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
-    background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-    border: 1px solid var(--line);
-  }
-  .tabs a { display: flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border-radius: 999px; }
-  .tabs .ic { width: auto; height: auto; }
-  .tab-glow { display: none; }
-  .tabs .ic svg { width: 18px; height: 18px; }
-  .tabs .lbl { font-size: 0.95rem; }
-  .tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
-  body:has(.tabs) { padding-bottom: 0; }
-}
 .help {
   margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding: 4px 14px 4px 5px;
   border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none;
@@ -135,13 +120,18 @@ body:has(.tabs) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .help[aria-current="page"] { border-color: var(--accent); }
 .logo { display: block; flex: none; }
 body:has(.tabs) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* Wider screens: the tabs sit inline in the header as a pill row, and the sliding tile is hidden. */
 @media (min-width: 720px) {
   .tabs {
-    position: static; display: flex; gap: 2px; padding: 3px; box-shadow: none;
-    border: 1px solid var(--line); border-radius: 999px;
+    position: static; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+    background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    border: 1px solid var(--line);
   }
   .tabs a { display: flex; align-items: center; gap: 6px; min-height: 0; padding: 7px 14px; border-radius: 999px; font-size: 0.95rem; }
-  .tabs a svg { width: 18px; height: 18px; }
+  .tabs .ic { width: auto; height: auto; }
+  .tabs .ic svg { width: 18px; height: 18px; }
+  .tabs .lbl { font-size: 0.95rem; }
+  .tab-glow { display: none; }
   .tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
   .help { margin-left: 0; }
   body:has(.tabs) { padding-bottom: 0; }
@@ -309,7 +299,7 @@ th { color: var(--ink-2); font-weight: 600; font-size: 0.85rem; }
 .headline-stat span { font-size: 1.15rem; font-weight: 600; max-width: 14ch; line-height: 1.25; }
 
 /* One family throughout; hierarchy comes from size and weight. */
-h1, .brand-name, .prompt, .question, .today-count b, .headline-stat b, .chit .akshara, .chit .whole { font-weight: 700; }
+h1, .brand-name, .prompt, .question, .headline-stat b, .chit .akshara, .chit .whole { font-weight: 700; }
 .chit .sentence { font-weight: 700; }
 h1 { font-size: clamp(2rem, 6.5vw, 2.6rem); letter-spacing: -0.01em; }
 .hello h1 { font-size: clamp(2.4rem, 9vw, 3.4rem); }

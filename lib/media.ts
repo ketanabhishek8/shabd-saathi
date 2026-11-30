@@ -73,6 +73,8 @@ export function untilQuiet(): Promise<void> {
 export function playUrl(url: string): Promise<void> {
   playing?.audio.pause();
   playing?.finish();
+  // The browser's own voice (used for sentences the family typed) is a separate channel: stop it too.
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
   const done = new Promise<void>((resolve) => {
     const a = new Audio(url);
     let timer = setTimeout(finish, 8000); // never let a stuck clip freeze the session
