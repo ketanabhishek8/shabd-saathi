@@ -7,51 +7,75 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { allAttempts, allProbes, allSessions, allWords } from "@/lib/db";
-import { minutesLabel, pool, wordStats, type Pooled, type WordStat } from "@/lib/stats";
+import { minutesLabel } from "@/lib/stats";
 import { OUTCOME_LABEL } from "@/lib/session";
-import { maintenance, summariseProbes, type ProbeSummary } from "@/lib/probes";
-import { summariseDose, totalHoursLabel, weekMinutesLabel, type DoseSummary } from "@/lib/dose";
+import { totalHoursLabel, weekMinutesLabel } from "@/lib/dose";
 import { LEVELS } from "@/lib/levels";
 import { pick } from "@/lib/i18n";
-import type { ErrorType, SessionRecord } from "@/lib/types";
+import type { ErrorType } from "@/lib/types";
 import { explainMiss } from "@/lib/errors";
+import { REPORT_DAYS as DAYS, buildReport, isInstalledApp, packReport, unpackReport, type ReportData } from "@/lib/reportSnapshot";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const MISS_TYPE: Record<ErrorType, string> = { none: "No response", phonemic: "Phonologically close", semantic: "Same-category word", other: "Other" };
-const DAYS = 7;
 
 export default function Report() {
-  const { profile } = useProfile();
-  const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [pooled, setPooled] = useState<Pooled | null>(null);
-  const [stats, setStats] = useState<WordStat[]>([]);
-  const [misses, setMisses] = useState<{ id: string; item: string; heard: string; type: ErrorType }[]>([]);
-  const [dose, setDose] = useState<DoseSummary | null>(null);
-  const [probe, setProbe] = useState<ProbeSummary | null>(null);
-  const [kept, setKept] = useState({ kept: 0, total: 0 });
+  const { profile: stored, ready } = useProfile();
+  const [data, setData] = useState<ReportData | null>(null);
+  /** Opened in Safari from the installed app, carrying the report in the link. */
+  const [carried, setCarried] = useState(false);
+  const [printHelp, setPrintHelp] = useState(false);
 
   useEffect(() => {
-    const since = Date.now() - DAYS * 86_400_000;
-    Promise.all([allSessions(), allAttempts(), allWords(), allProbes()]).then(([s, a, w, p]) => {
-      setProbe(summariseProbes(p, s.length ? Math.min(...s.map((x) => x.startedAt)) : null));
-      setKept(maintenance(a));
-      const recent = a.filter((x) => x.at >= since);
-      setSessions(s.filter((x) => x.startedAt >= since));
-      setDose(summariseDose(s));
-      setPooled(pool(recent));
-      setStats(wordStats(w, recent));
-      const byId = new Map(w.map((x) => [x.id, x.text]));
-      setMisses(
-        recent
-          .filter((x) => x.cueLevel > 0 && x.firstHeard && x.firstError && x.firstError !== "none")
-          .sort((x, y) => y.at - x.at)
-          .slice(0, 10)
-          .map((x) => ({ id: x.id, item: byId.get(x.wordId) ?? "?", heard: x.firstHeard!, type: x.firstError! })),
-      );
+    let live = true;
+    unpackReport(location.hash).then((snap) => {
+      if (!live) return;
+      if (snap) {
+        // Take the report out of the address bar (and history) once it's read.
+        history.replaceState(null, "", location.pathname);
+        setCarried(true);
+        setData(snap);
+        setTimeout(() => printNow(true), 500);
+      } else if (ready && stored) {
+        Promise.all([allSessions(), allAttempts(), allWords(), allProbes()]).then(
+          ([s, a, w, p]) => live && setData(buildReport(stored, s, a, w, p)),
+        );
+      }
     });
-  }, []);
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, stored]);
 
-  if (!profile || !pooled) return <main className="wrap" />;
+  /** Opens the print sheet; if none appears (some in-app browsers), says what to do instead. */
+  function printNow(auto = false) {
+    let opened = false;
+    const mark = () => (opened = true);
+    window.addEventListener("beforeprint", mark, { once: true });
+    try {
+      window.print();
+    } catch {
+      // handled below
+    }
+    setTimeout(() => {
+      window.removeEventListener("beforeprint", mark);
+      if (!opened && !auto) setPrintHelp(true);
+    }, 1200);
+  }
+
+  async function onPrint() {
+    // Added to the home screen on iPhone: printing isn't available there, so open the
+    // report in Safari, which prints it. The report travels in the link's "#" part.
+    if (data && !carried && isInstalledApp()) {
+      window.open(`${location.origin}/report${await packReport(data)}`, "_blank", "noopener");
+      return;
+    }
+    printNow();
+  }
+
+  if (!data) return <main className="wrap" />;
+  const { profile, sessions, pooled, stats, misses, dose, probe, kept } = data;
   const minutes = minutesLabel(sessions.reduce((m, s) => m + (s.endedAt - s.startedAt), 0), sessions.length);
   const total = Math.max(1, pooled.n);
 
@@ -66,9 +90,19 @@ export default function Report() {
             "This report is written for the therapist. Print it or save it as a PDF to send.",
           )}
         </p>
-        <button className="primary" onClick={() => window.print()}>
+        <button className="primary" onClick={onPrint}>
           {pick(profile.lang, "प्रिंट / PDF सहेजें", "प्रिंट / PDF जतन करा", "Print / save as PDF")}
         </button>
+        {printHelp && (
+          <p role="status" lang={profile.lang === "en" ? "en" : profile.lang === "mr" ? "mr" : "hi"}>
+            {pick(
+              profile.lang,
+              "यहाँ प्रिंट नहीं खुला। ब्राउज़र के शेयर बटन में 'प्रिंट' चुनें, या यह पेज Safari/Chrome में खोलें।",
+              "इथे प्रिंट उघडले नाही. ब्राउझरच्या शेअर बटणात 'प्रिंट' निवडा, किंवा हे पान Safari/Chrome मध्ये उघडा.",
+              "The print sheet didn't open here. Use the browser's Share button and choose Print, or open this page in Safari or Chrome.",
+            )}
+          </p>
+        )}
       </div>
       <div className="card stack">
         <h1>Home naming practice: last {DAYS} days</h1>
@@ -242,7 +276,7 @@ export default function Report() {
       </section>
 
       <div className="row no-print">
-        <button className="primary" onClick={() => window.print()}>Print / save as PDF</button>
+        <button className="primary" onClick={onPrint}>Print / save as PDF</button>
       </div>
     </main>
   );

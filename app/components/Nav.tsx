@@ -40,6 +40,8 @@ export function Nav() {
     { href: "/report", label: pick(lang, "रिपोर्ट", "अहवाल", "Report"), icon: "report", match: (p) => p.startsWith("/report") },
   ];
 
+  const current = tabs.findIndex((tab) => tab.match(path));
+
   return (
     <header className="top">
       <Link href="/" className="brand" aria-label="Shabd Saathi home">
@@ -48,7 +50,9 @@ export function Nav() {
       </Link>
       {profile && (
         <>
-          <nav className="tabs" aria-label="Main">
+          <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, current) } as React.CSSProperties}>
+            {/* One terracotta tile that slides to the open tab. */}
+            <span className="tab-glow" aria-hidden data-hidden={current < 0 || undefined} />
             {tabs.map((tab) => (
               <Link key={tab.href} href={tab.href} aria-current={tab.match(path) ? "page" : undefined}>
                 <span className="ic"><Icon name={tab.icon} /></span>

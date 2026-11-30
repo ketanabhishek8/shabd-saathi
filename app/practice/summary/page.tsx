@@ -11,6 +11,7 @@ import { MoodCheck } from "../../components/MoodCheck";
 import { lowMoodPattern, type Mood } from "@/lib/mood";
 import { langTag, pick } from "@/lib/i18n";
 import type { Attempt, SessionRecord, Word } from "@/lib/types";
+import { isInstalledApp } from "@/lib/reportSnapshot";
 
 function SummaryInner() {
   const id = useSearchParams().get("id");
@@ -18,6 +19,9 @@ function SummaryInner() {
   const [session, setSession] = useState<SessionRecord | undefined>();
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [words, setWords] = useState<Map<string, Word>>(new Map());
+  // An iPhone home-screen app can't print; there the Report tab carries printing to Safari.
+  const [canPrint, setCanPrint] = useState(false);
+  useEffect(() => setCanPrint(!isInstalledApp()), []);
   const [moods, setMoods] = useState<{ id: string; mood?: Mood }[]>([]);
 
   useEffect(() => {
@@ -58,7 +62,7 @@ function SummaryInner() {
       <ReportView report={session.report} lang={lang} attempts={attempts} words={words} />
       <div className="row no-print">
         <Link className="btn primary" href="/">{COPY[lang].home}</Link>
-        <button onClick={() => window.print()} aria-label={pick(lang, "प्रिंट करें", "प्रिंट करा", "Print")}>🖨</button>
+        {canPrint && <button onClick={() => window.print()} aria-label={pick(lang, "प्रिंट करें", "प्रिंट करा", "Print")}>🖨</button>}
       </div>
     </main>
   );

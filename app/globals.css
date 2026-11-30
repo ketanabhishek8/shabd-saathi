@@ -89,20 +89,28 @@ small, .muted { color: var(--ink-2); }
   box-shadow: 0 10px 30px rgba(35, 32, 26, 0.14), 0 1px 3px rgba(35, 32, 26, 0.08);
 }
 .tabs a {
-  display: grid; justify-items: center; gap: 3px; padding: 4px 2px 2px; border-radius: 18px;
+  position: relative; z-index: 1;
+  display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px; border-radius: 18px;
   text-decoration: none; color: var(--ink-2); -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease;
 }
-.tabs .ic {
-  width: 56px; height: 32px; border-radius: 999px; display: grid; place-items: center;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-}
+.tabs .ic { width: 32px; height: 28px; display: grid; place-items: center; transition: transform 0.2s ease; }
 .tabs .lbl { font-size: 0.8rem; font-weight: 600; line-height: 1.25; }
-.tabs a:active .ic { transform: scale(0.94); }
-.tabs a[aria-current="page"] { color: var(--accent-text); }
-.tabs a[aria-current="page"] .ic { background: var(--accent); color: #fff; }
+.tabs a:active .ic { transform: scale(0.92); }
+/* The open tab: the whole cell is a terracotta rounded square that slides between tabs. */
+.tab-glow {
+  position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px;
+  width: calc((100% - 12px - 6px) / 4); /* 4 columns, 12px padding, 3 gaps of 2px */
+  border-radius: 18px; background: var(--accent);
+  box-shadow: 0 4px 12px -4px rgba(190, 87, 55, 0.55);
+  transform: translateX(calc(var(--at, 0) * (100% + 2px)));
+  transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s ease;
+}
+.tab-glow[data-hidden] { opacity: 0; }
+.tabs a[aria-current="page"] { color: #fff; }
 .tabs a[aria-current="page"] .lbl { font-weight: 700; }
 .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) { .tabs .ic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tab-glow, .tabs a, .tabs .ic { transition: none; } }
 body:has(.tabs) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 @media (min-width: 720px) {
   .tabs {
@@ -111,7 +119,8 @@ body:has(.tabs) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     border: 1px solid var(--line);
   }
   .tabs a { display: flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border-radius: 999px; }
-  .tabs .ic { width: auto; height: auto; background: none !important; color: inherit !important; }
+  .tabs .ic { width: auto; height: auto; }
+  .tab-glow { display: none; }
   .tabs .ic svg { width: 18px; height: 18px; }
   .tabs .lbl { font-size: 0.95rem; }
   .tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
