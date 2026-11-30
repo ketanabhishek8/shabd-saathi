@@ -47,6 +47,8 @@ export type WordEvent =
   | { type: "cueShown" } // the cue finished playing; listen again
   | { type: "ready"; at: number } // the question finished playing; the answer time starts now
   | { type: "carer"; correct: boolean; at: number }
+  /** The recognizer accepted the word, but the carer says it wasn't right: carry on with the next cue. */
+  | { type: "overrule"; heard: string; error?: ErrorType; at: number }
   | { type: "skip" };
 
 export function startWord(mode: Mode, now: number): WordState {
@@ -67,7 +69,15 @@ function failAt(state: WordState, cue: number, heard: string | undefined, error:
 
 export function reduceWord(state: WordState, event: WordEvent): WordState {
   const { phase } = state;
-  if (phase.kind === "done") return state;
+  if (phase.kind === "done") {
+    // Only a word the recognizer accepted can be reopened, and only by the carer.
+    const acceptedBySpeech = phase.source === "speech" && (phase.outcome < NOT_SAID || state.saidTogether);
+    if (event.type !== "overrule" || !acceptedBySpeech) return state;
+    const cue = phase.outcome;
+    const reopened: WordState = { ...state, latencyMs: undefined, saidTogether: undefined, phase: { kind: "listening", cue } };
+    const next = failAt(reopened, cue, event.heard, event.error ?? "other");
+    return next.phase.kind === "done" ? { ...next, phase: { ...next.phase, source: "carer" } } : next;
+  }
 
   if (event.type === "skip") {
     // A skipped word (blurry photo, wrong word) is not practice: it isn't logged or scheduled.
@@ -101,7 +111,7 @@ export function reduceWord(state: WordState, event: WordEvent): WordState {
 
   if (event.type === "silence") return failAt(state, phase.cue, undefined, "none");
 
-  // event.type === "heard"
+  if (event.type !== "heard") return state; // "overrule" only applies to a finished word
   if (event.verdict === "match") {
     const latencyMs = phase.cue === 0 ? event.at - state.startedAt : undefined;
     const together = phase.cue === TOGETHER ? { saidTogether: true } : {};

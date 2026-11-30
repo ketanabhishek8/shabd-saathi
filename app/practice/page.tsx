@@ -28,6 +28,9 @@ import type { Attempt, Profile, Word } from "@/lib/types";
 
 type Notice = "" | "carerOnly" | "micDenied";
 
+/** How long a word the recognizer accepted stays up for the carer to check. */
+const HOLD_MS = 4000;
+
 
 export default function Practice() {
   const router = useRouter();
@@ -212,44 +215,77 @@ export default function Practice() {
     [router],
   );
 
-  // When a word is done: log it, flash, and move on.
-  useEffect(() => {
-    if (!state || state.phase.kind !== "done" || !word || !item || !profile) return;
-    const { outcome, source } = state.phase;
+  // When a word is done: flash, then log it and move on. If the recognizer decided it was
+  // right, the word stays up for HOLD_MS with what was heard, so the carer can check it:
+  // tap "Right, next" to go on at once, or "No" to overrule; otherwise it moves on by itself.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const advanced = useRef(-1); // index of the last word moved past (guards timer + button)
+  const [holdLeft, setHoldLeft] = useState(0);
+
+  const next = useCallback(() => {
+    const st = stateRef.current;
+    if (!st || st.phase.kind !== "done" || !word || !item || !profile || advanced.current === index) return;
+    advanced.current = index;
+    const { outcome, source } = st.phase;
     if (logged.current !== index && source !== "skipped") {
       logged.current = index;
       attempts.current.push({
-      id: uid(),
-      sessionId: sessionId.current,
-      wordId: word.id,
-      level: word.level,
-      category: word.category,
-      probe: item.probe,
-      cueLevel: outcome,
-      latencyMs: state.latencyMs,
-      firstHeard: state.firstHeard,
-      firstError: state.firstError,
-      saidTogether: state.saidTogether,
-      source: source === "carer" ? "carer" : "speech",
-      at: Date.now(),
+        id: uid(),
+        sessionId: sessionId.current,
+        wordId: word.id,
+        level: word.level,
+        category: word.category,
+        probe: item.probe,
+        cueLevel: outcome,
+        latencyMs: st.latencyMs,
+        firstHeard: st.firstHeard,
+        firstError: st.firstError,
+        saidTogether: st.saidTogether,
+        source: source === "carer" ? "carer" : "speech",
+        at: Date.now(),
       });
     }
+    setFlash(false);
+    setHoldLeft(0);
+    setHeard("");
+    found.current = new Set();
+    if (plan && index + 1 < plan.length) {
+      setIndex(index + 1);
+      dispatch({ type: "reset", at: Date.now() });
+    } else finishSession(attempts.current, profile);
+  }, [word, item, profile, index, plan, finishSession]);
+
+  const held = state?.phase.kind === "done" && holdLeft > 0;
+
+  useEffect(() => {
+    if (!state || state.phase.kind !== "done" || !word) return;
+    const { outcome, source } = state.phase;
     // Saying it together at the end still scores "not said", but it ends the word on a success.
     const ok = outcome < NOT_SAID || Boolean(state.saidTogether);
     setFlash(ok);
     if (ok && outcome === 0) speak(t("wellDone", lang), lang);
-    const timer = setTimeout(() => {
-      setFlash(false);
-      setHeard("");
-      found.current = new Set();
-      if (plan && index + 1 < plan.length) {
-        setIndex(index + 1);
-        dispatch({ type: "reset", at: Date.now() });
-      } else finishSession(attempts.current, profile);
-    }, ok ? 1100 : 1600);
-    return () => clearTimeout(timer);
+    const hold = ok && source === "speech";
+    const ms = hold ? HOLD_MS : ok ? 1100 : 1600;
+    const ends = Date.now() + ms;
+    if (hold) setHoldLeft(Math.ceil(ms / 1000));
+    const tick = hold ? setInterval(() => setHoldLeft(Math.max(1, Math.ceil((ends - Date.now()) / 1000))), 250) : undefined;
+    const timer = setTimeout(next, ms);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(tick);
+      setHoldLeft(0);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.phase.kind]);
+  }, [state?.phase.kind, index]);
+
+  /** The carer says the recognizer was wrong: go on to the next cue instead. */
+  function overrule() {
+    if (!word || !state || state.phase.kind !== "done") return;
+    setFlash(false);
+    const said = heard || state.firstHeard || "";
+    dispatch({ type: "overrule", heard: said, error: said ? classifyMiss(said, word, words.current) : "none", at: Date.now() });
+  }
 
   async function begin() {
     // The first tap unlocks the mic and audio on mobile browsers.
@@ -371,8 +407,19 @@ export default function Practice() {
         {/* What the recognizer heard, for the carer only: a wrong word is never shown to the patient. */}
         <p className="heard-carer" aria-live="polite">{heard ? <>{pick(lang, "सुना", "ऐकलं", "Heard")}: <b>“{heard}”</b></> : " "}</p>
         <div className="carer-buttons">
-          <button className="ok" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
-          <button className="miss" disabled={phase.kind !== "listening"} onClick={() => dispatch({ type: "carer", correct: false, at: Date.now() })}>
+          {held ? (
+            <button className="ok" onClick={next}>
+              ✓ {t("rightNext", lang)}
+              <span className="count" aria-label={pick(lang, `${holdLeft} सेकंड में आगे`, `${holdLeft} सेकंदात पुढे`, `next in ${holdLeft} s`)}>{holdLeft}</span>
+            </button>
+          ) : (
+            <button className="ok" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
+          )}
+          <button
+            className="miss"
+            disabled={!held && phase.kind !== "listening"}
+            onClick={() => (held ? overrule() : dispatch({ type: "carer", correct: false, at: Date.now() }))}
+          >
             ✗ {t("notRight", lang)}
           </button>
           <button className="skip" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "skip" })}>{t("skip", lang)}</button>

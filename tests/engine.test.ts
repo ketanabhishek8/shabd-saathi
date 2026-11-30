@@ -213,3 +213,36 @@ describe("analysis", () => {
     expect(analyseSession([attempt(4), attempt(3)], past, 1).tellTherapist).toBe(true);
   });
 });
+
+describe("the carer overrules a word the recognizer accepted", () => {
+  it("reopens it at the next cue and records what was heard as the first try", () => {
+    let s: WordState = startWord("carer", 0);
+    s = reduceWord(s, { type: "heard", verdict: "match", heard: "tea", at: 5 });
+    expect(s.phase).toEqual({ kind: "done", outcome: 0, source: "speech" });
+    s = reduceWord(s, { type: "overrule", heard: "tea", error: "semantic", at: 6 });
+    expect(s.phase).toEqual({ kind: "cueing", cue: 1 });
+    expect(s.latencyMs).toBeUndefined();
+    expect(s.firstHeard).toBe("tea");
+    expect(s.firstError).toBe("semantic");
+  });
+
+  it("on the last try it ends as the carer's 'not said'", () => {
+    let s: WordState = startWord("carer", 0);
+    for (let cue = 0; cue <= 3; cue++) {
+      s = reduceWord(s, { type: "silence", at: 1 });
+      s = reduceWord(s, { type: "cueShown" });
+    }
+    s = reduceWord(s, { type: "heard", verdict: "match", heard: "tea", at: 2 });
+    expect(s.saidTogether).toBe(true);
+    s = reduceWord(s, { type: "overrule", heard: "tea", at: 3 });
+    expect(s.phase).toEqual({ kind: "done", outcome: NOT_SAID, source: "carer" });
+    expect(s.saidTogether).toBe(false);
+  });
+
+  it("can't reopen a carer's own decision or a miss", () => {
+    const carer = reduceWord(startWord("carer", 0), { type: "carer", correct: true, at: 1 });
+    expect(reduceWord(carer, { type: "overrule", heard: "x", at: 2 })).toBe(carer);
+    const skipped = reduceWord(startWord("carer", 0), { type: "skip" });
+    expect(reduceWord(skipped, { type: "overrule", heard: "x", at: 2 })).toBe(skipped);
+  });
+});

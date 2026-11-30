@@ -161,7 +161,7 @@ button:active, .btn:active { transform: translateY(1px); }
 button:disabled { opacity: 0.45; cursor: default; }
 .primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 .big { width: 100%; font-size: 1.3rem; min-height: 64px; border-radius: 18px; }
-.ok { background: var(--ok); color: #fff; box-shadow: none; }
+button.ok { background: var(--ok); color: #fff; box-shadow: none; }
 .miss { background: transparent; color: var(--band-ink); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
 .ghost { background: transparent; box-shadow: none; color: var(--ink-2); font-weight: 500; }
 :focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
@@ -260,6 +260,12 @@ input:focus, select:focus { border-color: var(--accent); outline: none; box-shad
 .carer-zone .who { font-size: 0.85rem; opacity: 0.7; margin-bottom: 8px; display: flex; justify-content: space-between; }
 .carer-zone .who button { min-height: 0; padding: 0; background: none; box-shadow: none; color: inherit; font-weight: 500; font-size: 0.85rem; text-decoration: underline; }
 .carer-buttons { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+.carer-buttons button { white-space: nowrap; }
+/* Seconds left before a word the recognizer accepted moves on by itself. */
+.carer-buttons .count {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-left: 6px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22); font-size: 0.85em; font-variant-numeric: tabular-nums;
+}
 .carer-buttons .skip { background: transparent; color: var(--band-ink); box-shadow: none; opacity: 0.75; font-weight: 500; }
 .start-screen { padding: 18px; display: grid; gap: 18px; align-content: center; min-height: 80dvh; }
 
