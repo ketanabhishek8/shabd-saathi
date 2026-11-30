@@ -25,6 +25,10 @@ export default function Report() {
   /** Opened in Safari from the installed app, carrying the report in the link. */
   const [carried, setCarried] = useState(false);
   const [printHelp, setPrintHelp] = useState(false);
+  /** In the home-screen app: a ready-made Safari link carrying the report (made before the tap,
+   *  because iPhones block a window that isn't opened straight from a tap). */
+  const [safariLink, setSafariLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -35,11 +39,19 @@ export default function Report() {
         history.replaceState(null, "", location.pathname);
         setCarried(true);
         setData(snap);
-        setTimeout(() => printNow(true), 500);
+        // If this still opened inside the home-screen app, printing can't work: say what to do.
+        if (isInstalledApp()) setPrintHelp(true);
+        else setTimeout(() => printNow(true), 500);
       } else if (ready && stored) {
-        Promise.all([allSessions(), allAttempts(), allWords(), allProbes()]).then(
-          ([s, a, w, p]) => live && setData(buildReport(stored, s, a, w, p)),
-        );
+        Promise.all([allSessions(), allAttempts(), allWords(), allProbes()]).then(async ([s, a, w, p]) => {
+          const built = buildReport(stored, s, a, w, p);
+          if (!live) return;
+          setData(built);
+          if (isInstalledApp()) {
+            const link = `${location.origin}/report${await packReport(built)}`;
+            if (live) setSafariLink(link);
+          }
+        });
       }
     });
     return () => {
@@ -64,14 +76,14 @@ export default function Report() {
     }, 1200);
   }
 
-  async function onPrint() {
-    // Added to the home screen on iPhone: printing isn't available there, so open the
-    // report in Safari, which prints it. The report travels in the link's "#" part.
-    if (data && !carried && isInstalledApp()) {
-      window.open(`${location.origin}/report${await packReport(data)}`, "_blank", "noopener");
-      return;
+  async function copyLink() {
+    if (!safariLink) return;
+    try {
+      await navigator.clipboard.writeText(safariLink);
+      setCopied(true);
+    } catch {
+      setPrintHelp(true);
     }
-    printNow();
   }
 
   if (!data) return <main className="wrap" />;
@@ -90,9 +102,23 @@ export default function Report() {
             "This report is written for the therapist. Print it or save it as a PDF to send.",
           )}
         </p>
-        <button className="primary" onClick={onPrint}>
-          {pick(profile.lang, "प्रिंट / PDF सहेजें", "प्रिंट / PDF जतन करा", "Print / save as PDF")}
-        </button>
+        {safariLink ? (
+          // Home-screen app on iPhone: it can't print, so the report opens in Safari, which can.
+          <>
+            <a className="btn primary" href={safariLink} target="_blank" rel="noopener">
+              {pick(profile.lang, "Safari में खोलकर प्रिंट / PDF", "Safari मध्ये उघडून प्रिंट / PDF", "Open in Safari to print / save PDF")}
+            </a>
+            <button onClick={copyLink}>
+              {copied
+                ? pick(profile.lang, "लिंक कॉपी हुआ: Safari में पेस्ट करें", "लिंक कॉपी झाली: Safari मध्ये पेस्ट करा", "Link copied: paste it into Safari")
+                : pick(profile.lang, "या लिंक कॉपी करें", "किंवा लिंक कॉपी करा", "Or copy the link")}
+            </button>
+          </>
+        ) : (
+          <button className="primary" onClick={() => printNow()}>
+            {pick(profile.lang, "प्रिंट / PDF सहेजें", "प्रिंट / PDF जतन करा", "Print / save as PDF")}
+          </button>
+        )}
         {printHelp && (
           <p role="status" lang={profile.lang === "en" ? "en" : profile.lang === "mr" ? "mr" : "hi"}>
             {pick(
@@ -276,7 +302,7 @@ export default function Report() {
       </section>
 
       <div className="row no-print">
-        <button className="primary" onClick={onPrint}>Print / save as PDF</button>
+        {!safariLink && <button className="primary" onClick={() => printNow()}>Print / save as PDF</button>}
       </div>
     </main>
   );
