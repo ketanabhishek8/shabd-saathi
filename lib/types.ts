@@ -7,6 +7,8 @@ export interface Profile {
   patientName: string;
   carerName: string;
   lang: Lang;
+  /** Other languages the patient also speaks: their names for built-in words count as right too. */
+  alsoAccept?: Lang[];
   /** When the carer accepted the data notice at setup (DPDP Act 2023). */
   consentAt?: number;
   /** The highest level unlocked so far (1–5). */

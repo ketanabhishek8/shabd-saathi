@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { DoseCard } from "../components/DoseCard";
+import { LanguageSettings } from "../components/LanguageSettings";
 import { ProbeCard } from "../components/ProbeCard";
 import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
@@ -16,7 +17,7 @@ import { langTag, pick, t } from "@/lib/i18n";
 import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
 
 export default function Progress() {
-  const { profile } = useProfile();
+  const { profile, setProfile } = useProfile();
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [stats, setStats] = useState<WordStat[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -133,6 +134,7 @@ export default function Progress() {
 
       <section className="card stack">
         <h2>{pick(lang, "सेटिंग", "सेटिंग", "Settings")}</h2>
+        <LanguageSettings profile={profile} onSaved={setProfile} />
         <label className="row" style={{ fontWeight: 400 }}>
           <input
             type="checkbox"

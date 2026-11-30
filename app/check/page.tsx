@@ -12,6 +12,7 @@ import { Picture } from "../components/Picture";
 import { allCards, allProbes, allSessions, allWords, getMeta, saveProbes, setMeta, uid } from "@/lib/db";
 import { chooseProbeSet, type ProbeSet } from "@/lib/probes";
 import { matchUtterance } from "@/lib/match";
+import { withOtherLanguages } from "@/lib/starter";
 import { pickEngine, type Engine } from "@/lib/stt";
 import { speak, untilQuiet, warmVoice } from "@/lib/media";
 import { askThenListen } from "@/lib/turns";
@@ -114,7 +115,7 @@ export default function Check() {
         windowMs: waitMs.current,
         onHeard: (alts, final) => {
           heardText = alts[0] ?? heardText;
-          if (matchUtterance(alts, item.word).verdict === "match") {
+          if (matchUtterance(alts, withOtherLanguages(item.word, profile?.alsoAccept)).verdict === "match") {
             record(true, "speech", alts[0]);
             return true;
           }

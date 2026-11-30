@@ -2,7 +2,7 @@
 // the patient is sent to our server: there is no server-side database at all.
 
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { Attempt, Card, ProbeResult, Profile, SessionRecord, Word } from "./types";
+import type { Attempt, Card, Lang, ProbeResult, Profile, SessionRecord, Word } from "./types";
 
 interface Schema extends DBSchema {
   profile: { key: string; value: Profile };
@@ -154,6 +154,19 @@ export async function getMeta<T>(key: string): Promise<T | undefined> {
 
 export async function setMeta(key: string, value: unknown): Promise<void> {
   await (await db()).put("meta", value, key);
+}
+
+/** Switches the family's language: built-in words follow, progress is kept. */
+export async function switchLanguage(profile: Profile, lang: Lang, alsoAccept: Lang[]): Promise<Profile> {
+  const { convertWords } = await import("./starter");
+  const d = await db();
+  const words = await d.getAll("words");
+  const tx = d.transaction(["words", "profile"], "readwrite");
+  for (const w of convertWords(words, profile.lang, lang)) await tx.objectStore("words").put(w);
+  const next: Profile = { ...profile, lang, alsoAccept: alsoAccept.filter((l) => l !== lang) };
+  await tx.objectStore("profile").put(next);
+  await tx.done;
+  return next;
 }
 
 /** Removes everything on this device (used by "start over"). */

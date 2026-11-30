@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useProfile } from "../components/useProfile";
 import { Picture } from "../components/Picture";
 import { planToday } from "@/lib/today";
+import { withOtherLanguages } from "@/lib/starter";
 import { allCards, allSessions, allWords, getMeta, mediaUrl, saveSession, setMeta, uid } from "@/lib/db";
 import { firstAkshara, matchUtterance } from "@/lib/match";
 import { reduceWord, startWord, NOT_SAID, type WordEvent, type WordState } from "@/lib/session";
@@ -96,7 +97,7 @@ export default function Practice() {
         }
         return false;
       }
-      const r = matchUtterance(alts, word);
+      const r = matchUtterance(alts, withOtherLanguages(word, profile?.alsoAccept));
       if (r.verdict === "match") {
         dispatch({ type: "heard", verdict: "match", heard: r.heard, at: Date.now() });
         return true;
@@ -108,7 +109,7 @@ export default function Practice() {
       }
       return false;
     },
-    [word],
+    [word, profile?.alsoAccept],
   );
 
   const phaseKind = state?.phase.kind;

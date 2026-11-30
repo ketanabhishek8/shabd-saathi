@@ -46,6 +46,19 @@ const sortRows = tally(
   (c) => classifyMiss(c.heard, c.word, all[c.lang]) === c.expect,
 );
 
+const sortByLang = tally(
+  negatives.filter((c) => !accepted(c)),
+  (c) => c.lang,
+  (c) => classifyMiss(c.heard, c.word, all[c.lang]) === c.expect,
+);
+const LANG_NAME: Record<string, string> = { hi: "Hindi", mr: "Marathi", en: "English" };
+const byLangSummary = (["hi", "mr", "en"] as const).map((l) => {
+  const a = acceptByLang.find((r) => r.group === l)!;
+  const f = falseByLang.find((r) => r.group === l)!;
+  const so = sortByLang.find((r) => r.group === l)!;
+  return `| ${LANG_NAME[l]} | ${fmt(a)} | ${fmt(f)} | ${fmt(so)} |`;
+});
+
 const acceptance = sum(acceptRows);
 const falseAccept = sum(tally(strictNegatives, (c) => c.kind, accepted));
 const sorting = sum(sortRows);
@@ -56,6 +69,14 @@ describe("matcher accuracy on labelled cases", () => {
     expect(pct(acceptance)).toBeGreaterThanOrEqual(ACCEPT_FLOOR);
     expect(pct(falseAccept)).toBeLessThanOrEqual(FALSE_ACCEPT_CEILING);
     expect(pct(sorting)).toBeGreaterThanOrEqual(SORT_FLOOR);
+  });
+
+  it("holds up in each language on its own", () => {
+    for (const l of ["hi", "mr", "en"]) {
+      expect(pct(acceptByLang.find((r) => r.group === l)!)).toBeGreaterThanOrEqual(ACCEPT_FLOOR);
+      expect(pct(falseByLang.find((r) => r.group === l)!)).toBeLessThanOrEqual(FALSE_ACCEPT_CEILING);
+      expect(pct(sortByLang.find((r) => r.group === l)!)).toBeGreaterThanOrEqual(95);
+    }
   });
 
   it("writes the report when asked", () => {
@@ -73,6 +94,12 @@ in Hindi, Marathi and English (\`tests/fixtures/asrCases.ts\`). Re-run with \`EV
 - **Right answers accepted:** ${fmt(acceptance)}, even when the recognizer spells the word differently, puts it in a sentence or adds a filler.
 - **Mistakes wrongly accepted:** ${fmt(falseAccept)} (related words, unrelated words, sound errors).
 - **Mistakes sorted into the right kind** (sound / related word / other): ${fmt(sorting)}.
+
+## By language
+
+| Language | Right answers accepted | Mistakes wrongly accepted | Mistakes sorted correctly |
+|---|---|---|---|
+${byLangSummary.join("\n")}
 
 ## Right answers accepted (should be 100%)
 

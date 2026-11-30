@@ -1,8 +1,8 @@
 # Testing and security
 
-Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 86 tests).
+Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 94 tests).
 
-## Automated tests (86, all passing)
+## Automated tests (94, all passing)
 
 | File | What it covers |
 |---|---|
@@ -11,6 +11,8 @@ Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 86 test
 | `tests/probes.test.ts`, `dose.test.ts`, `stats.test.ts` | Naming checks, practice dose, CSV export (with formula-injection guard) |
 | `tests/turns.test.ts` | The mic never opens while the app is talking; dictation for adding words by voice |
 | `tests/errors.test.ts` | Sorting first-try mistakes (sound / related word / other) and explaining them ("first sound right, ending different") |
+| `tests/starter.test.ts` | Switching language converts built-in words and keeps progress; "also accept" other languages |
+| `tests/i18n.test.ts` | Every piece of app text and every starter word exists in Hindi, Marathi and English, in the right script |
 | `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
 | `tests/api.test.ts` | Attacks on the only server route (`/api/stt`): no key, wrong file type, empty, oversized and size-less uploads, flooding (30/min limit), key never leaked in errors, no word hints sent upstream |
@@ -24,6 +26,29 @@ Fresh install → setup → first naming check (9 words) → practice covering e
 - A patient name containing HTML (`<img src=x onerror=…>`) was shown as plain text everywhere.
 - No console errors.
 - Erase emptied all 8 data stores.
+
+## Each language (browser, phone size)
+
+| | Hindi | Marathi | English |
+|---|---|---|---|
+| Matcher: right answers accepted | 100% | 100% | 100% |
+| Matcher: mistakes wrongly accepted | 0% | 0% | 0% |
+| Matcher: mistakes sorted correctly | 99.4% | 100% | 97.8% |
+| App text, menu and page language | ✓ | ✓ | ✓ |
+| Voice clips played from that language's folder | ✓ | ✓ | ✓ |
+| Mic listens in that language (`hi-IN` / `mr-IN` / `en-IN`) | ✓ | ✓ | ✓ |
+| Practice: right answers accepted, misses explained in that language | ✓ | ✓ | ✓ |
+| Adding a word by voice | ✓ | ✓ | (same code) |
+| Fresh setup | ✓ | ✓ | (same code) |
+
+**Switching language** (Progress → Settings): Hindi → Marathi → English → Hindi. Each time:
+- the built-in words, their sentences and the category answers converted;
+- the family's own words stayed as they were;
+- all sessions and results were kept.
+
+**Also accepting other languages:**
+- With English ticked in Marathi, "milk" and "water" counted for दूध and पाणी.
+- With nothing ticked in English, Hindi "दूध" did not count for "milk".
 
 ## Live site (https://shabd-saathi.vercel.app)
 

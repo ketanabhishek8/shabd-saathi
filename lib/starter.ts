@@ -172,3 +172,40 @@ export function upgradedPhoto(word: Word): string | undefined {
   const key = word.id.slice("starter-".length);
   return STARTER.some((s) => s.key === key && s.kind !== "category") ? `/photos/${key}.webp` : undefined;
 }
+
+/** The starter key of a built-in word ("starter-tea" → "tea"), or null for the family's own words. */
+function starterEntry(word: Word): StarterWord | undefined {
+  if (!word.id.startsWith("starter-")) return undefined;
+  const key = word.id.slice("starter-".length);
+  return STARTER.find((s) => s.key === key);
+}
+
+/**
+ * Converts built-in words to another language when the family switches language.
+ * Progress is kept (same ids). A built-in word the family edited, and their own
+ * words, stay exactly as they are.
+ */
+export function convertWords(words: Word[], from: Lang, to: Lang): Word[] {
+  if (from === to) return [];
+  const changed: Word[] = [];
+  for (const w of words) {
+    const s = starterEntry(w);
+    if (!s || w.text !== s[from].text) continue; // the family's own or edited word: leave it
+    const side = s[to];
+    changed.push({ ...w, text: side.text, variants: side.variants ?? [], sentence: side.sentence });
+  }
+  return changed;
+}
+
+/**
+ * For people who switch between languages: a built-in word also accepts its name
+ * in the other chosen languages ("tea" for चाय). Category questions are left alone,
+ * so "केला" and "banana" can't count as two different fruits.
+ */
+export function withOtherLanguages(word: Word, langs: Lang[] | undefined): Word {
+  const s = starterEntry(word);
+  if (!s || !langs?.length || word.kind === "category") return word;
+  const extra = langs.flatMap((l) => [s[l].text, ...(s[l].variants ?? [])]);
+  const variants = [...new Set([...word.variants, ...extra])].filter((v) => v !== word.text);
+  return { ...word, variants };
+}

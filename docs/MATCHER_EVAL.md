@@ -10,6 +10,14 @@ in Hindi, Marathi and English (`tests/fixtures/asrCases.ts`). Re-run with `EVAL_
 - **Mistakes wrongly accepted:** 0.0% (0/443) (related words, unrelated words, sound errors).
 - **Mistakes sorted into the right kind** (sound / related word / other): 99.1% (446/450).
 
+## By language
+
+| Language | Right answers accepted | Mistakes wrongly accepted | Mistakes sorted correctly |
+|---|---|---|---|
+| Hindi | 100.0% (143/143) | 0.0% (0/158) | 99.4% (160/161) |
+| Marathi | 100.0% (139/139) | 0.0% (0/148) | 100.0% (152/152) |
+| English | 100.0% (114/114) | 0.0% (0/137) | 97.8% (134/137) |
+
 ## Right answers accepted (should be 100%)
 
 | Kind of case | Accepted |
