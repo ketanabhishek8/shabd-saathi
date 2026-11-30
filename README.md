@@ -27,6 +27,15 @@ The person who is there every day is a family member. They want to help, but don
 
 **Shabd Saathi turns a family member into a practice partner, and the patient practises by speaking.**
 
+**The brief: a typing and tapping task, done by voice.** What families type, tap or fill in today, done by speaking:
+
+| | Today: typing, tapping, forms | With Shabd Saathi: by voice |
+|---|---|---|
+| **Word practice** | Mostly paper workbooks and flashcards, or tap-the-picture apps | The patient **says** the word; the app listens and scores it |
+| **Practice log** | The family fills paper logs or notes for the therapist | The log **fills itself** from what was said: cue level, time, what was heard |
+| **Adding words** | Typing each word and its cue sentence into a form | The carer **says** the word, then a sentence; the blank goes in by itself |
+| **Moving through** | Tapping buttons to go to the next item | The app **asks aloud**, listens, speaks the hints and moves on; taps are only the carer's backup |
+
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/home.jpg" alt="Home: today's words, the week, the level and shortcuts" width="240"></td>
