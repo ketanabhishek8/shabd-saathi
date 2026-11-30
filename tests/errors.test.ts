@@ -46,5 +46,10 @@ describe("compareSounds and explainMiss", () => {
     expect(explainMiss("दूध", "चाय", "semantic", "en")).toBe("Another word from the same group");
     expect(explainMiss("", "चाय", "none", "hi")).toBe("कुछ नहीं सुना");
     expect(explainMiss("फ़ोन", "चाय", "other", "en")).toBe("A different word");
+    // single English letters matching by chance say nothing about sounds
+    expect(explainMiss("zebra", "water", "other", "en")).toBe("A different word");
+    // the carer overruled a word the recognizer heard correctly
+    expect(explainMiss("medicine", "medicine", "other", "en")).toBe("Heard as the word, but the carer judged it not right");
+    expect(explainMiss("चाय", "चाय", "other", "hi")).toBe("ऐप ने सही शब्द सुना, पर देखभाल करने वाले ने गलत माना");
   });
 });

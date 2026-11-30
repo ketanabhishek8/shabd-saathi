@@ -57,6 +57,15 @@ export function compareSounds(heard: string, target: string): { sameStart: boole
 export function explainMiss(heard: string, target: string, type: ErrorType, lang: Lang): string {
   if (type === "none" || !heard.trim()) return pick(lang, "कुछ नहीं सुना", "काही ऐकू आलं नाही", "Nothing heard");
   if (type === "semantic") return pick(lang, "उसी समूह का दूसरा शब्द", "त्याच गटातला दुसरा शब्द", "Another word from the same group");
+  // The recognizer wrote the right word, but the carer said it wasn't right (often a distorted word
+  // the recognizer tidied up). Comparing sounds would be meaningless here.
+  if (target.trim() && matchUtterance([heard], { text: target }).verdict === "match") {
+    return pick(lang, "ऐप ने सही शब्द सुना, पर देखभाल करने वाले ने गलत माना", "ॲपने बरोबर शब्द ऐकला, पण काळजी घेणाऱ्यांनी चूक मानलं", "Heard as the word, but the carer judged it not right");
+  }
+  // For a different word, start/end details help only when whole syllables match (गाय for चाय);
+  // single English letters match by chance too often ("zebra" and "water" both end in a vowel sound).
+  const syllables = isDevanagari(target) && isDevanagari(closestWord(heard, target));
+  if (type !== "phonemic" && !syllables) return pick(lang, "अलग शब्द", "वेगळा शब्द", "A different word");
   const { sameStart, sameEnd } = compareSounds(heard, target);
   if (sameStart && sameEnd) return pick(lang, "शुरू और आख़िर सही, बीच अलग", "सुरुवात आणि शेवट बरोबर, मधला भाग वेगळा", "Start and end right, middle different");
   if (sameStart) return pick(lang, "पहली आवाज़ सही, आख़िर अलग", "पहिला आवाज बरोबर, शेवट वेगळा", "First sound right, ending different");

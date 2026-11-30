@@ -2,7 +2,7 @@
 
 import { pick, t } from "@/lib/i18n";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveProfile, saveWord } from "@/lib/db";
 import { starterWords } from "@/lib/starter";
@@ -14,6 +14,10 @@ export default function Setup() {
   const [lang, setLang] = useState<Lang>("hi");
   const [patientName, setPatient] = useState("");
   const [carerName, setCarer] = useState("");
+  // Read the page in the chosen language (screen readers pick their voice from this).
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const [starter, setStarter] = useState(true);
   const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -57,7 +61,7 @@ export default function Setup() {
           <div className="lang-options">
             {(["hi", "mr", "en"] as const).map((l) => (
               <button type="button" key={l} className="lang-option" aria-pressed={lang === l} onClick={() => setLang(l)}>
-                <span className="glyph">{l === "en" ? "Aa" : l === "mr" ? "ळ" : "अ"}</span>
+                <span className="glyph" aria-hidden>{l === "en" ? "Aa" : l === "mr" ? "ळ" : "अ"}</span>
                 <span>{l === "hi" ? "हिंदी" : l === "mr" ? "मराठी" : "English"}</span>
               </button>
             ))}

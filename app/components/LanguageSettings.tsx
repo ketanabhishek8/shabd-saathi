@@ -34,7 +34,7 @@ export function LanguageSettings({ profile, onSaved }: { profile: Profile; onSav
         <div className="lang-options">
           {(["hi", "mr", "en"] as const).map((l) => (
             <button type="button" key={l} className="lang-option" aria-pressed={main === l} onClick={() => { setMain(l); setSaved(false); }}>
-              <span className="glyph">{GLYPH[l]}</span>
+              <span className="glyph" aria-hidden>{GLYPH[l]}</span>
               <span>{NAMES[l]}</span>
             </button>
           ))}

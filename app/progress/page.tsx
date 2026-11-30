@@ -79,7 +79,7 @@ export default function Progress() {
         <div className="card stat">
           <span className="muted">{pick(lang, "इस हफ़्ते", "या आठवड्यात", "This week")}</span>
           <b>{week.length}</b>
-          <small>{pick(lang, "अभ्यास", "सराव", "sessions")} · {minutes}</small>
+          <small>{pick(lang, "अभ्यास", "सराव", week.length === 1 ? "session" : "sessions")} · {minutes}</small>
         </div>
         <div className="card stat">
           <span className="muted">{pick(lang, "पक्के हुए शब्द", "पक्के झालेले शब्द", "Words secured")}</span>
