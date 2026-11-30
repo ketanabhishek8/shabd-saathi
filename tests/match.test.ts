@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { devKey, editDistance, firstAkshara, matchUtterance, normalize, toLatin } from "@/lib/match";
+import { blankWord, cleanDictation, devKey, editDistance, firstAkshara, matchUtterance, normalize, toLatin } from "@/lib/match";
 
 describe("normalize and keys", () => {
   it("drops nukta, zero-width characters and danda", () => {
@@ -98,5 +98,37 @@ describe("English", () => {
   it("calls a near miss close and a different word no", () => {
     expect(matchUtterance(["chain"], { text: "chair" }).verdict).toBe("close");
     expect(matchUtterance(["window"], { text: "chair" }).verdict).toBe("no");
+  });
+});
+
+describe("cleanDictation", () => {
+  it("drops a starting filler and closing punctuation", () => {
+    expect(cleanDictation("अं चाय।")).toBe("चाय");
+    expect(cleanDictation("  umm   tea. ")).toBe("tea");
+    expect(cleanDictation("सुबह गरम चाय पीते हैं।")).toBe("सुबह गरम चाय पीते हैं");
+  });
+  it("keeps a filler if it's the only word", () => {
+    expect(cleanDictation("अं")).toBe("अं");
+  });
+});
+
+describe("blankWord (cue sentence from what the carer said)", () => {
+  it("blanks the word in Hindi, Marathi and English", () => {
+    expect(blankWord("सुबह गरम चाय पीते हैं", "चाय")).toBe("सुबह गरम ___ पीते हैं");
+    expect(blankWord("सकाळी गरम चहा घेतात", "चहा")).toBe("सकाळी गरम ___ घेतात");
+    expect(blankWord("In the morning we drink hot tea", "tea")).toBe("In the morning we drink hot ___");
+  });
+  it("finds the word even when the recognizer spells it differently", () => {
+    expect(blankWord("प्यास लगी है, पानि दीजिए", "पानी")).toBe("प्यास लगी है, ___ दीजिए");
+    expect(blankWord("बेटे से phone पर बात करो", "फ़ोन")).toBe("बेटे से ___ पर बात करो");
+  });
+  it("keeps an attached ending (Marathi)", () => {
+    expect(blankWord("रात्री पलंगावर झोपतात", "पलंग")).toBe("रात्री ___वर झोपतात");
+    expect(blankWord("मुलाशी फोनवर बोला", "फोन")).toBe("मुलाशी ___वर बोला");
+  });
+  it("handles a two-word name, an existing blank, and a sentence without the word", () => {
+    expect(blankWord("रोज़ सुबह राम काका आते हैं", "राम काका")).toBe("रोज़ सुबह ___ आते हैं");
+    expect(blankWord("सुबह ___ पीते हैं", "चाय")).toBe("सुबह ___ पीते हैं");
+    expect(blankWord("यह बहुत अच्छा है", "चाय")).toBe("यह बहुत अच्छा है ___");
   });
 });

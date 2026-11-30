@@ -190,6 +190,64 @@ export function matchUtterance(alternatives: string[], target: Target): MatchRes
   return best;
 }
 
+// Sounds people make before a word while they search for it.
+const FILLERS = new Set(["अं", "अंम", "अम्म", "हं", "हम्म", "उम", "umm", "um", "uh", "er", "hmm"]);
+
+/** Tidies dictated text for a form field: no filler at the start, no closing punctuation, single spaces. */
+export function cleanDictation(text: string): string {
+  const words = text.normalize("NFC").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  while (words.length > 1 && FILLERS.has(words[0].toLowerCase().replace(/[.,…]+$/, ""))) words.shift();
+  return words.join(" ").replace(/[\s।॥.!?,;:…]+$/u, "").trim();
+}
+
+/**
+ * Puts "___" where the word is in a cue sentence, even when the sentence spells it a
+ * little differently ("सुबह गरम चाइ पीते हैं" for चाय) or adds an ending (Marathi
+ * "पलंगावर" → "___वर"). If the word isn't in the sentence, the blank goes at the end.
+ */
+export function blankWord(sentence: string, word: string): string {
+  const s = sentence.normalize("NFC").replace(/\s+/g, " ").trim();
+  const target = word.trim();
+  if (!s || !target) return s;
+  if (s.includes("___")) return s;
+  const tokens = s.split(" ");
+  const size = normalize(target).split(" ").length;
+  const keyOf = (text: string) => ({ dev: wordKey(text, "dev"), lat: wordKey(text, "lat") });
+  const want = keyOf(target);
+  const replace = (i: number, n: number, blank: string) => [...tokens.slice(0, i), blank, ...tokens.slice(i + n)].join(" ");
+
+  // 1. The same word (same key), possibly spelt differently.
+  for (let i = 0; i + size <= tokens.length; i++) {
+    const got = keyOf(tokens.slice(i, i + size).join(" "));
+    if ((want.dev && got.dev === want.dev) || (want.lat && got.lat === want.lat)) return replace(i, size, "___");
+  }
+  // 2. The word with an ending attached (common in Marathi): keep the ending.
+  const bare = normalize(target);
+  if (size === 1 && [...bare].length >= 2) {
+    for (let i = 0; i < tokens.length; i++) {
+      const t = normalize(tokens[i]);
+      if (t.startsWith(bare) && t.length > bare.length && t.length - bare.length <= 4) {
+        // A vowel sign can't stand after a blank ("___ावर"), so drop it: "___वर", as the starter sentences write it.
+        return replace(i, 1, "___" + t.slice(bare.length).replace(/^[\u093E-\u094D\u0962\u0963]+/u, ""));
+      }
+    }
+  }
+  // 3. A near spelling, within the same tolerance the matcher uses for "close".
+  let best: { i: number; d: number } | null = null;
+  for (let i = 0; i + size <= tokens.length; i++) {
+    const got = keyOf(tokens.slice(i, i + size).join(" "));
+    for (const script of ["dev", "lat"] as const) {
+      const a = want[script];
+      const b = got[script];
+      if (!a || !b) continue;
+      const d = editDistance(a, b);
+      if (d <= closeLimit([...a].length) && (!best || d < best.d)) best = { i, d };
+    }
+  }
+  if (best) return replace(best.i, size, "___");
+  return `${s} ___`;
+}
+
 /**
  * The first akshara of a word (consonant cluster plus its vowel sign), used as
  * the "first sound" cue: "चश्मा" → "च", "स्टूल" → "स्टू", "आम" → "आ".

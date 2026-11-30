@@ -30,3 +30,37 @@ export async function askThenListen(engine: Engine, turn: Turn, opts: ListenOpti
   if (engine.kind === "none") return "denied";
   return engine.listen(opts);
 }
+
+export type Dictation = { text: string } | { error: "silence" | "denied" | "error" | "cancelled" };
+
+/**
+ * Dictation for filling a form by voice (the carer says a word or a sentence).
+ * Waits until the app is quiet, then listens; `onInterim` gets the text as it
+ * forms, and the first final result is the answer.
+ */
+export async function dictate(
+  engine: Engine,
+  { lang, windowMs, quiet, live, onInterim }: { lang: ListenOptions["lang"]; windowMs: number; quiet: () => Promise<void>; live: () => boolean; onInterim?: (text: string) => void },
+): Promise<Dictation> {
+  await quiet();
+  if (!live()) return { error: "cancelled" };
+  if (engine.kind === "none") return { error: "denied" };
+  let finalText = "";
+  const end = await engine.listen({
+    lang,
+    windowMs,
+    onHeard: (alts, final) => {
+      const text = (alts[0] ?? "").trim();
+      if (!final) {
+        if (text && live()) onInterim?.(text);
+        return false;
+      }
+      if (!text) return false;
+      finalText = text;
+      return true;
+    },
+  });
+  if (!live()) return { error: "cancelled" };
+  if (finalText) return { text: finalText };
+  return { error: end === "denied" ? "denied" : end === "error" ? "error" : "silence" };
+}

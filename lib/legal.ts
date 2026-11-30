@@ -35,9 +35,9 @@ export const PRIVACY: Section[] = [
     id: "speech",
     title: { hi: "बोली पहचानना", mr: "बोलणे ओळखणे", en: "Speech recognition" },
     body: {
-      hi: "अभ्यास में आवाज़ रिकॉर्ड या सहेजी नहीं जाती। फ़ोन का ब्राउज़र उसे पहचानता है: Chrome में यह Google की सेवा हो सकती है, जब तक फ़ोन पर ही पहचान उपलब्ध न हो। माइक की अनुमति न दें तो भी ऐप चलता है; तब देखभाल करने वाला बटन से जवाब दर्ज करता है।",
-      mr: "सरावात आवाज रेकॉर्ड किंवा जतन होत नाही. फोनचा ब्राउझर तो ओळखतो: Chrome मध्ये ही Google ची सेवा असू शकते, जोपर्यंत फोनवरच ओळख उपलब्ध नसेल. माइकची परवानगी न दिल्यासही ॲप चालते; मग काळजी घेणारे बटणाने उत्तर नोंदवतात.",
-      en: "Speech during practice is not recorded or kept. Your browser recognises it: in Chrome that may be Google's service, unless on-device recognition is available. The app also works without microphone permission; the carer then marks answers with buttons.",
+      hi: "अभ्यास में या बोलकर शब्द जोड़ते समय आवाज़ रिकॉर्ड या सहेजी नहीं जाती। फ़ोन का ब्राउज़र उसे पहचानता है: Chrome में यह Google की सेवा हो सकती है, जब तक फ़ोन पर ही पहचान उपलब्ध न हो। माइक की अनुमति न दें तो भी ऐप चलता है; तब देखभाल करने वाला बटन से जवाब दर्ज करता है।",
+      mr: "सरावात किंवा बोलून शब्द जोडताना आवाज रेकॉर्ड किंवा जतन होत नाही. फोनचा ब्राउझर तो ओळखतो: Chrome मध्ये ही Google ची सेवा असू शकते, जोपर्यंत फोनवरच ओळख उपलब्ध नसेल. माइकची परवानगी न दिल्यासही ॲप चालते; मग काळजी घेणारे बटणाने उत्तर नोंदवतात.",
+      en: "Speech during practice, or when you add a word by speaking, is not recorded or kept. Your browser recognises it: in Chrome that may be Google's service, unless on-device recognition is available. The app also works without microphone permission; the carer then marks answers with buttons.",
     },
   },
   {

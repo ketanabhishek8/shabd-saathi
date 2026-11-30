@@ -376,3 +376,16 @@ input::placeholder { color: #aaa192; }
 .lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 /* An odd last stat card spans the row instead of sitting alone half-width. */
 .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- adding a word by voice ---------- */
+.voice-card { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--marigold-soft); }
+.voice-card p { margin: 0; }
+.voice-go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.voice-msg { font-weight: 600; color: var(--marigold-ink); }
+.with-mic { display: flex; gap: 8px; align-items: center; }
+.with-mic input { flex: 1; min-width: 0; }
+.mic-btn { flex: none; width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--accent); }
+.mic-btn.listening, .voice-go.listening { animation: mic-pulse 1.2s ease-in-out infinite; }
+.mic-btn.listening { background: var(--accent); color: #fff; box-shadow: none; }
+@keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 67, 168, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(47, 67, 168, 0); } }
+@media (prefers-reduced-motion: reduce) { .mic-btn.listening, .voice-go.listening { animation: none; } }
