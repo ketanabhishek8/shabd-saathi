@@ -148,7 +148,11 @@ function EditInner() {
     let value = cleanDictation(r.text);
     if (field === "text") value = value.slice(0, 40);
     // Show the cue sentence with the blank right away, so the carer sees exactly what will be used.
-    else if (wordText.trim()) value = blankWord(value, wordText).slice(0, 160);
+    else {
+      // English recognizers return sentences in lower case: start with a capital, as typed text would.
+      if (lang === "en") value = value.charAt(0).toUpperCase() + value.slice(1);
+      if (wordText.trim()) value = blankWord(value, wordText).slice(0, 160);
+    }
     setWord((w) => (w ? { ...w, [field]: value } : w));
     return value;
   }

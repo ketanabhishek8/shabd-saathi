@@ -65,7 +65,12 @@ export default function Home() {
     <main className="wrap stack">
       <header className="hello">
         <p className="muted">{today}</p>
-        <h1>{profile.patientName}</h1>
+        <h1 className="name-row">
+          {profile.patientName}
+          <Link href="/progress#settings" className="edit-name" aria-label={pick(lang, "नाम बदलें", "नाव बदला", "Change name")}>
+            ✎
+          </Link>
+        </h1>
       </header>
 
       {/* The baseline check comes before any practice; the weekly one can wait below today's words. */}

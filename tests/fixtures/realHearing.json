@@ -1,0 +1,223 @@
+[
+ {
+  "lang": "en",
+  "kind": "word",
+  "say": "milk",
+  "target": "milk",
+  "alts": [
+   "milk"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "word",
+  "say": "banana",
+  "target": "banana",
+  "alts": [
+   "banana"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "answer",
+  "say": "this is tea",
+  "target": "tea",
+  "alts": [
+   "this is tea",
+   "this is TV",
+   "this is T",
+   "this is TI",
+   "this is"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "answer",
+  "say": "I want some water",
+  "target": "water",
+  "alts": [
+   "I want some water"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "answer",
+  "say": "these are my glasses",
+  "target": "glasses",
+  "alts": [
+   "these are my glasses",
+   "these are my classes"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "cue sentence",
+  "say": "In the morning we drink hot tea",
+  "target": "tea",
+  "alts": [
+   "in the morning we drink hot tea"
+  ]
+ },
+ {
+  "lang": "en",
+  "kind": "cue sentence",
+  "say": "Take an umbrella when it rains",
+  "target": "umbrella",
+  "alts": [
+   "take an umbrella when it rains",
+   "take an umbrella when it rain",
+   "take an umbrella when it dreams"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "word",
+  "say": "चाय",
+  "target": "चाय",
+  "alts": [
+   "चाय"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "word",
+  "say": "दूध",
+  "target": "दूध",
+  "alts": [
+   "दूध",
+   "दूध",
+   "डूड"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "word",
+  "say": "केला",
+  "target": "केला",
+  "alts": [
+   "केला"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "answer",
+  "say": "यह चाय है",
+  "target": "चाय",
+  "alts": [
+   "यह चाय है"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "answer",
+  "say": "मुझे पानी चाहिए",
+  "target": "पानी",
+  "alts": [
+   "मुझे अपनी चाहिए"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "answer",
+  "say": "ये मेरा चश्मा है",
+  "target": "चश्मा",
+  "alts": [
+   "यह मेरा चश्मा है",
+   "यह मेरा चश्मा है"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "cue sentence",
+  "say": "सुबह गरम चाय पीते हैं",
+  "target": "चाय",
+  "alts": [
+   "सुबह गर्म चाय पीते हैं",
+   "सुबह गर्म चाय पीते हैं"
+  ]
+ },
+ {
+  "lang": "hi",
+  "kind": "cue sentence",
+  "say": "बारिश में छाता ले जाइए",
+  "target": "छाता",
+  "alts": [
+   "बारिश में छाता ले जाइए"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "word",
+  "say": "चहा",
+  "target": "चहा",
+  "alts": [
+   "चहा"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "word",
+  "say": "दूध",
+  "target": "दूध",
+  "alts": [
+   "दूध"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "word",
+  "say": "केळं",
+  "target": "केळं",
+  "alts": [
+   "केळ",
+   "केळं"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "answer",
+  "say": "हा चहा आहे",
+  "target": "चहा",
+  "alts": [
+   "हा चहा आहे"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "answer",
+  "say": "मला पाणी हवं",
+  "target": "पाणी",
+  "alts": [
+   "मला पाणी हवं",
+   "मला पाणी हवंय",
+   "मला पाणी हव"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "answer",
+  "say": "हा माझा चष्मा आहे",
+  "target": "चष्मा",
+  "alts": [
+   "हा माझा चष्मा आहे"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "cue sentence",
+  "say": "सकाळी गरम चहा घेतात",
+  "target": "चहा",
+  "alts": [
+   "सकाळी गरम चहा घेतात"
+  ]
+ },
+ {
+  "lang": "mr",
+  "kind": "cue sentence",
+  "say": "पावसात छत्री घ्या",
+  "target": "छत्री",
+  "alts": [
+   "पावसात छत्री घ्या"
+  ]
+ }
+]

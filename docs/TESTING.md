@@ -1,8 +1,8 @@
 # Testing and security
 
-Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 94 tests).
+Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 97 tests).
 
-## Automated tests (94, all passing)
+## Automated tests (97, all passing)
 
 | File | What it covers |
 |---|---|
@@ -13,6 +13,7 @@ Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 94 test
 | `tests/errors.test.ts` | Sorting first-try mistakes (sound / related word / other) and explaining them ("first sound right, ending different") |
 | `tests/starter.test.ts` | Switching language converts built-in words and keeps progress; "also accept" other languages |
 | `tests/i18n.test.ts` | Every piece of app text and every starter word exists in Hindi, Marathi and English, in the right script |
+| `tests/real-hearing.test.ts` | 23 real transcripts from a person reading lines aloud into Chrome's recognizer (see "Real speech" below) |
 | `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
 | `tests/api.test.ts` | Attacks on the only server route (`/api/stt`): no key, wrong file type, empty, oversized and size-less uploads, flooding (30/min limit), key never leaked in errors, no word hints sent upstream |
@@ -26,6 +27,21 @@ Fresh install → setup → first naming check (9 words) → practice covering e
 - A patient name containing HTML (`<img src=x onerror=…>`) was shown as plain text everywhere.
 - No console errors.
 - Erase emptied all 8 data stores.
+
+## Real speech (a person reading aloud into Chrome's recognizer)
+
+On 30 Nov 2026 a team member read 24 lines aloud into Google Chrome, using the same recognizer the app uses (8 per language: 3 single words, 3 short answers, 2 cue sentences). The transcripts were scored with the app's own matcher.
+
+| | Hindi | Marathi | English |
+|---|---|---|---|
+| Lines understood correctly | 7/8 | 8/8 | 7/7 |
+| Cue sentences with the blank in the right place | 2/2 | 2/2 | 2/2 |
+
+- **Handled:** spelling changes made by the recognizer ("गरम" written "गर्म", "ये" written "यह", "केळं" written "केळ") still matched.
+- **One recognizer mistake:** "मुझे पानी चाहिए" came back as "मुझे अपनी चाहिए", a different real word, with no alternative containing पानी. The app treats it as a near-miss and moves on to a hint, and the carer sees "सुना: “अपनी”" and can overrule. The matcher is deliberately not changed to accept "अपनी", because a patient really saying "अपनी" would then be marked right.
+- **English "tea" alone** didn't come through. Very short single words are the hardest case for the recognizer.
+- **Fix from this test:** English recognizers return sentences in lower case, so a dictated English cue sentence now starts with a capital letter.
+- The transcripts are kept as a regression test (`tests/fixtures/realHearing.json`).
 
 ## Each language (browser, phone size)
 

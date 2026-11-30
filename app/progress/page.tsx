@@ -6,6 +6,7 @@ import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { DoseCard } from "../components/DoseCard";
 import { LanguageSettings } from "../components/LanguageSettings";
+import { NameSettings } from "../components/NameSettings";
 import { ProbeCard } from "../components/ProbeCard";
 import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
@@ -132,8 +133,9 @@ export default function Progress() {
         </table>
       </section>
 
-      <section className="card stack">
+      <section className="card stack" id="settings">
         <h2>{pick(lang, "सेटिंग", "सेटिंग", "Settings")}</h2>
+        <NameSettings profile={profile} onSaved={setProfile} />
         <LanguageSettings profile={profile} onSaved={setProfile} />
         <label className="row" style={{ fontWeight: 400 }}>
           <input
