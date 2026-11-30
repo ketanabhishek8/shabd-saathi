@@ -1,20 +1,154 @@
-# Shabd Saathi (शब्द साथी)
+<p align="center">
+  <img src="public/og.png" alt="Shabd Saathi: daily word practice at home after a stroke, in Hindi, Marathi and English" width="720">
+</p>
 
-**Voice word-practice at home for stroke survivors with aphasia, in Hindi, Marathi and English.**
+<p align="center">
+  <b>Voice word-practice at home for stroke survivors with aphasia.</b><br>
+  Hindi · Marathi · English &nbsp;|&nbsp; works on any phone browser &nbsp;|&nbsp; no account, nothing uploaded
+</p>
 
-After a stroke, many people know what they want to say but can't find the word. This is aphasia. India has an estimated 20 lakh people living with it and only about 2,500 speech therapists and audiologists combined. Most patients get a few hospital sessions, then little or no practice at home.
+<p align="center">
+  <a href="https://shabd-saathi.vercel.app"><b>Try it live → shabd-saathi.vercel.app</b></a>
+  &nbsp;·&nbsp; <code>docker compose up</code> &nbsp;·&nbsp; Scaler × Wispr "India Runs on Voice", Round 2, theme: <b>Healthcare access</b>
+</p>
 
-Shabd Saathi turns a family member into a practice partner:
+---
 
-1. The **carer** adds photos of what matters at home (the grandson, their cup of tea, their tablets) and records each word in their own voice.
-2. The **patient** sees a photo and says the word. Speech recognition listens for that one word.
-3. If the word doesn't come, **help arrives in steps, only after a try**: a sentence to complete → the first sound → hearing the whole word to repeat.
-4. **Levels** go from easy to hard: own words → everyday objects → rarer words → actions → naming from a category.
-5. After every session the carer gets an **analysis report**, and a printable **report for the speech therapist**.
+## 1. The problem
+
+After a stroke, many people know exactly what they want to say but can't find the word. This is **aphasia**.
+
+- India has **about 20 lakh people living with aphasia**, and it persists in **21–38% of stroke survivors** ([Pauranik et al., *Annals of Indian Academy of Neurology*, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6472241)).
+- There are only **about 2,500 registered speech therapists and audiologists** in the whole country, for 140 crore people ([ISHA, via Careers360](https://news.careers360.com/baslp-course-100-pc-placement-audiology-speech-therapy-pathology-allied-health-science-rci-aiish-mahe-amity-msc-phd-neuroscience)).
+- Recovery needs **hours of practice**: the largest gains came with 20–50 hours in total, 2–4 hours a week (RELEASE Collaboration, *Stroke*, 2022). Most families get a few hospital sessions, then nothing at home.
+
+The person who is there every day is a family member. They want to help, but don't know how.
+
+## 2. The solution
+
+**Shabd Saathi turns a family member into a practice partner, and the patient practises by speaking.**
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/home.jpg" alt="Home: today's words, the week, the level and shortcuts" width="240"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/practice-cue.jpg" alt="Practice: the photo, a first-sound hint, and what the app heard for the carer" width="240"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/practice-heard.jpg" alt="A correct answer: well done, what was heard, and a 4-second check for the carer" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Home</b><br>Today's words, the week and the level, in one glance.</td>
+    <td align="center"><b>Say the word</b><br>Help comes in steps, only after a try.</td>
+    <td align="center"><b>The carer checks</b><br>What the app heard, with 4 seconds to overrule.</td>
+  </tr>
+</table>
+
+1. The **carer** adds photos of what matters at home (the grandson, their cup of tea, their tablets), **by speaking**: say the word, then a sentence.
+2. The **patient** sees a photo and **says the word**. The phone listens for that one word.
+3. If the word doesn't come, **help arrives in steps**: a sentence to finish → the first sound → hearing the word → "say it with me". Every word ends with a try at saying it.
+4. **Five levels** go from easy to hard: own words → everyday objects → rarer words → actions → naming from a category.
+5. After each session the family gets a **simple report**, and the therapist gets a **printable clinical report**.
 
 > A practice tool to use alongside a speech therapist. It does not diagnose aphasia or replace therapy.
 
-Theme: **Healthcare access** · Built for the Scaler × Wispr "India Runs on Voice" hackathon, Round 2.
+## 3. Who it's for
+
+| Who | What they get |
+|---|---|
+| **The patient** (person with aphasia) | Daily practice on the words they actually need, with a voice in their own language and no reading required |
+| **The carer** (spouse, child, grandchild) | A step-by-step routine: what to show, when to help, when to wait, and whether it's working |
+| **The speech therapist** | Home-practice data between visits: cue levels, error types, response times, naming checks, practice dose |
+
+**How many people.** About **20 lakh** people already live with aphasia in India, each with at least one family carer. Applying published stroke incidence (105–152 per lakh a year) and the 21–38% aphasia rate to India's population gives **roughly 3–8 lakh new people with aphasia every year** (our estimate from those rates). Hindi, Marathi and English cover the first wave; every new language reuses the same app.
+
+## 4. How a session works
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/practice-start.jpg" alt="Start: today's words as a fan of photos" width="190"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/practice-cue.jpg" alt="A first-sound hint" width="190"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/practice-heard.jpg" alt="The answer heard and held for the carer" width="190"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/summary.jpg" alt="The session summary with a mood check" width="190"></td>
+  </tr>
+  <tr>
+    <td align="center">1. Today's words</td>
+    <td align="center">2. Try, then a hint</td>
+    <td align="center">3. Heard and checked</td>
+    <td align="center">4. Summary and mood</td>
+  </tr>
+</table>
+
+- **Voice-first, turn by turn.** The app asks out loud ("यह क्या है?"), and the mic opens only after it stops talking, so it never hears itself.
+- **The carer stays in charge.** What the recognizer heard is shown only to the carer, never to the patient. A correct answer stays on screen for 4 seconds: "Right, next" or "No" to overrule.
+- **Spaced review.** Words said alone come back after 1 → 2 → 4 → 7 days; words that needed help come back tomorrow.
+- **Mood check.** After each session the carer taps one face. If low mood keeps coming up, the app suggests telling the doctor: depression after stroke is common and treatable.
+
+## 5. Adding words is voice-first too
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/add-by-voice.jpg" alt="Adding a word by speaking: the word and a sentence with the blank filled in automatically" width="240"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/words.jpg" alt="The family's words with real photos" width="240"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/setup.jpg" alt="Setup: choose the language, two names, and start" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Say it instead of typing</b><br>"चाय", then "सुबह गरम चाय पीते हैं" → the blank goes in by itself.</td>
+    <td align="center"><b>The family's own words</b><br>Real photos, their own voice recordings.</td>
+    <td align="center"><b>One-minute setup</b><br>Language, two names, and 28 starter words (25 with real photos).</td>
+  </tr>
+</table>
+
+## 6. For the speech therapist
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/report.jpg" alt="Therapist report: sessions, named without cues with a confidence interval, practice dose and naming checks" width="380"></td>
+    <td align="center" width="50%"><img src="docs/screenshots/report-detail.jpg" alt="Therapist report: cue levels needed and what was heard on missed first tries, with error types" width="380"></td>
+  </tr>
+</table>
+
+One page in English, printable or saved as a PDF (also from the iPhone home-screen app):
+- **Naming checks the way therapy research measures change:** a baseline before practice, then the same words with no hints, including untrained control words, reported as change from baseline.
+- **Cue level needed** per word and overall, **error types** (sound errors vs related words), and **what was heard** on missed first tries.
+- **Practice dose** against the RELEASE targets, response times, and every session with the carer's mood rating.
+
+*Screenshots use a demo family (रमेश काका) with a week of example practice data, scored by the app's own code.*
+
+## 7. Proof it works
+
+| What we measured | Result | Details |
+|---|---|---|
+| Right answers accepted by the word matcher | **100%** (396/396) | 949 labelled cases in Hindi, Marathi and English: spelling variants, sentences, fillers, Latin spellings ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
+| Mistakes wrongly accepted | **0%** (0/443) | Related words, unrelated words, sound errors |
+| Mistakes sorted into the right kind | **99.1%** (446/450) | Sound error / related word / other |
+| Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
+| Automated checks | **105 tests** | State machine, scheduling, statistics, voice clips, API attacks, house rules |
+| Published aphasia-care standards | **17 met, 5 partly, 2 open** | 24 standards with a source for each ([STANDARDS.md](docs/STANDARDS.md)) |
+
+The one real-speech miss ("पानी" heard as "अपनी") is left as a near-miss on purpose: accepting it would mark a patient who really says "अपनी" as right. The carer sees what was heard and can overrule.
+
+## 8. What it depends on, and what if that changes
+
+| Dependency | Used for | Cost today | If it gets expensive or stops |
+|---|---|---|---|
+| **Browser speech recognition** (Web Speech API, `hi-IN` / `mr-IN` / `en-IN`) | Hearing the patient and the carer | Free. On-device in Chrome where available, otherwise Google's service | Switch to Wispr Flow (below). If no recognizer works, the app keeps running in **carer mode**: the carer taps "Said it" / "No" |
+| **Wispr Flow** (optional) | Alternative recognizer | Pay per use; the key stays on our server, uploads are capped at 1 MB and 30 requests a minute per user | Turn it off; the browser recognizer is the default anyway |
+| **AI4Bharat Indic Parler-TTS** (Apache-2.0) | The app's natural Hindi, Marathi and English voice | **Zero at runtime.** 389 short clips were generated once and ship as files (5.7 MB) | Nothing to pay or lose. New lines fall back to the phone's own voice |
+| **Hosting** (Vercel now, any Docker host) | Serving a static web app | Free tier; no server database | Any static host or the included Docker image |
+| **The phone's own storage** (IndexedDB) | All patient data | Free; nothing stored on our side | Not a service, so nothing can stop it |
+
+**No AI model runs at request time and there's no database to pay for**, so serving one more family costs almost nothing.
+
+## 9. Launch plan
+
+1. **Pilot with therapists (Round 3).** 2–3 speech therapists and a hospital stroke unit each give the app to 5–10 families at discharge, with a printed QR code. We measure naming-check change and practice dose over 4 weeks, and listen to the families.
+2. **Grow through the people families already trust.** Therapists recommend it (they get the home-practice report), and stroke-survivor groups and NGOs share it. No app store or sign-up: it opens from a link and installs to the home screen.
+3. **Add languages.** Tamil, Bengali, Telugu and Kannada next: the same app with new word lists, voice clips and checks.
+4. **Sustainability.** Free for families. Later, an optional paid dashboard for clinics that follow many patients, and hospital/CSR partnerships, with the data always staying on the family's phone unless they share a report.
+
+## 10. Privacy
+
+No account and no server database. Photos, voice recordings and results stay in the browser on the family's phone. In Chrome, speech may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription. The app has a short [Privacy Policy](app/privacy) and [Terms of Use](app/terms) in Hindi, Marathi and English, and asks for consent at setup (DPDP Act 2023).
+
+---
 
 ## Run it
 
@@ -22,86 +156,52 @@ Theme: **Healthcare access** · Built for the Scaler × Wispr "India Runs on Voi
 docker compose up --build
 ```
 
-Open http://localhost:3000. No keys and no `.env` file are needed.
-
-Use **Chrome** (desktop or Android) for speech recognition. Other browsers still work: the carer marks each answer with the सही / नहीं buttons.
+Open http://localhost:3000. No keys and no `.env` file are needed. Use **Chrome** (desktop or Android) for speech recognition; other browsers work in carer mode.
 
 Without Docker:
 
 ```bash
 npm install
 npm run build && npm start   # http://localhost:3000
-npm test                     # unit tests, voice clip checks and house rules
-npm run check                # type check + all tests (run before every commit)
+npm run check                # type check + all tests
 ```
 
-What was tested (unit, end-to-end, live site, fresh-clone Docker, security) and the known limits are in [docs/TESTING.md](docs/TESTING.md). How accurately the app judges a spoken answer, measured on 949 labelled cases, is in [docs/MATCHER_EVAL.md](docs/MATCHER_EVAL.md).
+**Optional Wispr Flow:** copy `.env.example` to `.env` and set `WISPR_API_KEY`; the app then offers Wispr Flow under Progress → Settings. Audio goes through `app/api/stt/route.ts`, so the key never reaches the browser. We deliberately **don't** send the expected word as a hint: that would push the recognizer toward "correct" and hide the patient's real errors.
 
-`npm run check` includes the house rules in `tests/rules.test.ts`. Each one came from a real mistake or a privacy promise, and fails with a message saying how to fix it:
-- only `lib/media.ts` plays sound;
-- the mic opens only through `askThenListen()`;
-- the browser fetches only this app's own paths;
-- data is kept only in IndexedDB;
-- no keys in the repo;
-- no AI attribution in commits.
-
-`tests/voice.test.ts` checks that every spoken line has a clip and that no clip runs long. The commit hook in `.githooks/` is enabled with `git config core.hooksPath .githooks`.
-
-### Optional: Wispr Flow speech recognition
-
-Copy `.env.example` to `.env` and set `WISPR_API_KEY`. The app then offers Wispr Flow as the recognizer (Progress → Settings). Audio clips go through the server route `app/api/stt/route.ts`, so the key never reaches the browser. Without a key the route answers "key not set" and the browser's own recognizer is used.
-
-We deliberately **don't** send the expected word to the recognizer as a hint. Hinting would push it toward "correct" and hide the patient's real errors.
-
-## How it works
+## How it's built
 
 | Part | File | What it does |
 |---|---|---|
-| Word matcher | `lib/match.ts` | Normalises Devanagari (nukta, chandrabindu, long/short vowels, श/ष/स, Marathi ळ) and Latin loanwords ("phone" = फ़ोन), then checks every recognizer alternative for the target word, a carer-listed variant, or a near miss |
-| Cue engine | `lib/session.ts` | A state machine for one word: listen → sentence cue → first sound → whole word. Records the cue level needed (0–4) |
-| Spacing | `lib/schedule.ts` | Leitner boxes. Words said alone return after 1 → 2 → 4 → 7 days; words that needed help return tomorrow |
-| Levels | `lib/levels.ts` | 5 levels. 80% said alone over 2 sessions unlocks the next; 40% or less mixes in easier words. All thresholds are in this one file |
-| Analysis | `lib/analysis.ts` | Per-session report: said-alone rate with 95% Wilson interval, cue levels, median response time, error types, untrained check words, a trend vs the last 3 sessions, and when to show the therapist |
-| Speech | `lib/stt.ts` | Browser Web Speech API (`hi-IN` / `mr-IN` / `en-IN`, on-device when Chrome supports it), optional Wispr Flow, or carer-only |
-| Storage | `lib/db.ts` | IndexedDB on the device. No account, no server database |
+| Word matcher | `lib/match.ts` | Normalises Devanagari (nukta, chandrabindu, long/short vowels, श/ष/स, Marathi ळ) and Latin loanwords ("phone" = फ़ोन), then checks every recognizer alternative |
+| Cue engine | `lib/session.ts` | A state machine for one word: try → sentence → first sound → hear the word → say it with me. Records the cue level needed (0–4) |
+| Turn-taking | `lib/turns.ts`, `lib/media.ts` | One sound at a time; the mic opens only after the app stops talking |
+| Spacing | `lib/schedule.ts` | Leitner boxes: 1 → 2 → 4 → 7 days |
+| Levels | `lib/levels.ts` | 80% said alone over 2 sessions unlocks the next level; 40% or less mixes in easier words |
+| Analysis | `lib/analysis.ts`, `lib/probes.ts` | Said-alone rate with a 95% Wilson interval, trends, error types, naming checks with controls |
+| Storage | `lib/db.ts` | IndexedDB on the device |
 
-**Speed.** Every page loads at most 117 KB of JavaScript. Photos are resized to 800 px WebP and recordings are ≤3 s Opus clips. The next word is preloaded, and a correct word is accepted from interim results the moment it's heard. A service worker lets the app open offline.
+**Fast on cheap phones:** at most 131 KB of JavaScript per page, photos resized to 800 px WebP, recordings ≤3 s, the next word preloaded, loading skeletons shaped like each page, and a service worker so the app opens offline.
 
-## Built to published standards
-
-[docs/STANDARDS.md](docs/STANDARDS.md) maps the app against 24 published standards for aphasia care, therapy methods, aphasia-friendly design and Indian privacy and device rules (Cochrane 2016, RELEASE 2022, the UK & Ireland stroke guideline 2023, AHA/ASA 2026, Aphasia United, the Indian Academy of Neurology, WCAG 2.2, the DPDP Act 2023 and CDSCO's 2026 guidance on medical device software). 18 are met, 4 are partly met and 2 are open, with a source for each.
-
-Following those standards, the app also includes:
-- **a guide for the family** based on Supported Conversation for Adults with Aphasia, and a choice of 8, 15 or 25 seconds of waiting time;
-- **practice-dose tracking** against RELEASE (3–5 days a week, 2–4 hours a week, 20–50 hours in total);
-- **a mood check** after each session, with a prompt to tell the doctor or therapist if low mood keeps coming up;
-- **a data notice and consent** at setup (DPDP Act 2023);
-- **links to find a speech therapist** (ISHA, RCI, AIISH);
-- **advice on choosing the practice language**;
-- **naming checks** the way therapy research measures change: a baseline before practice, then the same words weekly with no hints or feedback, including untrained control words, reported as change from baseline (and an effect size once there are 2+ baselines), plus how many words are still said a week later.
+**House rules** (`tests/rules.test.ts`): only `lib/media.ts` plays sound, the mic opens only through `askThenListen()`, the browser fetches only the app's own paths, data lives only in IndexedDB, and no keys in the repo. Each rule came from a real mistake or a privacy promise.
 
 ## The research behind the design
 
-- **Practise the words that matter.** Big CACTUS (Palmer et al., *Lancet Neurology* 2019, 278 people): self-managed computer practice gave 28 h of practice vs 3.8 h. It improved finding the *practised* words, even years after stroke, but not conversation. So personal words come first, and untrained "check words" are tested separately to show honestly whether gains carry over.
-- **Try first, then help; spread practice out.** Retrieval practice beats errorless repetition, and spaced practice beats massed practice for anomia (Middleton, Schwartz et al., *JSLHR* 2016; Fridriksson et al., 2005).
-- **Cueing hierarchy.** Increasing and decreasing cue orders worked similarly (Conroy, Sage & Lambon Ralph, 2009). We use the increasing order a carer can follow, and the cue level needed is the progress measure.
-- **Speech recognition on aphasic speech is imperfect** (research verifiers reach about 80–90% on single words). So the app only checks for the expected word, and the carer can always overrule it. The report counts those decisions.
-- **Indian context.** Aphasia affects 21–38% of stroke survivors in India (Pauranik et al., *Annals of Indian Academy of Neurology* 2019).
-
-## Privacy
-
-Photos, voice recordings and results stay in the browser on the family's device. In Chrome, speech recognition may be processed by Google's service unless on-device recognition is available for the language. With a Wispr key, short clips go to Wispr for transcription. The app has a short [Privacy Policy](app/privacy) and [Terms of Use](app/terms) (`/privacy`, `/terms`) in Hindi, Marathi and English.
+- **Practise the words that matter.** Big CACTUS (Palmer et al., *Lancet Neurology* 2019): self-managed practice improved finding the *practised* words, even years after stroke. So personal words come first, and untrained check words show honestly whether gains carry over.
+- **Try first, then help; spread practice out.** Retrieval practice and spacing beat errorless, massed repetition for anomia (Middleton et al., *JSLHR* 2016; Fridriksson et al., 2005).
+- **Cueing hierarchy.** Increasing and decreasing cue orders work similarly (Conroy, Sage & Lambon Ralph, 2009). We use the increasing order a carer can follow.
+- **Speech recognition on aphasic speech is imperfect.** So the app checks only for the expected word, and the carer can always overrule it.
 
 ## Licences and credits
 
 - Code: [MIT](LICENSE).
-- Starter photos: from [Pexels](https://www.pexels.com) under the [Pexels License](https://www.pexels.com/license/); photographer and source for each are in `public/photos/CREDITS.md`.
-- Voice: the app's fixed spoken lines (prompts, cue sentences, first sounds, starter words) were pre-generated once with [AI4Bharat Indic Parler-TTS](https://huggingface.co/ai4bharat/indic-parler-tts) (Apache-2.0), voices Aman (Hindi), Varun (Marathi) and Mary (Indian English). The app only plays the resulting files in `public/voice/`; it never runs the model. To regenerate them, see `scripts/make-voice.py`. Text the family types themselves uses the browser's own voice.
-- Font: [Martel](https://github.com/typeoff/martel) by Dan Reynolds and Mathieu Réguer, [SIL Open Font License 1.1](https://openfontlicense.org) (`public/fonts/`).
-- Starter words and cue sentences were written for this project. No items come from published naming tests.
+- Starter photos: [Pexels](https://www.pexels.com) under the [Pexels License](https://www.pexels.com/license/); credits in `public/photos/CREDITS.md`.
+- Voice: pre-generated once with [AI4Bharat Indic Parler-TTS](https://huggingface.co/ai4bharat/indic-parler-tts) (Apache-2.0), voices Aman (Hindi), Varun (Marathi) and Mary (Indian English); see `scripts/make-voice.py`.
+- Font: [Martel](https://github.com/typeoff/martel) by Dan Reynolds and Mathieu Réguer, [SIL Open Font License 1.1](https://openfontlicense.org).
+- Starter words and cue sentences were written for this project; no items come from published naming tests.
 
 ## Limits
 
-- Starter-word difficulty levels are our own ratings, not published norms.
 - Not yet tested with patients or therapists. That is the first step for Round 3.
-- Marathi speech recognition and Marathi browser voices vary by device. The carer's recordings and the सही / नहीं buttons keep the flow working either way.
+- Starter-word difficulty levels are our own ratings, not published norms.
+- Martel is a serif, against the sans-serif advice in aphasia-friendly guidelines; to be checked with users.
+- Marathi speech recognition and phone voices vary by device. The carer's recordings and buttons keep the flow working either way.

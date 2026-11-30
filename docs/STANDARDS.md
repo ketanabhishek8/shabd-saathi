@@ -35,7 +35,7 @@ Researched on 29 Nov 2026. Most guideline wording below comes from published sum
 
 | # | Standard | Source | App today | Status |
 |---|---|---|---|---|
-| D1 | Aphasia-friendly information: short sentences, everyday words, **large sans-serif type**, key words in bold, lots of white space, **photographs** preferred. | Stroke Association Accessible Information Guidelines; Herbert, Haw & Gregory | Martel at 19 px body, huge cue letters, real photos, one item per screen. **Deliberate exception:** Martel is a serif. We chose a clear, open serif for warmth and because Devanagari readers are used to printed serif-like letterforms; its large x-height and open counters keep it legible at our sizes. To be checked with users. | ⚠️ |
+| D1 | Aphasia-friendly information: short sentences, everyday words, **large sans-serif type**, key words in bold, lots of white space, **photographs** preferred. | Stroke Association Accessible Information Guidelines; Herbert, Haw & Gregory | Martel at 19 px body, huge cue letters, real photos, one item per screen. **Deliberate exception:** Martel is a serif. We chose a clear, open serif for warmth and because Devanagari readers are used to printed serif-like letterforms; its large x-height and open counters keep it legible at our sizes. To be checked with users. | 🟡 |
 | D2 | Touch targets at least 24×24 CSS px (AA), ideally 44×44 (AAA); visible keyboard focus. | WCAG 2.2 (2.5.8, 2.4.13) | Buttons are 50–68 px tall; marigold focus ring on everything. | ✅ |
 | D3 | Give the person **time**: don't rush or finish their words. | Kagan SCA; Aphasia United | The family guide says to wait at least 10 seconds, and the listening time can be set to 8, 15 or 25 seconds. | ✅ |
 
