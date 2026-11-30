@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f7f1e5",
-  "theme_color": "#f7f1e5",
+  "theme_color": "#ece3d1",
   "lang": "hi",
   "categories": ["health", "medical", "education"],
   "icons": [

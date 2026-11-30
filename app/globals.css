@@ -1,7 +1,8 @@
 /*
-  Shabd Saathi visual system
-  - Neem-green calm for the room the practice happens in; marigold for help (cues).
-  - Words live on "prints": family photos with a white mat, like an album.
+  Shabd Saathi visual system: "family album" colours in a gentle bento layout.
+  - A linen table (paper), paper-white tiles (surface), warm ink text.
+  - Terracotta for the main action and the open tab; marigold for help (cues);
+    leaf green only for "right". Words live on "prints": photos with a white mat.
   - The patient's area is quiet and large; the carer's controls sit in a dark band
     at the bottom, so it's always clear which part is for whom.
 */
@@ -14,27 +15,29 @@
 
 :root {
   /* Colour roles (light theme only; easier on older eyes and in bright rooms):
-     paper/surface/ink/line - the neutral page
-     accent  - "ink blue", only for the main action, the current tab and progress
-     marigold - help: cues, the current level, the brand dots
-     ok / miss - only for right and wrong answers */
-  --paper: #f7f1e5;
-  --surface: #fffdf8;
-  --ink: #23201a;
-  --ink-2: #6b6355;
-  --line: #e9dfcc;
-  --accent: #2f43a8;
+     paper/surface/ink/line - linen table, paper tiles, warm ink
+     accent  - terracotta, only for the main action, the current tab and progress
+     marigold - help: cues, the current level
+     ok / miss - only for right and wrong answers
+     All text colours meet WCAG AA (4.5:1) on paper and surface. */
+  --paper: #ece3d1;
+  --surface: #fffdf6;
+  --ink: #2b2318;
+  --ink-2: #66594a;
+  --line: #ddd0b8;
+  --accent: #b0452a;
   --accent-ink: #ffffff;
-  --accent-soft: #e9ecfa;
+  --accent-soft: #f5ded3;
   --marigold: #e9a100;
   --marigold-soft: #fdebc4;
   --marigold-ink: #5f3f00;
-  --ok: #1f8a4c;
-  --ok-soft: #e4f3ea;
+  --ok: #4c7a2e;
+  --ok-soft: #e4eed8;
   --miss: #c2382e;
   --miss-soft: #fcebe9;
-  --band: #23201a;
-  --band-ink: #f7f1e5;
+  --band: #2b2318;
+  --band-ink: #f3ecdf;
+  --tile-shadow: 0 1px 2px rgba(60, 40, 10, 0.06), 0 8px 20px -14px rgba(60, 40, 10, 0.35);
   --print-shadow: 0 1px 0 rgba(60, 45, 20, 0.05), 0 12px 28px -16px rgba(60, 45, 20, 0.35);
   --font: "Mukta", "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
   color-scheme: light;
@@ -44,7 +47,8 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
+  /* linen: a faint diagonal weave over the paper colour */
+  background: var(--paper) repeating-linear-gradient(45deg, rgba(60, 40, 10, 0.022) 0 2px, transparent 2px 6px);
   color: var(--ink);
   font-family: var(--font);
   font-weight: 500;
@@ -133,7 +137,7 @@ body:has(.tabs) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- surfaces ---------- */
-.card { background: var(--surface); border-radius: 18px; padding: 20px; border: 1px solid var(--line); }
+.card { background: var(--surface); border-radius: 22px; padding: 20px; border: 1px solid rgba(60, 40, 10, 0.06); box-shadow: var(--tile-shadow); }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 
 /* ---------- buttons ---------- */
@@ -176,15 +180,12 @@ input:focus, select:focus { border-color: var(--accent); outline: none; box-shad
 .hello { padding: 18px 0 6px; }
 .hello h1 { font-size: clamp(2.3rem, 9vw, 3.4rem); }
 .hello p { margin-top: 6px; color: var(--ink-2); max-width: 36ch; }
-.today { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
 .fan { display: flex; justify-content: center; height: 132px; margin: 4px 0 18px; }
 .fan .print { width: 108px; height: 120px; margin: 0 -14px; padding: 7px; }
 .fan .print:nth-child(1) { transform: rotate(-7deg) translateY(6px); }
 .fan .print:nth-child(2) { transform: rotate(-2deg); z-index: 1; }
 .fan .print:nth-child(3) { transform: rotate(3deg); z-index: 2; }
 .fan .print:nth-child(4) { transform: rotate(8deg) translateY(8px); z-index: 3; }
-.today-count { text-align: center; margin-bottom: 16px; }
-.today-count b { font-size: 2.4rem; line-height: 1; display: block; }
 
 .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .path li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; position: relative; padding-bottom: 14px; }
@@ -200,28 +201,6 @@ input:focus, select:focus { border-color: var(--accent); outline: none; box-shad
 
 .report-actions { display: grid; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--accent-soft); }
 .report-actions p { margin: 0; }
-/* Home shortcut tiles: an icon badge, a title and one line of help. */
-.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.quick a {
-  display: grid; align-content: start; gap: 4px; min-height: 124px; padding: 14px; border-radius: 22px;
-  background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
-  box-shadow: 0 1px 2px rgba(35, 32, 26, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.quick a:hover { box-shadow: 0 6px 18px rgba(35, 32, 26, 0.08); }
-.quick a:active { transform: scale(0.98); }
-.quick .tile-icon {
-  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 8px;
-  background: var(--paper); color: var(--ink);
-}
-.quick b { font-size: 1.02rem; line-height: 1.3; }
-.quick small { color: var(--ink-2); font-size: 0.85rem; line-height: 1.35; }
-.quick .tile-report { background: var(--accent-soft); border-color: transparent; }
-.quick .tile-report .tile-icon { background: var(--accent); color: #fff; }
-.quick .tile-add { background: var(--marigold-soft); border-color: transparent; }
-.quick .tile-add .tile-icon { background: var(--marigold); color: var(--marigold-ink); }
-@media (prefers-reduced-motion: reduce) { .quick a { transition: none; } }
 
 /* ---------- words ---------- */
 .word-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; }
@@ -393,3 +372,37 @@ input::placeholder { color: #aaa192; }
 
 .name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .edit-name { font-size: 1.1rem; font-weight: 500; text-decoration: none; color: var(--ink-2); width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--surface); }
+
+/* ---------- home bento: tiles of different sizes, everything at a glance ---------- */
+.bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt {
+  display: grid; align-content: start; gap: 2px; min-height: 96px; padding: 14px; border-radius: 22px;
+  background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--tile-shadow);
+  -webkit-tap-highlight-color: transparent; transition: transform 0.15s ease;
+}
+.bt:active { transform: scale(0.98); }
+.bt b { font-size: 1.08rem; line-height: 1.25; }
+.bt span { color: var(--ink-2); font-size: 0.86rem; line-height: 1.35; }
+.bt .tile-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 6px; background: var(--paper); color: var(--ink); }
+.bt.hero { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; min-height: 118px; background: var(--accent); color: var(--accent-ink); padding: 18px 18px 18px 20px; }
+.bt.hero b { font-size: 1.7rem; line-height: 1.15; color: inherit; }
+.bt.hero span { color: rgba(255, 255, 255, 0.88); font-size: 0.95rem; }
+.bt.hero .play { width: 60px; height: 60px; border-radius: 50%; background: var(--surface); color: var(--accent); display: grid; place-items: center; font-size: 1.4rem; padding-left: 4px; }
+.bt.hero.done { background: var(--surface); color: var(--ink); }
+.bt.hero.done b { font-size: 1.25rem; }
+.bt.pic { padding: 0; overflow: hidden; background: #fff; border: 6px solid #fff; }
+.bt.pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; }
+.bt.week .dots { display: flex; gap: 5px; margin-top: 8px; }
+.bt.week .dots i { width: 13px; height: 13px; border-radius: 50%; background: var(--line); }
+.bt.week .dots i.on { background: var(--ok); }
+.bt.lvl { background: var(--marigold-soft); }
+.bt.lvl span { color: var(--marigold-ink); }
+.bt.add { background: var(--ok-soft); }
+.bt.add .tile-icon { background: var(--ok); color: #fff; }
+.bt.last b { font-size: 1.3rem; }
+.bt.wide { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 0; }
+.bt.wide .tile-icon { margin: 0; background: var(--accent-soft); color: var(--accent); }
+.bt.wide .grow { display: grid; gap: 1px; }
+.bt.wide .grow span { font-size: 0.86rem; }
+@media (prefers-reduced-motion: reduce) { .bt { transition: none; } }
+.bt.hero > div { display: grid; gap: 4px; }

@@ -8,6 +8,7 @@ import { Picture } from "./components/Picture";
 import { planToday } from "@/lib/today";
 import { allProbes, allSessions } from "@/lib/db";
 import { checkDue, type CheckDue } from "@/lib/probes";
+import { summariseDose } from "@/lib/dose";
 import { LEVELS } from "@/lib/levels";
 import { langTag, pick, t } from "@/lib/i18n";
 import type { PlannedItem } from "@/lib/schedule";
@@ -19,6 +20,7 @@ export default function Home() {
   const [plan, setPlan] = useState<PlannedItem[] | null>(null);
   const [last, setLast] = useState<SessionRecord | undefined>();
   const [due, setDue] = useState<CheckDue>(null);
+  const [weekDays, setWeekDays] = useState<boolean[]>([false, false, false, false, false, false, false]);
 
   useEffect(() => {
     if (ready && !profile) router.replace("/setup");
@@ -27,12 +29,14 @@ export default function Home() {
     Promise.all([allSessions(), allProbes()]).then(([s, probes]) => {
       setLast(s[s.length - 1]);
       setDue(checkDue(probes, s.map((x) => x.startedAt)));
+      setWeekDays(summariseDose(s).weekDays);
     });
   }, [ready, profile, router]);
 
   if (!profile) return <main className="wrap" />;
   const lang = profile.lang;
   const count = plan?.length ?? null;
+  const firstPhoto = plan?.find((p) => p.word.photo)?.word.photo;
   const today = new Date().toLocaleDateString(langTag(lang), { weekday: "long", day: "numeric", month: "long" });
 
   const checkCard = due && (
@@ -76,69 +80,79 @@ export default function Home() {
       {/* The baseline check comes before any practice; the weekly one can wait below today's words. */}
       {due === "baseline" && checkCard}
 
-      <section className="today">
+      <div className="bento">
         {count === 0 ? (
-          <div className="stack">
-            <h2>{t("nothingDue", lang)}</h2>
+          <div className="bt hero done">
+            <div>
+              <b>{t("nothingDue", lang)}</b>
+            </div>
           </div>
         ) : (
-          <>
-            <div className="fan" aria-hidden>
-              {(plan ?? []).slice(0, 4).map((p) => (
-                <div className="print" key={p.word.id}>
-                  {p.word.photo ? <Picture src={p.word.photo} alt="" /> : <span className="ph">{p.word.text}</span>}
-                </div>
-              ))}
+          <Link href="/practice" className="bt hero">
+            <div>
+              <b>{pick(lang, `आज के ${count ?? "…"} शब्द`, `आजचे ${count ?? "…"} शब्द`, `${count ?? "…"} words today`)}</b>
+              <span>{t("start", lang)}</span>
             </div>
-            <p className="today-count">
-              <b>{count ?? "…"}</b>
-              {t("todayWords", lang)}
-            </p>
-            <Link className="btn primary big" href="/practice">
-              {t("start", lang)}
-            </Link>
-          </>
+            <span className="play" aria-hidden>▶</span>
+          </Link>
         )}
-      </section>
+
+        {firstPhoto && (
+          <div className="bt pic" aria-hidden>
+            <Picture src={firstPhoto} alt="" />
+          </div>
+        )}
+
+        <Link href="/progress" className="bt week">
+          <b>{pick(lang, `${weekDays.filter(Boolean).length} दिन`, `${weekDays.filter(Boolean).length} दिवस`, `${weekDays.filter(Boolean).length} days`)}</b>
+          <span>{pick(lang, "इस हफ़्ते अभ्यास", "या आठवड्यात सराव", "practised this week")}</span>
+          <span className="dots" aria-hidden>
+            {weekDays.map((on, i) => <i key={i} className={on ? "on" : ""} />)}
+          </span>
+        </Link>
+
+        <a href="#levels" className="bt lvl">
+          <b>{t("level", lang)} {profile.level}</b>
+          <span>{LEVELS[profile.level - 1].name[lang]}</span>
+        </a>
+
+        <Link href="/words/edit" className="bt add">
+          <TileIcon name="add" />
+          <b>{t("addWord", lang)}</b>
+          <span>{pick(lang, "बोलकर या टाइप करके", "बोलून किंवा टाइप करून", "By speaking or typing")}</span>
+        </Link>
+
+        {last && (
+          <Link href={`/practice/summary?id=${last.id}`} className="bt last">
+            <span>{pick(lang, "पिछला अभ्यास", "मागचा सराव", "Last session")}</span>
+            <b>
+              {last.report.trainedAlone}/{last.report.trainedN} {pick(lang, "खुद बोले", "स्वतः बोलले", "said alone")}
+            </b>
+          </Link>
+        )}
+
+        <Link href="/report" className="bt wide rep">
+          <TileIcon name="report" />
+          <span className="grow">
+            <b>{pick(lang, "थेरेपिस्ट रिपोर्ट", "थेरपिस्ट अहवाल", "Therapist report")}</b>
+            <span>{pick(lang, "प्रिंट या PDF", "प्रिंट किंवा PDF", "Print or PDF")}</span>
+          </span>
+          <span aria-hidden>→</span>
+        </Link>
+
+        <Link href="/guide" className="bt">
+          <TileIcon name="tips" />
+          <b>{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Practice tips")}</b>
+        </Link>
+        <Link href="/guide#therapist" className="bt">
+          <TileIcon name="find" />
+          <b>{pick(lang, "थेरेपिस्ट ढूँढें", "थेरपिस्ट शोधा", "Find a therapist")}</b>
+        </Link>
+      </div>
 
       {due === "weekly" && checkCard}
 
-      <nav className="quick" aria-label={pick(lang, "जल्दी पहुँचें", "पटकन जा", "Shortcuts")}>
-        <Link href="/report" className="tile-report">
-          <TileIcon name="report" />
-          <b>{pick(lang, "थेरेपिस्ट रिपोर्ट", "थेरपिस्ट अहवाल", "Therapist report")}</b>
-          <small>{pick(lang, "प्रिंट या PDF", "प्रिंट किंवा PDF", "Print or PDF")}</small>
-        </Link>
-        <Link href="/words/edit" className="tile-add">
-          <TileIcon name="add" />
-          <b>{t("addWord", lang)}</b>
-          <small>{pick(lang, "फ़ोटो और आवाज़ के साथ", "फोटो आणि आवाजासह", "With a photo and your voice")}</small>
-        </Link>
-        <Link href="/guide">
-          <TileIcon name="tips" />
-          <b>{pick(lang, "साथ अभ्यास के सुझाव", "सोबत सरावाच्या सूचना", "Practice tips")}</b>
-          <small>{pick(lang, "2 मिनट में", "2 मिनिटांत", "In 2 minutes")}</small>
-        </Link>
-        <Link href="/guide#therapist">
-          <TileIcon name="find" />
-          <b>{pick(lang, "थेरेपिस्ट ढूँढें", "थेरपिस्ट शोधा", "Find a therapist")}</b>
-          <small>{pick(lang, "भारत की सूचियाँ", "भारतातील याद्या", "Directories in India")}</small>
-        </Link>
-      </nav>
-
-      {last && (
-        <Link href={`/practice/summary?id=${last.id}`} className="card row" style={{ textDecoration: "none", color: "inherit", justifyContent: "space-between" }}>
-          <span>
-            <small>{pick(lang, "पिछला अभ्यास", "मागचा सराव", "Last session")}</small>
-            <b style={{ display: "block", fontSize: "1.25rem" }}>
-              {last.report.trainedAlone}/{last.report.trainedN} {pick(lang, "शब्द खुद बोले", "शब्द स्वतः बोलले", "words said alone")}
-            </b>
-          </span>
-          <span className="chip">{pick(lang, "विश्लेषण देखें", "विश्लेषण पाहा", "See summary")}</span>
-        </Link>
-      )}
-
-      <section className="card">
+      <section className="card" id="levels">
         <div className="section-title">
           <h2>{pick(lang, "स्तर", "पातळ्या", "Levels")}</h2>
           <small>{t("level", lang)} {profile.level} / {LEVELS.length}</small>
