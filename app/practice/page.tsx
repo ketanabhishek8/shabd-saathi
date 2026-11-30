@@ -11,7 +11,7 @@ import { useProfile } from "../components/useProfile";
 import { Picture } from "../components/Picture";
 import { planToday } from "@/lib/today";
 import { allCards, allSessions, allWords, getMeta, mediaUrl, saveSession, setMeta, uid } from "@/lib/db";
-import { firstAkshara, matchUtterance, type MatchResult } from "@/lib/match";
+import { firstAkshara, matchUtterance } from "@/lib/match";
 import { reduceWord, startWord, NOT_SAID, type WordEvent, type WordState } from "@/lib/session";
 import { newCard, reviewCard, dayNumber, type PlannedItem } from "@/lib/schedule";
 import { analyseSession } from "@/lib/analysis";
@@ -19,20 +19,14 @@ import { MAX_LEVEL } from "@/lib/levels";
 import { pickEngine, type Engine } from "@/lib/stt";
 import { playUrl, speak, untilQuiet, warmVoice } from "@/lib/media";
 import { askThenListen } from "@/lib/turns";
+import { classifyMiss } from "@/lib/errors";
 import { blank, pick, t } from "@/lib/i18n";
 import { DEFAULT_WAIT } from "@/lib/guide";
-import type { Attempt, ErrorType, Profile, Word } from "@/lib/types";
+import type { Attempt, Profile, Word } from "@/lib/types";
 
 
 type Notice = "" | "carerOnly" | "micDenied";
 
-function classify(heard: string, word: Word, all: Word[], verdict: MatchResult["verdict"]): ErrorType {
-  if (!heard) return "none";
-  if (verdict === "close") return "phonemic";
-  const related = all.filter((w) => w.id !== word.id && w.category === word.category && w.kind !== "category");
-  if (related.some((w) => matchUtterance([heard], w).verdict === "match")) return "semantic";
-  return "other";
-}
 
 export default function Practice() {
   const router = useRouter();
@@ -109,7 +103,7 @@ export default function Practice() {
       }
       // Only a final result counts as a miss; interim text is still changing.
       if (final && cue >= 0) {
-        dispatch({ type: "heard", verdict: r.verdict, heard: r.heard, error: classify(r.heard, word, words.current, r.verdict), at: Date.now() });
+        dispatch({ type: "heard", verdict: r.verdict, heard: r.heard, error: classifyMiss(r.heard, word, words.current), at: Date.now() });
         return true;
       }
       return false;
@@ -358,7 +352,6 @@ export default function Practice() {
           )}
           <span>{listening ? t("listening", lang) : ""}</span>
         </div>
-        <p className="heard">{heard && `“${heard}”`}</p>
         {notice && <p className="note">{t(notice, lang)}</p>}
         {item?.probe && <p className="muted" style={{ textAlign: "center" }}>{pick(lang, "यह जाँच वाला शब्द है (अभ्यास में नहीं)", "हा तपासणीचा शब्द आहे (सरावात नाही)", "This is a check word (not practised)")}</p>}
       </div>
@@ -370,6 +363,8 @@ export default function Practice() {
             {t("endSession", lang)}
           </button>
         </div>
+        {/* What the recognizer heard, for the carer only: a wrong word is never shown to the patient. */}
+        <p className="heard-carer" aria-live="polite">{heard ? <>{pick(lang, "सुना", "ऐकलं", "Heard")}: <b>“{heard}”</b></> : " "}</p>
         <div className="carer-buttons">
           <button className="ok" disabled={phase.kind === "done"} onClick={() => dispatch({ type: "carer", correct: true, at: Date.now() })}>✓ {t("correct", lang)}</button>
           <button className="miss" disabled={phase.kind !== "listening"} onClick={() => dispatch({ type: "carer", correct: false, at: Date.now() })}>

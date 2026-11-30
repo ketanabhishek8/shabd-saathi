@@ -4,6 +4,7 @@ import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
 import { TherapistLinks } from "./TherapistLinks";
+import { explainMiss } from "@/lib/errors";
 import type { SessionReport } from "@/lib/analysis";
 import type { Attempt, Lang, Word } from "@/lib/types";
 
@@ -212,7 +213,19 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
                 <tr key={a.id}>
                   <td><b>{words.get(a.wordId)?.text ?? "?"}</b>{a.probe && <span className="chip" style={{ marginLeft: 6 }}>check</span>}</td>
                   <td>{labels[a.cueLevel]}</td>
-                  <td className="muted">{a.firstHeard ? `“${a.firstHeard}”` : ""}</td>
+                  <td className="muted">
+                    {a.firstHeard && (
+                      <span className="heard-cell">
+                        <span>“{a.firstHeard}”</span>
+                        {a.cueLevel > 0 && a.firstError && a.firstError !== "none" && (
+                          <>
+                            {(a.firstError === "phonemic" || a.firstError === "semantic") && <span className="chip">{c.errNames[a.firstError]}</span>}
+                            {a.firstError !== "semantic" && <small>{explainMiss(a.firstHeard, words.get(a.wordId)?.text ?? "", a.firstError, lang)}</small>}
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

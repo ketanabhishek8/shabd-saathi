@@ -271,3 +271,28 @@ export function firstAkshara(word: string): string {
   }
   return out;
 }
+
+/**
+ * Splits a Devanagari word into aksharas (spoken syllable units), with the same
+ * rules as firstAkshara: "चश्मा" → ["च", "श्मा"], "दवाई" → ["द", "वा", "ई"].
+ */
+export function aksharas(word: string): string[] {
+  const chars = [...normalize(word).replace(/\s/g, "")];
+  const out: string[] = [];
+  let i = 0;
+  while (i < chars.length) {
+    let unit = chars[i++];
+    while (i < chars.length) {
+      const c = chars[i];
+      if (c === "्" && chars[i + 1]) {
+        unit += c + chars[i + 1];
+        i += 2;
+      } else if (/[़ा-ौँ-ः]/.test(c)) {
+        unit += c;
+        i++;
+      } else break;
+    }
+    out.push(unit);
+  }
+  return out;
+}

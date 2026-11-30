@@ -13,9 +13,11 @@ import { maintenance, summariseProbes, type ProbeSummary } from "@/lib/probes";
 import { summariseDose, totalHoursLabel, weekMinutesLabel, type DoseSummary } from "@/lib/dose";
 import { LEVELS } from "@/lib/levels";
 import { pick } from "@/lib/i18n";
-import type { SessionRecord } from "@/lib/types";
+import type { ErrorType, SessionRecord } from "@/lib/types";
+import { explainMiss } from "@/lib/errors";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const MISS_TYPE: Record<ErrorType, string> = { none: "No response", phonemic: "Phonologically close", semantic: "Same-category word", other: "Other" };
 const DAYS = 7;
 
 export default function Report() {
@@ -23,6 +25,7 @@ export default function Report() {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [pooled, setPooled] = useState<Pooled | null>(null);
   const [stats, setStats] = useState<WordStat[]>([]);
+  const [misses, setMisses] = useState<{ id: string; item: string; heard: string; type: ErrorType }[]>([]);
   const [dose, setDose] = useState<DoseSummary | null>(null);
   const [probe, setProbe] = useState<ProbeSummary | null>(null);
   const [kept, setKept] = useState({ kept: 0, total: 0 });
@@ -37,6 +40,14 @@ export default function Report() {
       setDose(summariseDose(s));
       setPooled(pool(recent));
       setStats(wordStats(w, recent));
+      const byId = new Map(w.map((x) => [x.id, x.text]));
+      setMisses(
+        recent
+          .filter((x) => x.cueLevel > 0 && x.firstHeard && x.firstError && x.firstError !== "none")
+          .sort((x, y) => y.at - x.at)
+          .slice(0, 10)
+          .map((x) => ({ id: x.id, item: byId.get(x.wordId) ?? "?", heard: x.firstHeard!, type: x.firstError! })),
+      );
     });
   }, []);
 
@@ -162,6 +173,36 @@ export default function Report() {
           {pooled.errors.semantic}, other {pooled.errors.other}.
         </p>
       </section>
+
+      {misses.length > 0 && (
+        <section className="card stack">
+          <h2>What was heard on missed first tries</h2>
+          <table>
+            <thead><tr><th>Item</th><th>Heard</th><th>Type (estimated)</th></tr></thead>
+            <tbody>
+              {misses.map((m) => (
+                <tr key={m.id}>
+                  <td>{m.item}</td>
+                  <td>“{m.heard}”</td>
+                  <td>
+                    {MISS_TYPE[m.type]}
+                    {m.type !== "semantic" && (
+                      <>
+                        <br />
+                        <small className="muted">{explainMiss(m.heard, m.item, m.type, "en")}</small>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted">
+            From speech recognition, which turns non-words into real words: a neologism may appear as a similar real
+            word. The last {DAYS} days, newest first, up to 10.
+          </p>
+        </section>
+      )}
 
       <section className="card">
         <h2>Per item (hardest first)</h2>
