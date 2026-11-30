@@ -19,7 +19,6 @@
 After a stroke, many people know exactly what they want to say but can't find the word. This is **aphasia**.
 
 - About **12.5 lakh people in India have a stroke every year** ([GBD 2021, *The Lancet Neurology*, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC12254192/)). Up to 1 in 3 survivors are left with aphasia, and **about 20 lakh people live with it** ([*Aphasia Rehabilitation in India*, *Healthcare*, 2026](https://doi.org/10.3390/healthcare14040434)).
-- There are only **2,866 registered speech therapists and audiologists** for 140 crore people (Rehabilitation Council of India register, February 2022, the latest published count, [via PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC10449094)).
 - Recovery needs **hours of practice**: the largest gains came with 20–50 hours of therapy, with prescribed practice at home ([RELEASE Collaboration, *Stroke*, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884127)). Most families get a few hospital sessions, then nothing at home.
 
 The person who is there every day is a family member. They want to help, but don't know how.
