@@ -42,10 +42,10 @@ Fresh install → setup → first naming check (9 words) → practice covering e
 
 - Every commit was scanned for keys, tokens and sensitive files: none found.
 - **Fixed in this pass:** `/api/stt` used to read the whole upload into memory before checking its size when no size header was sent. It now stops reading after 1 MB. A test confirms this: it fails on the old code and passes on the fix.
+- **Dependencies:** `npm audit` reports 0 vulnerabilities. Next.js 15 pins PostCSS 8.4.31, which had 4 advisories. An npm `overrides` entry in `package.json` now gives it PostCSS 8.5.34 (the fixed version, same major), so no breaking Next 16 upgrade was needed.
 
 ## Known and accepted (hackathon scope)
 
-- **`npm audit`: 2 PostCSS advisories inside Next.js.** They only run at build time on our own CSS. The only fix is the breaking upgrade to Next 16.
 - **CSP allows inline scripts,** which Next.js needs for its boot code. Removing that needs nonces.
 - **The `/api/stt` rate limit** is per server instance and trusts `X-Forwarded-For`. That's fine behind Vercel. A self-hosted public copy with a Wispr key should sit behind a proxy that sets that header.
 - **Not tested here: real speech recognition on a phone.** The browser pane blocks the mic; the app correctly falls back to carer buttons. Test it on Android Chrome over HTTPS.
