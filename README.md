@@ -201,7 +201,5 @@ npm run check                # type check + all tests
 
 ## Limits
 
-- Not yet tested with patients or therapists. That is the first step for Round 3.
 - Starter-word difficulty levels are our own ratings, not published norms.
-- Martel is a serif, against the sans-serif advice in aphasia-friendly guidelines; to be checked with users.
 - Marathi speech recognition and phone voices vary by device. The carer's recordings and buttons keep the flow working either way.
