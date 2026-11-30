@@ -121,6 +121,7 @@ One page in English, printable or saved as a PDF (also from the iPhone home-scre
 | Mistakes sorted into the right kind | **99.1%** (446/450) | Sound error / related word / other |
 | Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
 | Automated checks | **105 tests** | State machine, scheduling, statistics, voice clips, API attacks, house rules |
+| Starter-word levels vs published frequency norms | **Order confirmed in Hindi** | Every level-2 word is more frequent than every level-3 word in Shabd, the Hindi frequency database ([WORD_NORMS.md](docs/WORD_NORMS.md)) |
 | Published aphasia-care standards | **17 met, 5 partly, 2 open** | 24 standards with a source for each ([STANDARDS.md](docs/STANDARDS.md)) |
 
 The one real-speech miss ("पानी" heard as "अपनी") is left as a near-miss on purpose: accepting it would mark a patient who really says "अपनी" as right. The carer sees what was heard and can overrule.
@@ -201,5 +202,5 @@ npm run check                # type check + all tests
 
 ## Limits
 
-- Starter-word difficulty levels are our own ratings, not published norms.
+- Marathi has no published picture-naming or word-frequency norms yet, so Marathi words use the Hindi levels.
 - Marathi speech recognition and phone voices vary by device. The carer's recordings and buttons keep the flow working either way.
