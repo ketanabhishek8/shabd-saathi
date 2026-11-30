@@ -85,12 +85,12 @@ export const STARTER: StarterWord[] = [
 
   // Level 3: longer or less common
   { key: "thermometer", level: 3, kind: "noun", category: "health",
-    hi: { text: "थर्मामीटर", sentence: "बुखार ___ से नापते हैं" },
-    mr: { text: "थर्मामीटर", sentence: "ताप ___ने मोजतात" },
+    hi: { text: "थर्मामीटर", variants: ["thermometer"], sentence: "बुखार ___ से नापते हैं" },
+    mr: { text: "थर्मामीटर", variants: ["thermometer"], sentence: "ताप ___ने मोजतात" },
     en: { text: "thermometer", variants: [], sentence: "We check a fever with a ___" } },
   { key: "toothbrush", level: 3, kind: "noun", category: "bath",
-    hi: { text: "टूथब्रश", variants: ["ब्रश", "brush"], sentence: "दाँत ___ से साफ़ करते हैं" },
-    mr: { text: "टूथब्रश", variants: ["ब्रश", "brush"], sentence: "दात ___ने घासतात" },
+    hi: { text: "टूथब्रश", variants: ["ब्रश", "brush", "toothbrush"], sentence: "दाँत ___ से साफ़ करते हैं" },
+    mr: { text: "टूथब्रश", variants: ["ब्रश", "brush", "toothbrush"], sentence: "दात ___ने घासतात" },
     en: { text: "toothbrush", variants: ["brush", "tooth brush"], sentence: "We clean our teeth with a ___" } },
   { key: "bucket", level: 3, kind: "noun", category: "bath",
     hi: { text: "बाल्टी", sentence: "नहाने का पानी ___ में भरिए" },

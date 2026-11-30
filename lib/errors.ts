@@ -7,12 +7,16 @@ import { aksharas, devKey, editDistance, matchUtterance, normalize, wordKey } fr
 import { pick } from "./i18n";
 import type { ErrorType, Lang, Word } from "./types";
 
-/** The kind of first-try mistake (unchanged rules, moved here from the practice page). */
+/**
+ * The kind of first-try mistake. A known word from the same group counts as a
+ * related-word mistake even when it also sounds alike ("sleeping" for
+ * "drinking"); otherwise a near spelling is a sound mistake.
+ */
 export function classifyMiss(heard: string, word: Word, all: Word[]): ErrorType {
   if (!heard.trim()) return "none";
-  if (matchUtterance([heard], word).verdict === "close") return "phonemic";
   const related = all.filter((w) => w.id !== word.id && w.category === word.category && w.kind !== "category");
   if (related.some((w) => matchUtterance([heard], w).verdict === "match")) return "semantic";
+  if (matchUtterance([heard], word).verdict === "close") return "phonemic";
   return "other";
 }
 

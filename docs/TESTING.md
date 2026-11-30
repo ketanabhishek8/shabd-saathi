@@ -1,15 +1,17 @@
 # Testing and security
 
-Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 70 tests).
+Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 86 tests).
 
-## Automated tests (70, all passing)
+## Automated tests (86, all passing)
 
 | File | What it covers |
 |---|---|
 | `tests/match.test.ts` | Hindi/Marathi/English word matching: spelling variants, nukta, loanwords, near misses |
 | `tests/engine.test.ts` | Cue steps, answer timing, levels, spacing, the session analysis |
 | `tests/probes.test.ts`, `dose.test.ts`, `stats.test.ts` | Naming checks, practice dose, CSV export (with formula-injection guard) |
-| `tests/turns.test.ts` | The mic never opens while the app is talking |
+| `tests/turns.test.ts` | The mic never opens while the app is talking; dictation for adding words by voice |
+| `tests/errors.test.ts` | Sorting first-try mistakes (sound / related word / other) and explaining them ("first sound right, ending different") |
+| `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
 | `tests/api.test.ts` | Attacks on the only server route (`/api/stt`): no key, wrong file type, empty, oversized and size-less uploads, flooding (30/min limit), key never leaked in errors, no word hints sent upstream |
 | `tests/rules.test.ts` | House rules: one place plays sound, mic only via `askThenListen`, no fetches to other sites, data only in IndexedDB, no keys in the repo, no AI attribution in commits |

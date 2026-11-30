@@ -24,6 +24,11 @@ describe("classifyMiss (same rules as before the move)", () => {
     expect(classifyMiss("दूध", tea, all)).toBe("semantic");
     expect(classifyMiss("फ़ोन", tea, all)).toBe("other");
   });
+  it("calls a known word from the same group a related word, even if it sounds alike", () => {
+    const drinking = { ...w("drink", "drinking", "action"), kind: "verb" as const };
+    const verbs = [drinking, { ...w("sleep", "sleeping", "action"), kind: "verb" as const }];
+    expect(classifyMiss("sleeping", drinking, verbs)).toBe("semantic");
+  });
 });
 
 describe("compareSounds and explainMiss", () => {
