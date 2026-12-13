@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProfile } from "../components/useProfile";
+import { SetupForm, setupSteps } from "../components/SetupForm";
+import { pick, t } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
-const TEXT: Record<Lang, { h1: [string, string]; lede: string; start: string; free: string }> = {
-  hi: { h1: ["फ़ोटो देखिए,", "शब्द बोलिए"], lede: "हर दिन थोड़ा अभ्यास, घर पर। एक फ़ोन, मरीज़ और उनके साथ बैठे व्यक्ति के लिए।", start: "शुरू करें", free: "मुफ़्त। कोई खाता नहीं, सब कुछ आपके फ़ोन पर रहता है।" },
-  mr: { h1: ["फोटो पाहा,", "शब्द बोला"], lede: "रोज थोडा सराव, घरी. एक फोन, रुग्णासाठी आणि त्यांच्या शेजारी बसलेल्या व्यक्तीसाठी.", start: "सुरू करा", free: "मोफत. खाते नाही, सर्व काही तुमच्या फोनवर राहते." },
-  en: { h1: ["See the photo,", "say the word"], lede: "A little practice at home, every day. One phone, for the patient and the person beside them.", start: "Get started", free: "Free. No account; everything stays on your phone." },
+const TEXT: Record<Lang, { h1: [string, string]; start: string; free: string }> = {
+  hi: { h1: ["फ़ोटो देखिए,", "शब्द बोलिए"], start: "शुरू करें", free: "मुफ़्त। कोई खाता नहीं, सब कुछ आपके फ़ोन पर रहता है।" },
+  mr: { h1: ["फोटो पाहा,", "शब्द बोला"], start: "सुरू करा", free: "मोफत. खाते नाही, सर्व काही तुमच्या फोनवर राहते." },
+  en: { h1: ["See the photo,", "say the word"], start: "Get started", free: "Free. No account; everything stays on your phone." },
 };
 
 const CHIPS: { w: string; x: number; y: number; d: number; hot?: boolean }[] = [
@@ -25,6 +27,8 @@ export default function Welcome() {
   const router = useRouter();
   const { profile, ready } = useProfile();
   const [lang, setLang] = useState<Lang>("hi");
+  // false: the welcome; true: the setup form has risen into the same sheet.
+  const [form, setForm] = useState(false);
   const c = TEXT[lang];
 
   useEffect(() => {
@@ -37,7 +41,7 @@ export default function Welcome() {
 
   return (
     <div className="wl-backdrop">
-      <main className="wl-app">
+      <main className={form ? "wl-app form" : "wl-app"}>
         <section className="wl-top">
           <div className="wl-brand">
             <div className="wl-id">
@@ -61,11 +65,23 @@ export default function Welcome() {
           </div>
         </section>
         <section className="wl-sheet">
-          <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
-          <p className="wl-lede">{c.lede}</p>
-          <div className="wl-push">
-            <button type="button" className="wl-cta" onClick={() => router.push(`/setup?lang=${lang}`)}>{c.start}</button>
-            <p className="wl-note">{c.free}</p>
+          <div className="wl-pane wl-welcome" aria-hidden={form} inert={form}>
+            <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
+            <p className="wl-tag">{t("tagline", lang)}</p>
+            <ol className="how">
+              {setupSteps(lang).map((st, i) => (
+                <li key={i}><span className="num">{i + 1}</span><span>{st}</span></li>
+              ))}
+            </ol>
+            <div className="wl-push">
+              <button type="button" className="wl-cta" onClick={() => setForm(true)}>{c.start}</button>
+              <p className="wl-note">{c.free}</p>
+            </div>
+          </div>
+          <div className="wl-pane wl-formpane" aria-hidden={!form} inert={!form}>
+            <button type="button" className="wl-back" onClick={() => setForm(false)}>← {pick(lang, "वापस", "मागे", "Back")}</button>
+            <h2>{pick(lang, "पहले थोड़ी जानकारी", "आधी थोडी माहिती", "A little about you")}</h2>
+            <SetupForm lang={lang} setLang={setLang} flat />
           </div>
         </section>
       </main>

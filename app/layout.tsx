@@ -3,6 +3,8 @@ import "./globals.css";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
 import { RegisterSW } from "./components/RegisterSW";
+import { PhoneFrame } from "./components/PhoneFrame";
+import { PHONE_VIEW } from "@/lib/viewMode";
 
 // Link previews need absolute URLs. On Vercel the production address is provided at build
 // time; elsewhere set SITE_URL (see .env.example). Locally it falls back to localhost.
@@ -51,11 +53,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi">
+    <html lang="hi" data-view={PHONE_VIEW ? "phone" : "laptop"} suppressHydrationWarning>
       <body>
-        <Nav />
-        {children}
-        <Footer />
+        <PhoneFrame>
+          <Nav />
+          {children}
+          <Footer />
+        </PhoneFrame>
         <RegisterSW />
       </body>
     </html>

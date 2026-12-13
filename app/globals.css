@@ -963,20 +963,23 @@ h1, h2, h3 { letter-spacing: 0; }
 .hear.talking .spk-w2 { animation: spk-pulse 0.9s ease-in-out 0.25s infinite; }
 @media (prefers-reduced-motion: reduce) { .hear, .hear.talking .spk-w1, .hear.talking .spk-w2 { animation: none; transition: none; } }
 
-/* ---------- Welcome: the first screen for someone who has not set up yet ---------- */
+/* ---------- Welcome: the first screen for someone who has not set up yet ----------
+   Get started lifts the indigo top away and raises the setup form inside the same white sheet. */
 .wl-backdrop { position: fixed; inset: 0; z-index: 60; background: #0f1438; display: grid; place-items: center; }
-.wl-app { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #fff; isolation: isolate; }
+.wl-app { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #fff; isolation: isolate; --ease: cubic-bezier(0.16, 1, 0.3, 1); }
 @media (min-width: 600px) { .wl-app { width: 410px; height: min(860px, 94dvh); border-radius: 40px; box-shadow: 0 0 0 10px #1b2250, 0 40px 80px -20px rgba(0, 0, 0, 0.6); } }
-.wl-top { position: absolute; inset: 0 0 auto 0; height: 58%; background: var(--indigo); color: #fff; overflow: hidden; }
+.wl-top { position: absolute; inset: 0 0 auto 0; height: 56%; background: var(--indigo); color: #fff; overflow: hidden; transition: height 0.9s var(--ease); }
 .wl-top::before { content: ""; position: absolute; inset: auto -20% -38% -20%; height: 70%; border-radius: 50%; background: #232f85; opacity: 0.55; }
-.wl-brand { position: absolute; top: max(28px, env(safe-area-inset-top)); left: 28px; right: 28px; display: flex; align-items: center; justify-content: space-between; z-index: 2; }
+.form .wl-top { height: 20%; }
+.wl-brand { position: absolute; top: max(24px, env(safe-area-inset-top)); left: 28px; right: 28px; display: flex; align-items: center; justify-content: space-between; z-index: 2; }
 .wl-id { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.05rem; }
 .wl-id img { width: 40px; height: 40px; border-radius: 11px; }
 .wl-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
 .wl-lang button { min-width: 44px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: none; border: 0; box-shadow: none; color: rgba(255, 255, 255, 0.78); font-weight: 800; font-size: 0.9rem; }
 .wl-lang button[aria-pressed="true"] { background: #fff; color: #232f85; }
-.wl-hero { position: absolute; left: 50%; top: 54%; width: 0; height: 0; z-index: 1; }
-.wl-ring { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border: 2.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; animation: wl-ring 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; --spin: 40deg; }
+.wl-hero { position: absolute; left: 50%; top: 54%; width: 0; height: 0; z-index: 1; transform: scale(1); transition: transform 0.9s var(--ease), opacity 0.6s var(--ease); }
+.form .wl-hero { transform: translateY(-50px) scale(0.5); opacity: 0; pointer-events: none; }
+.wl-ring { position: absolute; left: -105px; top: -105px; width: 210px; height: 210px; border: 2.5px solid rgba(255, 255, 255, 0.6); border-radius: 50%; animation: wl-ring 5.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; --spin: 40deg; }
 .wl-ring:nth-child(2) { animation-delay: 1.8s; --spin: -55deg; border-color: rgba(233, 161, 0, 0.75); }
 .wl-ring:nth-child(3) { animation-delay: 3.6s; --spin: 70deg; }
 @keyframes wl-ring {
@@ -985,18 +988,59 @@ h1, h2, h3 { letter-spacing: 0; }
   55% { transform: scale(1.55, 1.75) rotate(calc(var(--spin) * 0.6)); border-radius: 36% 64% 66% 34% / 62% 38% 62% 38%; opacity: 0.5; }
   100% { transform: scale(2.3, 2) rotate(var(--spin)); opacity: 0; border-radius: 62% 38% 34% 66% / 40% 60% 40% 60%; }
 }
-.wl-mark { max-width: none; position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; border-radius: 34px; box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.16), 0 26px 40px -16px rgba(8, 12, 50, 0.7); animation: wl-pop 1s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.wl-hero::before { content: ""; position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 66%); }
+.wl-mark { max-width: none; position: absolute; left: -76px; top: -76px; width: 152px; height: 152px; border-radius: 42px; box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.18), 0 30px 46px -16px rgba(8, 12, 50, 0.75); animation: wl-pop 1s cubic-bezier(0.34, 1.4, 0.64, 1) both, wl-breathe 4.5s ease-in-out 1s infinite; }
+@keyframes wl-breathe { 50% { transform: scale(1.05); } }
 @keyframes wl-pop { from { transform: scale(0.4); opacity: 0; } }
 .wl-chip { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); padding: 9px 18px; border-radius: 999px; background: #fff; color: #232f85; font-weight: 800; font-size: 1rem; white-space: nowrap; box-shadow: 0 10px 20px -10px rgba(8, 12, 50, 0.6); animation: wl-chip 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) var(--d) both, wl-drift 5s ease-in-out calc(var(--d) + 0.7s) infinite; }
 .wl-chip.hot { background: var(--turmeric); color: var(--ink); }
 @keyframes wl-chip { from { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } }
 @keyframes wl-drift { 50% { transform: translate(-50%, calc(-50% - 7px)); } }
-.wl-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 49%; background: #fff; border-radius: 32px 32px 0 0; z-index: 2; padding: 34px 28px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; box-shadow: 0 -18px 40px -20px rgba(8, 12, 50, 0.5); }
-.wl-sheet h1 { font-size: 2.25rem; line-height: 1.12; font-weight: 800; padding-top: 14px; border-top: 5px solid var(--turmeric); width: max-content; max-width: 100%; }
-.wl-lede { margin-top: 14px; color: var(--ink-2); font-size: 1.02rem; line-height: 1.7; max-width: 32ch; }
-.wl-push { margin-top: auto; display: grid; gap: 14px; }
-.wl-cta { width: 100%; min-height: 60px; border-radius: 18px; background: var(--turmeric); color: var(--ink); font-weight: 800; font-size: 1.1rem; border: 0; box-shadow: 0 5px 0 var(--accent-press); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+
+.wl-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #fff; border-radius: 32px 32px 0 0; z-index: 2; box-shadow: 0 -18px 40px -20px rgba(8, 12, 50, 0.5); transition: height 0.9s var(--ease); overflow: hidden; }
+.form .wl-sheet { height: 86%; }
+@media (max-height: 760px) { .form .wl-sheet { height: 86%; } .form .wl-top { height: 20%; } }
+.wl-pane { position: absolute; inset: 0; padding: 28px 26px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.wl-welcome { opacity: 1; transition: opacity 0.35s var(--ease), transform 0.8s var(--ease), visibility 0s; }
+.form .wl-welcome { opacity: 0; transform: translateY(-28px); visibility: hidden; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.8s var(--ease), visibility 0s 0.5s; }
+.wl-formpane { opacity: 0; transform: translateY(40px); visibility: hidden; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.8s var(--ease), visibility 0s 0.5s; }
+.form .wl-formpane { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity 0.6s var(--ease) 0.25s, transform 0.9s var(--ease) 0.2s, visibility 0s; }
+.wl-welcome h1 { font-size: 1.55rem; line-height: 1.12; font-weight: 800; padding-top: 12px; border-top: 5px solid var(--turmeric); width: max-content; max-width: 100%; }
+.wl-tag { margin: 10px 0 12px; color: var(--ink-2); font-size: 0.88rem; line-height: 1.5; max-width: 38ch; }
+.wl-welcome .how { gap: 8px; font-size: 0.85rem; }
+.wl-welcome .how li { grid-template-columns: 26px 1fr; gap: 10px; }
+.wl-welcome .how .num { width: 26px; height: 26px; font-size: 0.8rem; }
+.wl-welcome .how li { line-height: 1.4; }
+.wl-push { margin-top: auto; padding-top: 24px; display: grid; gap: 14px; }
+.wl-cta { width: 100%; min-height: 56px; border-radius: 16px; background: var(--turmeric); color: var(--ink); font-weight: 800; font-size: 1rem; border: 0; box-shadow: 0 5px 0 var(--accent-press); transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .wl-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-press); }
-.wl-note { text-align: center; color: var(--ink-2); font-size: 0.92rem; margin: 0; }
-@media (max-height: 700px) { .wl-hero { transform: scale(0.8); top: 52%; } .wl-sheet h1 { font-size: 1.9rem; } }
-@media (prefers-reduced-motion: reduce) { .wl-ring, .wl-mark, .wl-chip { animation: none; } .wl-cta { transition: none; } }
+.wl-note { text-align: center; color: var(--ink-2); font-size: 0.8rem; margin: 0; }
+.wl-back { align-self: flex-start; min-height: 44px; margin: -8px 0 6px -8px; padding: 0 10px; background: none; border: 0; box-shadow: none; color: var(--ink-2); font-weight: 800; font-size: 0.95rem; }
+.wl-formpane h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 800; margin: 0 0 16px; }
+.setup-form.flat { padding: 0; background: none; border: 0; box-shadow: none; }
+@media (max-height: 760px) { .wl-hero { transform: scale(0.68); top: 60%; } .wl-sheet { height: 62%; } .wl-top { height: 46%; } .wl-welcome h1 { font-size: 1.4rem; } .wl-tag { margin: 8px 0 10px; } }
+@media (prefers-reduced-motion: reduce) { .wl-ring, .wl-mark, .wl-chip { animation: none; } .wl-cta, .wl-top, .wl-sheet, .wl-hero, .wl-pane { transition-duration: 0.01ms !important; transition-delay: 0s !important; } }
+.wl-formpane .privacy { margin-top: 18px; text-align: center; }
+
+/* ---------- Phone view on desktop: the app inside a phone-sized frame ---------- */
+.pf-backdrop { position: fixed; inset: 0; background: #0f1438; display: grid; place-items: center; }
+.pf-phone { width: 410px; height: min(860px, 94dvh); border-radius: 40px; overflow: hidden; background: #fff; box-shadow: 0 0 0 10px #1b2250, 0 40px 80px -20px rgba(0, 0, 0, 0.6); }
+.pf-phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* Until the frame is drawn, show nothing but the dark backdrop colour (no flash of the laptop layout). */
+@media (min-width: 720px) {
+  html[data-view="phone"] body { background: #0f1438; }
+  html[data-view="phone"] body > :not(.pf-backdrop):not(script) { display: none; }
+}
+
+/* Setup form inside the Welcome sheet: smaller type, in every language. */
+.wl-formpane { font-size: 0.88rem; }
+.wl-formpane h2 { font-size: 1.35rem; margin-bottom: 12px; }
+.wl-formpane .field legend, .wl-formpane .field label { font-size: 0.9rem; margin-bottom: 6px; }
+.wl-formpane input:not([type="checkbox"]) { font-size: 0.95rem; min-height: 48px; }
+.wl-formpane small { font-size: 0.78rem; line-height: 1.45; }
+.wl-formpane .check-row { padding: 12px; gap: 10px; }
+.wl-formpane .check-row b { font-size: 0.92rem; }
+.wl-formpane .lang-option { min-height: 66px; font-size: 0.88rem; }
+.wl-formpane .lang-option .glyph { font-size: 1.35rem; }
+.wl-formpane .primary.big { font-size: 1rem; min-height: 52px; }
+.wl-formpane .privacy { font-size: 0.8rem; }
