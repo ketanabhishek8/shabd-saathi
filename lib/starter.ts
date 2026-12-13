@@ -27,7 +27,8 @@ export const STARTER: StarterWord[] = [
   { key: "tea", level: 1, kind: "noun", category: "drink",
     hi: { text: "चाय", variants: ["चहा", "chai"], sentence: "सुबह गरम ___ पीते हैं" },
     mr: { text: "चहा", variants: ["चाय", "chai"], sentence: "सकाळी गरम ___ घेतात" },
-    en: { text: "tea", variants: ["chai", "cup of tea"], sentence: "In the morning we drink hot ___" } },
+    // A recognizer often writes a lone "tea" as the letter "T" or as "tee"/"ti" (they sound the same).
+    en: { text: "tea", variants: ["chai", "cup of tea", "t", "tee", "ti", "टी"], sentence: "In the morning we drink hot ___" } },
   { key: "water", level: 1, kind: "noun", category: "drink",
     hi: { text: "पानी", variants: ["पाणी"], sentence: "प्यास लगी है, ___ दीजिए" },
     mr: { text: "पाणी", variants: ["पानी"], sentence: "तहान लागली, ___ द्या" },
@@ -48,6 +49,27 @@ export const STARTER: StarterWord[] = [
     hi: { text: "फ़ोन", variants: ["मोबाइल", "mobile"], sentence: "बेटे से ___ पर बात करो" },
     mr: { text: "फोन", variants: ["मोबाईल", "mobile"], sentence: "मुलाशी ___वर बोला" },
     en: { text: "phone", variants: ["mobile", "mobile phone"], sentence: "Talk to your son on the ___" } },
+
+  { key: "rice", level: 1, kind: "noun", category: "food",
+    hi: { text: "चावल", variants: ["भात", "rice"], sentence: "राजमा के साथ ___ खाते हैं" },
+    mr: { text: "भात", variants: ["चावल", "rice"], sentence: "आमटीबरोबर ___ खातात" },
+    en: { text: "rice", variants: [], sentence: "We eat rajma with ___" } },
+  { key: "dal", level: 1, kind: "noun", category: "food",
+    hi: { text: "दाल", variants: ["daal", "dal"], sentence: "रोटी के साथ पीली ___ खाते हैं" },
+    mr: { text: "वरण", variants: ["डाळ", "आमटी", "दाल"], sentence: "भाताबरोबर गरम ___ घेतात" },
+    en: { text: "dal", variants: ["daal", "lentils", "lentil soup"], sentence: "We eat rice with yellow ___" } },
+  { key: "egg", level: 1, kind: "noun", category: "food",
+    hi: { text: "अंडा", variants: ["अंडे", "egg"], sentence: "मुर्गी ___ देती है" },
+    mr: { text: "अंडं", variants: ["अंडे", "अंडी", "अंडा", "egg"], sentence: "कोंबडी ___ देते" },
+    en: { text: "egg", variants: ["eggs"], sentence: "The hen lays an ___" } },
+  { key: "fan", level: 1, kind: "noun", category: "thing",
+    hi: { text: "पंखा", variants: ["पंखे", "fan"], sentence: "गर्मी लगे तो ___ चलाइए" },
+    mr: { text: "पंखा", variants: ["fan"], sentence: "उकडत असेल तर ___ लावा" },
+    en: { text: "fan", variants: ["ceiling fan", "table fan"], sentence: "When it is hot, switch on the ___" } },
+  { key: "salt", level: 1, kind: "noun", category: "food",
+    hi: { text: "नमक", variants: ["salt"], sentence: "दाल में ___ कम है" },
+    mr: { text: "मीठ", variants: ["salt"], sentence: "भाजीत ___ कमी आहे" },
+    en: { text: "salt", variants: [], sentence: "There is too little ___ in the dal" } },
 
   // Level 2: everyday objects, two or three syllables
   { key: "glasses", level: 2, kind: "noun", category: "thing",
@@ -83,6 +105,27 @@ export const STARTER: StarterWord[] = [
     mr: { text: "सफरचंद", sentence: "लाल, गोल फळ आहे ___" },
     en: { text: "apple", variants: ["apples"], sentence: "A round red fruit is an ___" } },
 
+  { key: "spoon", level: 2, kind: "noun", category: "kitchen",
+    hi: { text: "चम्मच", variants: ["चमचा", "spoon"], sentence: "खीर ___ से खाते हैं" },
+    mr: { text: "चमचा", variants: ["चमचे", "spoon"], sentence: "खीर ___ने खातात" },
+    en: { text: "spoon", variants: ["spoons"], sentence: "We eat kheer with a ___" } },
+  { key: "comb", level: 2, kind: "noun", category: "bath",
+    hi: { text: "कंघी", variants: ["कंघा", "comb"], sentence: "बाल ___ से बनाते हैं" },
+    mr: { text: "कंगवा", variants: ["फणी", "comb"], sentence: "केस ___ने विंचरतात" },
+    en: { text: "comb", variants: [], sentence: "We do our hair with a ___" } },
+  { key: "towel", level: 2, kind: "noun", category: "bath",
+    hi: { text: "तौलिया", variants: ["टॉवेल", "towel"], sentence: "नहाने के बाद ___ से पोंछिए" },
+    mr: { text: "टॉवेल", variants: ["टॉवल", "पंचा", "towel"], sentence: "आंघोळीनंतर ___ने पुसा" },
+    en: { text: "towel", variants: [], sentence: "After a bath, dry off with a ___" } },
+  { key: "pillow", level: 2, kind: "noun", category: "furniture",
+    hi: { text: "तकिया", variants: ["pillow"], sentence: "सोते समय सिर ___ पर रखते हैं" },
+    mr: { text: "उशी", variants: ["pillow"], sentence: "झोपताना डोकं ___वर ठेवतात" },
+    en: { text: "pillow", variants: ["pillows"], sentence: "At night your head rests on a ___" } },
+  { key: "slippers", level: 2, kind: "noun", category: "thing",
+    hi: { text: "चप्पल", variants: ["चप्पलें", "slippers"], sentence: "घर में ___ पहनिए" },
+    mr: { text: "चप्पल", variants: ["slippers"], sentence: "घरात ___ घाला" },
+    en: { text: "slippers", variants: ["slipper", "chappal", "chappals"], sentence: "Wear your ___ in the house" } },
+
   // Level 3: longer or less common
   { key: "thermometer", level: 3, kind: "noun", category: "health",
     hi: { text: "थर्मामीटर", variants: ["thermometer"], sentence: "बुखार ___ से नापते हैं" },
@@ -104,6 +147,27 @@ export const STARTER: StarterWord[] = [
     hi: { text: "पलंग", variants: ["बिस्तर"], sentence: "रात को ___ पर सोते हैं" },
     mr: { text: "पलंग", variants: ["बिछाना"], sentence: "रात्री ___वर झोपतात" },
     en: { text: "bed", variants: [], sentence: "At night we sleep on the ___" } },
+
+  { key: "scissors", level: 3, kind: "noun", category: "thing",
+    hi: { text: "कैंची", variants: ["scissors"], sentence: "कागज़ ___ से काटते हैं" },
+    mr: { text: "कात्री", variants: ["scissors"], sentence: "कागद ___ने कापतात" },
+    en: { text: "scissors", variants: ["scissor", "a pair of scissors"], sentence: "We cut paper with ___" } },
+  { key: "wallet", level: 3, kind: "noun", category: "thing",
+    hi: { text: "बटुआ", variants: ["पर्स", "wallet", "purse"], sentence: "पैसे ___ में रखते हैं" },
+    mr: { text: "पाकीट", variants: ["पाकिट", "पर्स", "wallet"], sentence: "पैसे ___त ठेवतात" },
+    en: { text: "wallet", variants: ["purse"], sentence: "We keep money in a ___" } },
+  { key: "mirror", level: 3, kind: "noun", category: "furniture",
+    hi: { text: "आईना", variants: ["शीशा", "mirror"], sentence: "बाल बनाते समय ___ देखते हैं" },
+    mr: { text: "आरसा", variants: ["mirror"], sentence: "केस विंचरताना ___ बघतात" },
+    en: { text: "mirror", variants: [], sentence: "We look in the ___ when we comb our hair" } },
+  { key: "ladder", level: 3, kind: "noun", category: "thing",
+    hi: { text: "सीढ़ी", variants: ["ladder"], sentence: "ऊपर चढ़ने के लिए ___ लगाइए" },
+    mr: { text: "शिडी", variants: ["ladder"], sentence: "वर चढायला ___ लावा" },
+    en: { text: "ladder", variants: [], sentence: "To climb up high, use a ___" } },
+  { key: "calendar", level: 3, kind: "noun", category: "thing",
+    hi: { text: "कैलेंडर", variants: ["calendar"], sentence: "आज की तारीख़ ___ में देखिए" },
+    mr: { text: "कॅलेंडर", variants: ["दिनदर्शिका", "calendar"], sentence: "आजची तारीख ___वर बघा" },
+    en: { text: "calendar", variants: [], sentence: "Look up today's date on the ___" } },
 
   // Level 4: actions
   { key: "drink", level: 4, kind: "verb", category: "action",
@@ -131,6 +195,27 @@ export const STARTER: StarterWord[] = [
     mr: { text: "जेवणे", variants: ["जेव", "जेवतो", "खाणे", "खातो"], sentence: "ताटात ___" },
     en: { text: "eating", variants: ["eat", "eats", "having food", "having lunch"], sentence: "He is ___ food from the plate" } },
 
+  { key: "read", level: 4, kind: "verb", category: "action",
+    hi: { text: "पढ़ना", variants: ["पढ़", "पढ़ते", "पढ़ रहा", "पढ़ रही"], sentence: "चश्मा लगाकर अख़बार ___" },
+    mr: { text: "वाचणे", variants: ["वाच", "वाचतो", "वाचते", "वाचत"], sentence: "चष्मा लावून पेपर ___" },
+    en: { text: "reading", variants: ["read", "reads"], sentence: "He is ___ the newspaper" } },
+  { key: "sit", level: 4, kind: "verb", category: "action",
+    hi: { text: "बैठना", variants: ["बैठ", "बैठे", "बैठा", "बैठी"], sentence: "कुर्सी पर ___" },
+    mr: { text: "बसणे", variants: ["बस", "बसला", "बसली", "बसतो"], sentence: "खुर्चीवर ___" },
+    en: { text: "sitting", variants: ["sit", "sits", "seated"], sentence: "She is ___ on a chair" } },
+  { key: "cut", level: 4, kind: "verb", category: "action",
+    hi: { text: "काटना", variants: ["काट", "काटते", "काट रहा", "काट रही"], sentence: "चाकू से सब्ज़ी ___" },
+    mr: { text: "कापणे", variants: ["काप", "कापतो", "कापते", "कापत"], sentence: "सुरीने भाजी ___" },
+    en: { text: "cutting", variants: ["cut", "cuts", "chopping"], sentence: "He is ___ vegetables with a knife" } },
+  { key: "laugh", level: 4, kind: "verb", category: "action",
+    hi: { text: "हँसना", variants: ["हंसना", "हँस", "हँसते", "हँस रहा", "हँस रही"], sentence: "मज़ाक सुनकर ज़ोर से ___" },
+    mr: { text: "हसणे", variants: ["हस", "हसतो", "हसते", "हसत"], sentence: "विनोद ऐकून मोठ्याने ___" },
+    en: { text: "laughing", variants: ["laugh", "laughs"], sentence: "They are ___ at a joke" } },
+  { key: "cook", level: 4, kind: "verb", category: "action",
+    hi: { text: "पकाना", variants: ["पका", "पकाते", "पका रहा", "पका रही"], sentence: "रसोई में खाना ___" },
+    mr: { text: "शिजवणे", variants: ["शिजव", "शिजवते", "स्वयंपाक"], sentence: "स्वयंपाकघरात जेवण ___" },
+    en: { text: "cooking", variants: ["cook", "cooks", "making food"], sentence: "She is ___ food in the kitchen" } },
+
   // Level 5: naming from a category, no picture
   { key: "fruits", level: 5, kind: "category", category: "fruit", answersWanted: 3,
     hi: { text: "फल", variants: ["आम", "केला", "सेब", "अंगूर", "संतरा", "पपीता", "अनार", "चीकू", "अमरूद", "तरबूज"], sentence: "कोई तीन फल बताइए" },
@@ -144,6 +229,26 @@ export const STARTER: StarterWord[] = [
     hi: { text: "सब्ज़ी", variants: ["आलू", "प्याज़", "टमाटर", "भिंडी", "गोभी", "बैंगन", "पालक", "मटर", "गाजर", "लौकी"], sentence: "कोई तीन सब्ज़ियाँ बताइए" },
     mr: { text: "भाज्या", variants: ["बटाटा", "कांदा", "टोमॅटो", "भेंडी", "कोबी", "वांगं", "पालक", "वाटाणा", "गाजर", "दुधी"], sentence: "कोणत्याही तीन भाज्या सांगा" },
     en: { text: "vegetables", variants: ["potato", "onion", "tomato", "okra", "bhindi", "cabbage", "cauliflower", "brinjal", "spinach", "peas", "carrot"], sentence: "Name any three vegetables" } },
+  { key: "colours", level: 5, kind: "category", category: "colour", answersWanted: 3,
+    hi: { text: "रंग", variants: ["लाल", "पीला", "हरा", "नीला", "काला", "सफ़ेद"], sentence: "कोई तीन रंग बताइए" },
+    mr: { text: "रंग", variants: ["लाल", "पिवळा", "हिरवा", "निळा", "काळा", "पांढरा"], sentence: "कोणतेही तीन रंग सांगा" },
+    en: { text: "colours", variants: ["red", "yellow", "green", "blue", "black", "white"], sentence: "Name any three colours" } },
+  { key: "body", level: 5, kind: "category", category: "body", answersWanted: 3,
+    hi: { text: "शरीर के अंग", variants: ["हाथ", "पैर", "आँख", "कान", "नाक", "सिर"], sentence: "शरीर के कोई तीन अंग बताइए" },
+    mr: { text: "शरीराचे अवयव", variants: ["हात", "पाय", "डोळा", "कान", "नाक", "डोकं"], sentence: "शरीराचे कोणतेही तीन अवयव सांगा" },
+    en: { text: "body parts", variants: ["hand", "leg", "eye", "ear", "nose", "head"], sentence: "Name any three parts of the body" } },
+  { key: "clothes", level: 5, kind: "category", category: "clothes", answersWanted: 3,
+    hi: { text: "कपड़े", variants: ["कुर्ता", "साड़ी", "कमीज़", "पैंट", "स्वेटर", "टोपी"], sentence: "कोई तीन कपड़े बताइए" },
+    mr: { text: "कपडे", variants: ["सदरा", "साडी", "शर्ट", "पँट", "स्वेटर", "टोपी"], sentence: "कोणतेही तीन कपडे सांगा" },
+    en: { text: "clothes", variants: ["shirt", "saree", "trousers", "kurta", "sweater", "cap"], sentence: "Name any three clothes" } },
+  { key: "vehicles", level: 5, kind: "category", category: "vehicle", answersWanted: 3,
+    hi: { text: "गाड़ियाँ", variants: ["कार", "बस", "ट्रेन", "साइकिल", "स्कूटर", "ऑटो"], sentence: "कोई तीन गाड़ियाँ बताइए" },
+    mr: { text: "वाहनं", variants: ["गाडी", "बस", "रेल्वे", "सायकल", "स्कूटर", "रिक्षा"], sentence: "कोणतीही तीन वाहनं सांगा" },
+    en: { text: "vehicles", variants: ["car", "bus", "train", "bicycle", "scooter", "auto"], sentence: "Name any three vehicles" } },
+  { key: "kitchen", level: 5, kind: "category", category: "kitchen", answersWanted: 3,
+    hi: { text: "रसोई की चीज़ें", variants: ["थाली", "कटोरी", "गिलास", "चाकू", "तवा", "कुकर"], sentence: "रसोई की कोई तीन चीज़ें बताइए" },
+    mr: { text: "स्वयंपाकघरातल्या वस्तू", variants: ["ताट", "वाटी", "ग्लास", "सुरी", "तवा", "कुकर"], sentence: "स्वयंपाकघरातल्या कोणत्याही तीन वस्तू सांगा" },
+    en: { text: "kitchen things", variants: ["plate", "bowl", "glass", "knife", "pan", "cooker"], sentence: "Name any three things in a kitchen" } },
 ];
 
 /** Turns the starter list into Word records for the family's language. */
@@ -164,6 +269,23 @@ export function starterWords(lang: Lang, now: number): Word[] {
       createdAt: now + i,
     };
   });
+}
+
+/** Starter words added on 13 Dec 2026 (five per level). Families set up before then get them once. */
+export const ADDED_DEC_2026 = [
+  "rice", "dal", "egg", "fan", "salt", "spoon", "comb", "towel", "pillow", "slippers",
+  "scissors", "wallet", "mirror", "ladder", "calendar", "read", "sit", "cut", "laugh", "cook",
+  "colours", "body", "clothes", "vehicles", "kitchen",
+];
+
+/**
+ * The newer starter words a family is missing, if they started with the built-in words.
+ * A family that added only their own words gets nothing.
+ */
+export function missingStarterWords(words: Word[], lang: Lang, now: number): Word[] {
+  if (!words.some((w) => w.id.startsWith("starter-"))) return [];
+  const have = new Set(words.map((w) => w.id));
+  return starterWords(lang, now).filter((w) => ADDED_DEC_2026.includes(w.id.slice("starter-".length)) && !have.has(w.id));
 }
 
 /** Moves words saved by an early version (which used drawings in /starter/) to the photos. */
@@ -204,8 +326,15 @@ export function convertWords(words: Word[], from: Lang, to: Lang): Word[] {
  */
 export function withOtherLanguages(word: Word, langs: Lang[] | undefined): Word {
   const s = starterEntry(word);
-  if (!s || !langs?.length || word.kind === "category") return word;
-  const extra = langs.flatMap((l) => [s[l].text, ...(s[l].variants ?? [])]);
+  if (!s || word.kind === "category") return word;
+  // Words are saved at setup, so a built-in word that wasn't edited also gets spellings added
+  // since then ("T" for "tea") from its own language.
+  const own = (["hi", "mr", "en"] as const).filter((l) => s[l].text === word.text);
+  const extra = [
+    ...own.flatMap((l) => s[l].variants ?? []),
+    ...(langs ?? []).flatMap((l) => [s[l].text, ...(s[l].variants ?? [])]),
+  ];
   const variants = [...new Set([...word.variants, ...extra])].filter((v) => v !== word.text);
+  if (variants.length === word.variants.length && variants.every((v) => word.variants.includes(v))) return word;
   return { ...word, variants };
 }

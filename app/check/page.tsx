@@ -19,6 +19,7 @@ import { askThenListen } from "@/lib/turns";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import { pick, t } from "@/lib/i18n";
 import type { ProbeResult, Word } from "@/lib/types";
+import { HeardLine } from "../components/HeardLine";
 import { Skeleton } from "../components/Skeleton";
 
 interface Item {
@@ -43,6 +44,8 @@ export default function Check() {
   const [baseline, setBaseline] = useState(true);
   const [index, setIndex] = useState(-1); // -1 = intro, items.length = done
   const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [heardSettled, setHeardSettled] = useState(false);
   const [notice, setNotice] = useState(false);
   const engine = useRef<Engine | null>(null);
   const results = useRef<ProbeResult[]>([]);
@@ -101,6 +104,8 @@ export default function Check() {
     if (!item || !engine.current) return;
     let live = true;
     let heardText = "";
+    setHeard("");
+    setHeardSettled(false);
     const eng = engine.current;
     // Ask, then open the mic only after the app stops talking, so it can't hear its own voice.
     askThenListen(
@@ -116,8 +121,17 @@ export default function Check() {
         windowMs: waitMs.current,
         onHeard: (alts, final) => {
           heardText = alts[0] ?? heardText;
-          if (matchUtterance(alts, withOtherLanguages(item.word, profile?.alsoAccept)).verdict === "match") {
-            record(true, "speech", alts[0]);
+          if (live) {
+            setHeard(heardText);
+            setHeardSettled(final);
+          }
+          const r = matchUtterance(alts, withOtherLanguages(item.word, profile?.alsoAccept));
+          if (r.verdict === "match") {
+            if (live) {
+              setHeard(r.heard);
+              setHeardSettled(true);
+            }
+            record(true, "speech", r.heard);
             return true;
           }
           if (final) {
@@ -223,20 +237,20 @@ export default function Check() {
   return (
     <main className="practice">
       <div className="practice-top">
-        <div className="bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={index}>
-          <div className="bar-fill" style={{ width: `${(index / items.length) * 100}%` }} />
+        <div className="segs" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={index}>
+          {items.map((_, i) => <i key={i} className={i < index ? "d" : i === index ? "c" : ""} />)}
         </div>
         <small>{index + 1} / {items.length}</small>
       </div>
       <div className="stage" aria-live="polite">
-        <div className="print">{item!.word.photo ? <Picture src={item!.word.photo} alt="" /> : <span className="ph">?</span>}</div>
-        <p className="prompt">{item!.word.kind === "verb" ? t("whatAction", lang) : t("whatIsThis", lang)}</p>
-        <div className="listen">
-          {listening && (
-            <span className="wave" aria-hidden>
-              <i /><i /><i /><i />
-            </span>
-          )}
+        <div className={`deck${index === items.length - 1 ? " last one" : index === items.length - 2 ? " last" : ""}`}>
+          <div className="deck-card">
+            <div className="photo">{item!.word.photo ? <Picture src={item!.word.photo} alt="" /> : <span className="ph">?</span>}</div>
+            <p className="prompt">{item!.word.kind === "verb" ? t("whatAction", lang) : t("whatIsThis", lang)}</p>
+          </div>
+        </div>
+        <div className="voice">
+          <span className={`voice-line${listening ? "" : " idle"}`} aria-hidden />
           <span>{listening ? t("listening", lang) : ""}</span>
         </div>
         {notice && <p className="note">{t("carerOnly", lang)}</p>}
@@ -252,6 +266,7 @@ export default function Check() {
             {pick(lang, "रोकें", "थांबवा", "Stop")}
           </button>
         </div>
+        <HeardLine text={heard} settled={heardSettled} lang={lang} />
         <div className="carer-buttons" style={{ gridTemplateColumns: "1fr 1fr" }}>
           <button className="ok" onClick={() => record(true, "carer")}>✓ {t("correct", lang)}</button>
           <button className="miss" onClick={() => record(false, "carer")}>✗ {pick(lang, "नहीं बोल पाए", "बोलता आलं नाही", "Not said")}</button>

@@ -40,3 +40,14 @@ describe("also accepting other languages", () => {
     expect(withOtherLanguages(tea, [])).toBe(tea);
   });
 });
+
+describe("built-in words saved before a spelling was added", () => {
+  it("still accept the new spelling, unless the family edited the word", () => {
+    const saved = { ...starterWords("en", 0).find((w) => w.id === "starter-tea")!, variants: ["chai", "cup of tea"] };
+    expect(matchUtterance(["T"], saved).verdict).not.toBe("match");
+    expect(matchUtterance(["T"], withOtherLanguages(saved, undefined)).verdict).toBe("match");
+    const edited = { ...saved, text: "green tea" };
+    expect(withOtherLanguages(edited, undefined)).toBe(edited);
+  });
+});
+

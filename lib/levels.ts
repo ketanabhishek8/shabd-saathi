@@ -74,3 +74,30 @@ export function decideLevel(
   if (rate <= RULES.easeOffAt) return "easeOff";
   return "stay";
 }
+
+export interface LevelProgress {
+  /** Share said alone over the sessions counted so far at this level (0–1), or null with none yet. */
+  rate: number | null;
+  /** Sessions at this level counted (up to the window). */
+  sessions: number;
+  /** True when the next decision has enough to go on (same test as decideLevel). */
+  enough: boolean;
+  /** True at the top level: there's nothing more to unlock. */
+  top: boolean;
+}
+
+/** How close the current level is to unlocking the next, using the same window as decideLevel. */
+export function levelProgress(
+  recent: { level: number; trainedN: number; trainedAlone: number }[],
+  currentLevel: number,
+): LevelProgress {
+  const window = recent.filter((s) => s.level === currentLevel).slice(-RULES.windowSessions);
+  const n = window.reduce((sum, s) => sum + s.trainedN, 0);
+  const alone = window.reduce((sum, s) => sum + s.trainedAlone, 0);
+  return {
+    rate: n ? alone / n : null,
+    sessions: window.length,
+    enough: window.length >= RULES.windowSessions && n >= RULES.minAttempts,
+    top: currentLevel >= MAX_LEVEL,
+  };
+}

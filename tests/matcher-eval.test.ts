@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { matchUtterance } from "@/lib/match";
-import { classifyMiss } from "@/lib/errors";
+import { classifyMiss, closenessFor } from "@/lib/errors";
 import { starterWords } from "@/lib/starter";
 import type { Lang } from "@/lib/types";
 import { buildCases, type Case } from "./fixtures/asrCases";
@@ -62,6 +62,30 @@ const byLangSummary = (["hi", "mr", "en"] as const).map((l) => {
 const acceptance = sum(acceptRows);
 const falseAccept = sum(tally(strictNegatives, (c) => c.kind, accepted));
 const sorting = sum(sortRows);
+
+// Closeness (therapist report): average per kind of case. Related words get no score.
+const closeOf = (c: Case) => closenessFor(c.heard, c.word, all[c.lang]);
+const closeKinds = ["match", "phonemic", "other", "none"] as const;
+const closeMean = Object.fromEntries(
+  closeKinds.map((k) => {
+    const xs = cases.filter((c) => c.expect === k).map((c) => closeOf(c) ?? 0);
+    return [k, xs.reduce((a, b) => a + b, 0) / xs.length];
+  }),
+) as Record<(typeof closeKinds)[number], number>;
+const relatedScored = cases.filter((c) => c.expect === "semantic" && closeOf(c) !== null).length;
+
+describe("closeness score on labelled cases", () => {
+  it("ranks right words, then sound mistakes, then other words, then silence", () => {
+    expect(closeMean.match).toBe(100);
+    expect(closeMean.phonemic).toBeGreaterThan(50);
+    expect(closeMean.other).toBeLessThan(15);
+    expect(closeMean.none).toBe(0);
+    expect(closeMean.match > closeMean.phonemic && closeMean.phonemic > closeMean.other && closeMean.other >= closeMean.none).toBe(true);
+  });
+  it("gives related-word mistakes no sound score", () => {
+    expect(relatedScored).toBe(0);
+  });
+});
 
 describe("matcher accuracy on labelled cases", () => {
   it("accepts right answers spelt differently, and refuses mistakes", () => {
@@ -125,6 +149,22 @@ for "phone" is sorted as *other*.
 ## Mistakes sorted into the right kind
 
 ${table("Kind of mistake", sortRows, "Sorted correctly")}
+
+## Closeness score
+
+How close the app heard a try, from 0 to 100 (\`closeness\` in \`lib/errors.ts\`): 60 for shared sounds, plus 20 if the first
+sound is right and 20 if the last is, compared letter by letter (rough Latin spelling) and, in Devanagari, also
+akshara by akshara; the better of the two counts. A wrong word is capped at 95. It is shown in the session summary and the therapist report, never during practice.
+
+| Kind of case | Average closeness |
+|---|---|
+| Right word | ${closeMean.match.toFixed(1)} |
+| Sound mistake | ${closeMean.phonemic.toFixed(1)} |
+| Other word | ${closeMean.other.toFixed(1)} |
+| Nothing heard | ${closeMean.none.toFixed(1)} |
+| Same-group word | no score (meaning mistake, not a near miss) |
+
+A few sound mistakes score 100: the breathy/plain swaps the matcher accepts (see above).
 
 ## What this measurement changed
 

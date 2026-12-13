@@ -85,6 +85,7 @@ def main() -> None:
     parser.add_argument("--out", default=str(ROOT / ".voice" / "sample"))
     parser.add_argument("--all", action="store_true", help="generate every line in .voice/lines.json into public/voice/")
     parser.add_argument("--redo-short", action="store_true", help="regenerate short clips that have extra talk after the word")
+    parser.add_argument("--missing", action="store_true", help="make clips only for lines in .voice/lines.json that have none yet")
     args = parser.parse_args()
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -101,6 +102,9 @@ def main() -> None:
         return
     if args.redo_short:
         redo_short(model, tokenizer, desc_tokenizer, device, rate)
+        return
+    if args.missing:
+        make_missing(model, tokenizer, desc_tokenizer, device, rate)
         return
 
     lines = SAMPLE
@@ -304,6 +308,75 @@ def redo_short(model, tokenizer, desc_tokenizer, device, rate) -> None:
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1))
     (ROOT / "public" / "voice" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=0))
     print(f"done: {len(report)} clips", flush=True)
+
+
+def make_missing(model, tokenizer, desc_tokenizer, device, rate) -> None:
+    """
+    Makes clips only for lines that have none (new words), with the same checks as redo_short:
+    first sounds inside a phrase, single words and prompts as one clean stretch. Existing clips
+    are not touched. The manifest is saved after every clip, so a stopped run can be resumed.
+    New clips are listed in .voice/new-clips.json.
+    """
+    lines = json.loads((ROOT / ".voice" / "lines.json").read_text())
+    man_path = ROOT / "public" / "voice" / "manifest.json"
+    manifest = json.loads(man_path.read_text())
+    log_path = ROOT / ".voice" / "new-clips.json"
+    made = json.loads(log_path.read_text()) if log_path.exists() else []
+    todo = [l for l in lines if l["key"] not in manifest.get(l["lang"], {})]
+    print(f"{len(todo)} clips to make", flush=True)
+    for n, line in enumerate(todo, 1):
+        lang, key, kind = line["lang"], line["key"], line["kind"]
+        name = hashlib.sha1(f"{lang}:{key}".encode()).hexdigest()[:12]
+        url = f"/voice/{lang}/{name}.m4a"
+        if kind in ("sound", "sentence"):
+            text = line["say"]
+        else:
+            stop = "." if lang == "en" else "।"
+            text = line["say"] if line["say"].endswith(("!", "?", ".", "।")) else line["say"] + stop
+        limit = {"sound": 4.5, "sentence": 7.5}.get(kind, 1.6)
+        best = None
+        for seed in (7, 11, 23, 31, 47):
+            audio = take(model, tokenizer, desc_tokenizer, device, rate, lang, text, seed)
+            peak = float(np.abs(audio).max()) if len(audio) else 0.0
+            secs = len(audio) / rate
+            if peak < 0.3:
+                continue
+            voiced, _ = quality(audio, rate)
+            if kind == "sound":
+                ok = voiced >= 0.8 and secs <= limit
+                score = (0 if ok else 1, abs(secs - 2.2))
+            elif kind == "sentence":
+                ok = voiced >= 0.6 and secs <= limit
+                score = (0 if ok else 1, -voiced)
+            else:
+                segs = segments(audio, rate)
+                ok = len(segs) == 1 and secs <= limit
+                score = (len(segs), secs)
+            if best is None or score < best[0]:
+                best = (score, audio, seed)
+            if ok:
+                break
+        if best is None:
+            print(f"[{n}/{len(todo)}] FAIL {lang} {kind} {key}", flush=True)
+            continue
+        (_, audio, seed) = best
+        cut = False
+        if kind not in ("sound", "sentence") and len(segments(audio, rate)) > 1:
+            first = segments(audio, rate, gap=0.25)[0]
+            audio = audio[: min(len(audio), int((first[1] + 0.12) * rate))]
+            cut = True
+        audio = audio * (0.9 / (float(np.abs(audio).max()) or 1.0))
+        wav = ROOT / ".voice" / "out" / lang / f"{name}.wav"
+        write_wav(wav, audio, rate)
+        dest = ROOT / "public" / url.lstrip("/")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", str(wav), str(dest)], check=True)
+        manifest.setdefault(lang, {})[key] = url
+        man_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=0))
+        made.append({"lang": lang, "key": key, "kind": kind, "say": line["say"], "url": url, "seed": seed, "seconds": round(len(audio) / rate, 2), "cut": cut})
+        log_path.write_text(json.dumps(made, ensure_ascii=False, indent=1))
+        print(f"[{n}/{len(todo)}] ok {lang} {kind} {key}: {len(audio) / rate:.2f}s, seed {seed}{' (cut)' if cut else ''}", flush=True)
+    print(f"done: {len(made)} new clips", flush=True)
 
 
 if __name__ == "__main__":

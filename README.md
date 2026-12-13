@@ -100,7 +100,7 @@ The person who is there every day is a family member. They want to help, but don
   <tr>
     <td align="center"><b>Say it instead of typing</b><br>"चाय", then "सुबह गरम चाय पीते हैं" → the blank goes in by itself.</td>
     <td align="center"><b>The family's own words</b><br>Real photos, their own voice recordings.</td>
-    <td align="center"><b>One-minute setup</b><br>Language, two names, and 28 starter words (25 with real photos).</td>
+    <td align="center"><b>One-minute setup</b><br>Language, two names, and 53 starter words (45 with real photos).</td>
   </tr>
 </table>
 
@@ -128,7 +128,7 @@ One page in English, printable or saved as a PDF (also from the iPhone home-scre
 | Mistakes wrongly accepted | **0%** (0/443) | Related words, unrelated words, sound errors |
 | Mistakes sorted into the right kind | **99.1%** (446/450) | Sound error / related word / other |
 | Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
-| Automated checks | **105 tests** | State machine, scheduling, statistics, voice clips, API attacks, house rules |
+| Automated checks | **141 tests** | Word matching, cue steps, scheduling, statistics, voice clips, offline pages, house rules |
 | Starter-word levels vs published frequency norms | **Order confirmed in Hindi** | Every level-2 word is more frequent than every level-3 word in Shabd, the Hindi frequency database ([WORD_NORMS.md](docs/WORD_NORMS.md)) |
 | Published aphasia-care standards | **17 met, 5 partly, 2 open** | 24 standards with a source for each ([STANDARDS.md](docs/STANDARDS.md)) |
 

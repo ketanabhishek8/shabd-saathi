@@ -3,7 +3,7 @@
 // which checks that each line has a clean clip.
 
 import { STARTER } from "./starter";
-import { firstAkshara } from "./match";
+import { firstSound } from "./match";
 import { blank, t } from "./i18n";
 import type { Lang } from "./types";
 
@@ -49,11 +49,11 @@ export function voiceLines(): VoiceLine[] {
       add(blank(side.sentence).replace("……", ""), "sentence", side.sentence.replace(/_{2,}/g, "..."));
       if (s.kind === "category") {
         for (const v of side.variants ?? []) {
-          add(firstAkshara(v), "sound");
+          add(firstSound(v), "sound");
           add(v, "word");
         }
       } else {
-        add(firstAkshara(side.text), "sound"); // cue 2: first sound, inside a short phrase
+        add(firstSound(side.text), "sound"); // cue 2: first sound, inside a short phrase
         add(side.text, "word"); // cue 3: the whole word (starter words have no family recording)
       }
     }

@@ -15,16 +15,9 @@ export function Skeleton({ kind }: { kind: Kind }) {
             <Line w="38%" h={12} />
             <Line w="62%" h={44} />
           </div>
-          <div className="bento">
-            <span className="sk sk-tile sk-hero" />
-            <span className="sk sk-tile sk-tall" />
-            <span className="sk sk-tile" />
-            <span className="sk sk-tile" />
-            <span className="sk sk-tile" />
-            <span className="sk sk-tile sk-wide" />
-            <span className="sk sk-tile" />
-            <span className="sk sk-tile" />
-          </div>
+          <span className="sk" style={{ minHeight: 190, borderRadius: 22, marginTop: 16 }} />
+          <span className="sk" style={{ minHeight: 160, borderRadius: 12 }} />
+          <span className="sk" style={{ minHeight: 150, borderRadius: 12 }} />
         </>
       )}
 
@@ -82,9 +75,9 @@ export function Skeleton({ kind }: { kind: Kind }) {
 
       {kind === "practice" && (
         <>
-          <div className="practice-top"><span className="sk" style={{ height: 8, flex: 1 }} /></div>
+          <div className="practice-top"><span className="sk" style={{ height: 7, flex: 1 }} /></div>
           <div className="stage">
-            <span className="sk sk-photo sk-print" />
+            <span className="sk sk-print" style={{ aspectRatio: "1 / 1.05", marginTop: 30, borderRadius: 28, width: "min(100%, 50vh)" }} />
             <Line w="46%" h={30} />
           </div>
           <footer className="carer-zone">

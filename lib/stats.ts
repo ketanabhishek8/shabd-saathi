@@ -3,6 +3,7 @@
 import type { Attempt, ProbeResult, Word } from "./types";
 import { NOT_SAID } from "./session";
 import { wilson, type Interval } from "./analysis";
+import { firstTryCloseness, probeCloseness } from "./closeness";
 
 export interface WordStat {
   word: Word;
@@ -76,7 +77,9 @@ export function pool(attempts: Attempt[]): Pooled {
 export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>, probes: ProbeResult[] = []): string {
   // "type": practice (with cues) or naming_check_N (fixed set, no cues, no feedback).
   // For naming checks, outcome is 0 when named and 4 when not; check_word marks untreated controls.
-  const head = ["date", "time", "word", "level", "category", "check_word", "outcome", "first_heard", "first_error", "latency_ms", "decided_by", "type"];
+  // closeness: how close the app heard the first try, 0–100 (blank where it can't be scored fairly).
+  const head = ["date", "time", "word", "level", "category", "check_word", "outcome", "first_heard", "first_error", "closeness", "latency_ms", "decided_by", "type"];
+  const all = [...words.values()];
   // Quote every cell, and neutralise text that a spreadsheet would run as a formula.
   const esc = (v: unknown) => {
     let text = String(v ?? "");
@@ -91,7 +94,7 @@ export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>, probe
       return [
         `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, `${pad(d.getHours())}:${pad(d.getMinutes())}`,
         words.get(a.wordId)?.text ?? a.wordId, a.level,
-        a.category, a.probe ? "yes" : "no", a.cueLevel, a.firstHeard ?? "", a.firstError ?? "", a.latencyMs ?? "", a.source,
+        a.category, a.probe ? "yes" : "no", a.cueLevel, a.firstHeard ?? "", a.firstError ?? "", firstTryCloseness(a, words.get(a.wordId), all) ?? "", a.latencyMs ?? "", a.source,
         "practice",
       ].map(esc).join(",");
     });
@@ -105,7 +108,7 @@ export function attemptsCsv(attempts: Attempt[], words: Map<string, Word>, probe
       const w = words.get(p.wordId);
       return [
         ...date(p.at), w?.text ?? p.wordId, w?.level ?? "", w?.category ?? "", p.control ? "yes" : "no",
-        p.correct ? 0 : 4, p.heard ?? "", "", "", p.source, `naming_check_${p.round}`,
+        p.correct ? 0 : 4, p.heard ?? "", "", probeCloseness(p, w, all) ?? "", "", p.source, `naming_check_${p.round}`,
       ].map(esc).join(",");
     });
   return [head.join(","), ...rows, ...checkRows].join("\n");

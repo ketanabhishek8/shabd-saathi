@@ -51,8 +51,10 @@ export function MoodCheck({ sessionId, initial, lang, onChange }: { sessionId: s
 
   const title = pick(lang, "अभ्यास के बाद वे कैसे लग रहे हैं?", "सरावानंतर ते कसे वाटतात?", "How do they seem after practice?");
   return (
-    <section className="card stack">
-      <h2 id="mood-q">{title}</h2>
+    <section>
+      <div className="rekha">
+        <h2 id="mood-q">{title}</h2>
+      </div>
       <div className="moods" role="radiogroup" aria-labelledby="mood-q">
         {OPTIONS.map((o) => (
           <button

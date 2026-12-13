@@ -38,7 +38,8 @@ const LATIN: Partial<Record<Lang, Record<string, string[]>>> = {
 const NEIGHBOURS: Record<Lang, Record<string, string[]>> = {
   hi: { tea: ["चाक", "चार"], milk: ["दूर"], roti: ["मोटी", "रोटा"], phone: ["फ़ोम"], key: ["चाची"], umbrella: ["छाती"], banana: ["मेला"], apple: ["सेम"], bed: ["पतंग"], clock: ["घड़ा"], water: ["पाना"] },
   mr: { tea: ["चला"], medicine: ["गोडी"], bed: ["पतंग"], water: ["पाणा"], chair: ["खुर्चा"] },
-  en: { tea: ["tee"], key: ["knee"], clock: ["click", "clog"], chair: ["cheer"], soap: ["soup"], bed: ["bad", "red"], milk: ["silk"], water: ["waiter"], phone: ["bone", "foam"], bucket: ["basket"], glasses: ["classes"], banana: ["bandana"] },
+  // ("tee" was here, but it sounds exactly like "tea": recognizers write it for a correct "tea", so it is now a listed variant.)
+  en: { tea: ["sea"], key: ["knee"], clock: ["click", "clog"], chair: ["cheer"], soap: ["soup"], bed: ["bad", "red"], milk: ["silk"], water: ["waiter"], phone: ["bone", "foam"], bucket: ["basket"], glasses: ["classes"], banana: ["bandana"] },
 };
 
 // A made-up word: the first consonant swapped for one made elsewhere in the mouth.

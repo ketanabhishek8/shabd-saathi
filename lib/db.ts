@@ -58,13 +58,22 @@ export async function allWords(): Promise<Word[]> {
   const d = await db();
   const words = await d.getAll("words");
   // One-time upgrade: starter words saved with drawings now use the photos.
-  const { upgradedPhoto } = await import("./starter");
+  const { upgradedPhoto, missingStarterWords } = await import("./starter");
   for (const w of words) {
     const photo = upgradedPhoto(w);
     if (photo) {
       w.photo = photo;
       await d.put("words", w);
     }
+  }
+  // One-time top-up: built-in words added in a later version. Done once, so a word the family
+  // deleted on purpose doesn't come back.
+  const profile = await d.get("profile", "me");
+  if (profile && !(await d.get("meta", "starterAddedDec2026"))) {
+    const extra = missingStarterWords(words, profile.lang, Date.now());
+    for (const w of extra) await d.put("words", w);
+    words.push(...extra);
+    await d.put("meta", true, "starterAddedDec2026");
   }
   return words;
 }

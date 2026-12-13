@@ -23,45 +23,50 @@ function WordsInner() {
   if (!profile) return <Skeleton kind="list" />;
   const lang = profile.lang;
 
+  const practising = words.filter((w) => cards.has(w.id)).length;
+
   return (
-    <main className="wrap stack">
-      <div className="row" style={{ justifyContent: "space-between", paddingTop: 10 }}>
-        <h1>{t("words", lang)}</h1>
+    <main className="wrap words-page">
+      <div className="words-head">
+        <div>
+          <h1>{t("words", lang)}</h1>
+          <p>{pick(lang, `${words.length} शब्द, ${practising} अभ्यास में`, `${words.length} शब्द, ${practising} सरावात`, `${words.length} words, ${practising} in practice`)}</p>
+        </div>
         <Link className="btn primary" href="/words/edit">
           + {t("addWord", lang)}
         </Link>
       </div>
+      {practising > 0 && (
+        <p className="legend">
+          <i aria-hidden />
+          {pick(lang, "पीला बिंदु: अभी अभ्यास में", "पिवळा ठिपका: सध्या सरावात", "Yellow dot: in practice now")}
+        </p>
+      )}
       {LEVELS.map((lv) => {
         const list = words.filter((w) => w.level === lv.id);
         if (!list.length) return null;
         const locked = lv.id > profile.level;
         return (
-          <section key={lv.id}>
-            <div className={`level-head ${locked ? "locked" : ""}`}>
-              <span className="step">{lv.id}</span>
+          <section key={lv.id} className={locked ? "lv locked" : "lv"}>
+            <div className="rekha lv-head">
+              <span className="n">{lv.id}</span>
               <span>
                 <h2>{lv.name[lang]}</h2>
                 <small>
                   {lv.about[lang]}
-                  {locked && ` · ${pick(lang, "अभी बंद", "अजून बंद", "unlocks later")}`}
+                  {locked && pick(lang, `। स्तर ${lv.id - 1} के बाद खुलेगा`, `. पातळी ${lv.id - 1} नंतर उघडेल`, `. Opens after level ${lv.id - 1}`)}
                 </small>
               </span>
             </div>
-            <div className="word-list">
+            <div className="tiles">
               {list.map((w) => (
-                <Link key={w.id} href={`/words/edit?id=${encodeURIComponent(w.id)}`} className="word-tile">
-                  <div className="print">
-                    {w.photo ? <Picture src={w.photo} alt="" /> : <span className="ph">{w.kind === "category" ? "?" : w.text}</span>}
-                  </div>
+                <Link key={w.id} href={`/words/edit?id=${encodeURIComponent(w.id)}`}>
+                  <span className={w.photo ? "pic" : "pic own"}>
+                    {w.photo ? <Picture src={w.photo} alt="" /> : w.kind === "category" ? "?" : [...w.text][0]}
+                  </span>
+                  {cards.has(w.id) && <span className="on" title={pick(lang, "अभ्यास में", "सरावात", "in practice")} />}
                   <b>{w.text}</b>
-                  {(w.personal || cards.has(w.id)) && (
-                    <span className="tags">
-                      {w.personal && <span className="chip">{pick(lang, "अपना", "आपला", "own")}</span>}
-                      {cards.has(w.id) && (
-                        <span className="chip">{pick(lang, "अभ्यास में", "सरावात", "practising")}</span>
-                      )}
-                    </span>
-                  )}
+                  {w.personal && <small>{pick(lang, "अपना", "आपला", "own")}</small>}
                 </Link>
               ))}
             </div>

@@ -8,11 +8,12 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useProfile } from "../components/useProfile";
+import { VoiceLine } from "../components/VoiceLine";
 import { Picture } from "../components/Picture";
 import { planToday } from "@/lib/today";
 import { withOtherLanguages } from "@/lib/starter";
 import { allCards, allSessions, allWords, getMeta, mediaUrl, saveSession, setMeta, uid } from "@/lib/db";
-import { firstAkshara, matchUtterance } from "@/lib/match";
+import { firstSound, matchUtterance } from "@/lib/match";
 import { reduceWord, startWord, NOT_SAID, TOGETHER, type WordEvent, type WordState } from "@/lib/session";
 import { newCard, reviewCard, dayNumber, type PlannedItem } from "@/lib/schedule";
 import { analyseSession } from "@/lib/analysis";
@@ -24,6 +25,7 @@ import { classifyMiss } from "@/lib/errors";
 import { blank, pick, t } from "@/lib/i18n";
 import { DEFAULT_WAIT } from "@/lib/guide";
 import type { Attempt, Profile, Word } from "@/lib/types";
+import { HeardLine } from "../components/HeardLine";
 import { Skeleton } from "../components/Skeleton";
 
 
@@ -40,6 +42,8 @@ export default function Practice() {
   const [index, setIndex] = useState(0);
   const [started, setStarted] = useState(false);
   const [heard, setHeard] = useState("");
+  /** False while the recognizer is still forming the text; true once it has settled. */
+  const [heardSettled, setHeardSettled] = useState(false);
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState<Notice>("");
   const [flash, setFlash] = useState(false);
@@ -91,11 +95,13 @@ export default function Practice() {
     (alts: string[], final: boolean, cue: number): boolean => {
       if (!word) return false;
       setHeard(alts[0] ?? "");
+      setHeardSettled(final);
       if (word.kind === "category") {
         for (const v of word.variants) {
           if (matchUtterance(alts, { text: v }).verdict === "match") found.current.add(v);
         }
         if (found.current.size >= (word.answersWanted ?? 3)) {
+          setHeardSettled(true);
           dispatch({ type: "heard", verdict: "match", heard: alts[0], at: Date.now() });
           return true;
         }
@@ -103,6 +109,8 @@ export default function Practice() {
       }
       const r = matchUtterance(alts, withOtherLanguages(word, profile?.alsoAccept));
       if (r.verdict === "match") {
+        setHeard(r.heard);
+        setHeardSettled(true);
         dispatch({ type: "heard", verdict: "match", heard: r.heard, at: Date.now() });
         return true;
       }
@@ -172,7 +180,7 @@ export default function Practice() {
       if (cue === 1) await speak(blank(word.sentence).replace("……", ""), lang);
       if (cue === 2) {
         const target = word.kind === "category" ? word.variants.find((v) => !found.current.has(v)) ?? "" : word.text;
-        await speak(firstAkshara(target), lang);
+        await speak(firstSound(target), lang);
       }
       if (cue >= 3) {
         // Level 3: hear the whole word. Last try ("say it with me"): the same, introduced by the prompt.
@@ -257,6 +265,7 @@ export default function Practice() {
     setFlash(false);
     setHoldLeft(0);
     setHeard("");
+    setHeardSettled(false);
     found.current = new Set();
     if (plan && index + 1 < plan.length) {
       setIndex(index + 1);
@@ -359,45 +368,45 @@ export default function Practice() {
   return (
     <main className="practice">
       <div className="practice-top">
-        <div className="bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={plan.length} aria-valuenow={index}>
-          <div className="bar-fill" style={{ width: `${(index / plan.length) * 100}%` }} />
+        <div className="segs" role="progressbar" aria-valuemin={0} aria-valuemax={plan.length} aria-valuenow={index}>
+          {plan.map((_, i) => <i key={i} className={i < index ? "d" : i === index ? "c" : ""} />)}
         </div>
         <small>{index + 1} / {plan.length}</small>
       </div>
 
       <div className="stage" aria-live="polite">
-        {word.kind === "category" ? (
-          <div className="question">
-            {word.sentence}
-            {found.current.size > 0 && <p className="muted" style={{ marginTop: 8 }}>✓ {[...found.current].join(", ")}</p>}
+        {/* The word is the top card of a small deck; the cards behind it are the words still to come. */}
+        <div className={`deck${index === plan.length - 1 ? " last one" : index === plan.length - 2 ? " last" : ""}`}>
+          <div className={`deck-card ${flash ? "flash-ok" : ""}`}>
+            {word.kind === "category" ? (
+              <div className="question">
+                {word.sentence}
+                {found.current.size > 0 && <p className="muted" style={{ marginTop: 8 }}>✓ {[...found.current].join(", ")}</p>}
+              </div>
+            ) : (
+              <div className="photo">{word.photo ? <Picture src={word.photo} alt="" /> : <span className="ph">?</span>}</div>
+            )}
+            {phase.kind === "done" ? (
+              <p className={`prompt ${phase.outcome < NOT_SAID || state.saidTogether ? "ok" : ""}`}>
+                {phase.outcome < NOT_SAID || state.saidTogether ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
+              </p>
+            ) : (
+              word.kind !== "category" && <p className="prompt">{question}</p>
+            )}
           </div>
-        ) : (
-          <div className={`print ${flash ? "flash-ok" : ""}`}>
-            {word.photo ? <Picture src={word.photo} alt="" /> : <span className="ph">?</span>}
-          </div>
-        )}
+        </div>
 
-        {phase.kind === "done" ? (
-          <p className={`prompt ${phase.outcome < NOT_SAID || state.saidTogether ? "ok" : ""}`}>
-            {phase.outcome < NOT_SAID || state.saidTogether ? `${t("wellDone", lang)} ${word.kind === "category" ? "" : word.text}` : word.text}
-          </p>
-        ) : cue === 0 ? (
-          word.kind !== "category" && <p className="prompt">{question}</p>
-        ) : (
+        {phase.kind !== "done" && cue > 0 && (
           <div className="chit">
             <span className="label">{t(cue === 1 ? "cue1" : cue === 2 ? "cue2" : cue === 3 ? "cue3" : "together", lang)}</span>
             {cue === 1 && <div className="sentence">{word.kind === "category" ? `${pick(lang, "जैसे:", "उदा.", "e.g.")} ${categoryTarget}…` : blank(word.sentence || "……")}</div>}
-            {cue === 2 && <div className="akshara">{firstAkshara(word.kind === "category" ? categoryTarget : word.text)}…</div>}
+            {cue === 2 && <div className="akshara">{firstSound(word.kind === "category" ? categoryTarget : word.text)}…</div>}
             {cue >= 3 && <div className="whole">{word.kind === "category" ? categoryTarget : word.text}</div>}
           </div>
         )}
 
-        <div className="listen">
-          {listening && (
-            <span className="wave" aria-hidden>
-              <i /><i /><i /><i />
-            </span>
-          )}
+        <div className="voice">
+          <VoiceLine listening={listening} heard={heard} />
           <span>{listening ? t("listening", lang) : ""}</span>
         </div>
         {notice && <p className="note">{t(notice, lang)}</p>}
@@ -418,7 +427,7 @@ export default function Practice() {
           </button>
         </div>
         {/* What the recognizer heard, for the carer only: a wrong word is never shown to the patient. */}
-        <p className="heard-carer" aria-live="polite">{heard ? <>{pick(lang, "सुना", "ऐकलं", "Heard")}: <b>“{heard}”</b></> : " "}</p>
+        <HeardLine text={heard} settled={heardSettled} lang={lang} />
         <div className="carer-buttons">
           {held ? (
             <button className="ok" onClick={next}>

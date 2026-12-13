@@ -7,7 +7,7 @@ import { useProfile } from "./useProfile";
 import { Logo } from "./Logo";
 import { pick, t } from "@/lib/i18n";
 
-type IconName = "home" | "words" | "progress" | "report";
+type IconName = "home" | "words" | "progress" | "report" | "settings";
 
 function Icon({ name }: { name: IconName }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -16,6 +16,7 @@ function Icon({ name }: { name: IconName }) {
       {name === "home" && <path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" {...p} />}
       {name === "words" && (<><rect x="3.5" y="4" width="17" height="14" rx="2.5" {...p} /><circle cx="9" cy="9.5" r="1.8" {...p} /><path d="m20.5 15-4.5-4.5L7 18" {...p} /></>)}
       {name === "progress" && <path d="M4 19.5h16M7 16v-5M12 16V7M17 16v-8" {...p} />}
+      {name === "settings" && (<><circle cx="12" cy="12" r="3" {...p} /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" {...p} /></>)}
       {name === "report" && (<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" {...p} /><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5" {...p} /></>)}
     </svg>
   );
@@ -40,12 +41,12 @@ export function Nav() {
     { href: "/report", label: pick(lang, "रिपोर्ट", "अहवाल", "Report"), icon: "report", match: (p) => p.startsWith("/report") },
   ];
 
-  const current = tabs.findIndex((tab) => tab.match(path));
-
   return (
+    // On Home the header sits on the indigo band that carries the greeting and today's words.
+    <div className={path === "/" ? "top-band on-home" : "top-band"}>
     <header className="top">
       <Link href="/" className="brand" aria-label="Shabd Saathi home">
-        <Logo size={38} />
+        <Logo size={38} tile />
         <span className="brand-name">{lang === "en" ? "Shabd Saathi" : "शब्द साथी"}</span>
       </Link>
       {!ready && (
@@ -61,9 +62,7 @@ export function Nav() {
       )}
       {profile && (
         <>
-          <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, current) } as React.CSSProperties}>
-            {/* One terracotta tile that slides to the open tab. */}
-            <span className="tab-glow" aria-hidden data-hidden={current < 0 || undefined} />
+          <nav className="tabs" aria-label="Main">
             {tabs.map((tab) => (
               <Link key={tab.href} href={tab.href} aria-current={tab.match(path) ? "page" : undefined}>
                 <span className="ic"><Icon name={tab.icon} /></span>
@@ -71,12 +70,23 @@ export function Nav() {
               </Link>
             ))}
           </nav>
-          <Link href="/guide" className="help" aria-current={path === "/guide" ? "page" : undefined}>
-            <span className="help-q" aria-hidden>?</span>
-            <span>{pick(lang, "मदद", "मदत", "Help")}</span>
-          </Link>
+          <span className="top-actions">
+            <Link href="/guide" className="help" aria-current={path === "/guide" ? "page" : undefined}>
+              <span className="help-q" aria-hidden>?</span>
+              <span>{pick(lang, "मदद", "मदत", "Help")}</span>
+            </Link>
+            <Link
+              href="/settings"
+              className="settings-btn"
+              aria-label={pick(lang, "सेटिंग", "सेटिंग", "Settings")}
+              aria-current={path === "/settings" ? "page" : undefined}
+            >
+              <Icon name="settings" />
+            </Link>
+          </span>
         </>
       )}
     </header>
+    </div>
   );
 }

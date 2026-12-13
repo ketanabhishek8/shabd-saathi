@@ -10,6 +10,7 @@ import type { Attempt, ErrorType, ProbeResult, Profile, SessionRecord, Word } fr
 import { maintenance, summariseProbes, type ProbeSummary } from "./probes";
 import { pool, wordStats, type Pooled, type WordStat } from "./stats";
 import { summariseDose, type DoseSummary } from "./dose";
+import { firstTryCloseness, gettingCloser, probeCloseness, type CloserRow } from "./closeness";
 
 export const REPORT_DAYS = 7;
 
@@ -18,7 +19,11 @@ export interface ReportData {
   sessions: SessionRecord[];
   pooled: Pooled;
   stats: WordStat[];
-  misses: { id: string; item: string; heard: string; type: ErrorType }[];
+  misses: { id: string; item: string; heard: string; type: ErrorType; closeness: number | null }[];
+  /** Per practised word, how close first tries were heard, week by week. Report only. */
+  closer: CloserRow[];
+  /** Naming check round → average closeness on treated items (null if nothing to score). */
+  checkCloseness: Record<number, number | null>;
   dose: DoseSummary;
   probe: ProbeSummary;
   kept: { kept: number; total: number };
@@ -35,6 +40,17 @@ export function buildReport(
   const since = now - REPORT_DAYS * 86_400_000;
   const recent = attempts.filter((x) => x.at >= since);
   const byId = new Map(words.map((x) => [x.id, x.text]));
+  const wordById = new Map(words.map((x) => [x.id, x]));
+  const checkCloseness: Record<number, number | null> = {};
+  const perRound = new Map<number, number[]>();
+  for (const p of probes) {
+    if (p.control) continue;
+    const c = probeCloseness(p, wordById.get(p.wordId), words);
+    const xs = perRound.get(p.round) ?? [];
+    if (c !== null) xs.push(c);
+    perRound.set(p.round, xs);
+  }
+  for (const [round, xs] of perRound) checkCloseness[round] = xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
   return {
     profile: { patientName: profile.patientName, carerName: profile.carerName, lang: profile.lang, level: profile.level },
     sessions: allSessions.filter((x) => x.startedAt >= since),
@@ -45,7 +61,15 @@ export function buildReport(
       .filter((x) => x.cueLevel > 0 && x.firstHeard && x.firstError && x.firstError !== "none")
       .sort((x, y) => y.at - x.at)
       .slice(0, 10)
-      .map((x) => ({ id: x.id, item: byId.get(x.wordId) ?? "?", heard: x.firstHeard!, type: x.firstError! })),
+      .map((x) => ({
+        id: x.id,
+        item: byId.get(x.wordId) ?? "?",
+        heard: x.firstHeard!,
+        type: x.firstError!,
+        closeness: firstTryCloseness(x, wordById.get(x.wordId), words),
+      })),
+    closer: gettingCloser(attempts, words, now),
+    checkCloseness,
     dose: summariseDose(allSessions, now),
     probe: summariseProbes(probes, allSessions.length ? Math.min(...allSessions.map((x) => x.startedAt)) : null),
     kept: maintenance(attempts),

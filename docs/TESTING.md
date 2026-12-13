@@ -1,8 +1,8 @@
 # Testing and security
 
-Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 97 tests).
+Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 141 tests).
 
-## Automated tests (97, all passing)
+## Automated tests (141, all passing)
 
 | File | What it covers |
 |---|---|
@@ -16,6 +16,12 @@ Last run: 29 Nov 2026. Run everything with `npm run check` (type check + 97 test
 | `tests/real-hearing.test.ts` | 23 real transcripts from a person reading lines aloud into Chrome's recognizer (see "Real speech" below) |
 | `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
+| `tests/sw.test.ts` | Offline: a cached page is never shown under another page's address; uncached pages go to Home, with no redirect loop |
+| `tests/reportSnapshot.test.ts` | The therapist report link: keeps the last 7 days, leaves out photos and recordings, survives the round trip, ignores broken links |
+| `tests/closeness.test.ts` | The closeness score on the therapist report: how near a heard word is to the target |
+| `tests/stt.test.ts` | Live transcript with slow speech: pieces are kept across restarts, judged only after a pause, joined pieces are tried |
+| `tests/levelProgress.test.ts` | The level meter on Home: share said alone, the mark for the next level |
+| `tests/streak.test.ts` | Days in a row and the week strip |
 | `tests/rules.test.ts` | House rules: one place plays sound, mic only via `askThenListen`, no fetches to other sites, data only in IndexedDB, no keys in the repo, no AI attribution in commits |
 
 ## End-to-end (browser, phone size, production build)

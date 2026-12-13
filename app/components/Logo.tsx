@@ -13,9 +13,10 @@ const BARS = [
 ];
 const DOTS = [25, 75];
 
-export function Logo({ size = 36 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden className="logo">
+/** `tile` puts the mark on the app icon's cream square, so it stays clear on dark or coloured headers. */
+export function Logo({ size = 36, tile = false }: { size?: number; tile?: boolean }) {
+  const mark = (
+    <>
       <rect x="10" y="20" width="80" height="8" rx="2" fill="#23201a" />
       <path d="M18 28H82V62Q82 74 70 74H44Q36 84 24 88Q30 81 30 74Q18 74 18 62Z" fill="#2f43a8" />
       {BARS.map((b) => (
@@ -24,6 +25,18 @@ export function Logo({ size = 36 }: { size?: number }) {
       {DOTS.map((x) => (
         <circle key={x} cx={x} cy="51" r="2.75" fill="#ffffff" />
       ))}
+    </>
+  );
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden className={tile ? "logo tile" : "logo"}>
+      {tile ? (
+        <>
+          <rect width="100" height="100" rx="22" fill="#f7f1e5" />
+          <g transform="translate(4 2) scale(.92)">{mark}</g>
+        </>
+      ) : (
+        mark
+      )}
     </svg>
   );
 }

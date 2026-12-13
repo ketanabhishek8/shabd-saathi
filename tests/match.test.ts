@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { starterWords } from "@/lib/starter";
 import { blankWord, cleanDictation, devKey, editDistance, firstAkshara, matchUtterance, normalize, toLatin } from "@/lib/match";
 
 describe("normalize and keys", () => {
@@ -130,5 +131,32 @@ describe("blankWord (cue sentence from what the carer said)", () => {
     expect(blankWord("रोज़ सुबह राम काका आते हैं", "राम काका")).toBe("रोज़ सुबह ___ आते हैं");
     expect(blankWord("सुबह ___ पीते हैं", "चाय")).toBe("सुबह ___ पीते हैं");
     expect(blankWord("यह बहुत अच्छा है", "चाय")).toBe("यह बहुत अच्छा है ___");
+  });
+});
+
+describe("a lone English 'tea' (recognizers often write it as a letter)", () => {
+  const tea = starterWords("en", 0).find((w) => w.id === "starter-tea")!;
+  it("accepts the ways a recognizer writes it", () => {
+    for (const h of ["tea", "Tea.", "T", "t.", "tee", "Ti", "it's tea", "टी"]) expect(matchUtterance([h], tea).verdict, h).toBe("match");
+  });
+  it("still refuses look-alikes", () => {
+    for (const h of ["the", "it", "to", "tree", "teeth", "key"]) expect(matchUtterance([h], tea).verdict, h).not.toBe("match");
+    // An apostrophe must not leave a stray "t" ("don't" once counted as tea).
+    for (const h of ["I don't know what this is", "can't", "won’t say", "isn't it"]) expect(matchUtterance([h], tea).verdict, h).not.toBe("match");
+  });
+});
+
+describe("a long word the recognizer split into pieces", () => {
+  it("accepts the pieces of a correctly said word", () => {
+    expect(matchUtterance(["medi sin"], { text: "medicine" }).verdict).toBe("match");
+    expect(matchUtterance(["चा य"], { text: "चाय" }).verdict).toBe("match");
+  });
+  it("calls near pieces a near miss, not a different word", () => {
+    expect(matchUtterance(["med is scene"], { text: "medicine" }).verdict).toBe("close");
+  });
+  it("reads an English soft c as s, without touching ch", () => {
+    expect(matchUtterance(["medisin"], { text: "medicine" }).verdict).toBe("match");
+    expect(matchUtterance(["chikoo"], { text: "chikoo" }).verdict).toBe("match");
+    expect(matchUtterance(["sikoo"], { text: "chikoo" }).verdict).not.toBe("match");
   });
 });

@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { OUTCOME_LABEL } from "@/lib/session";
 import { LEVELS } from "@/lib/levels";
 import { pick, t } from "@/lib/i18n";
 import { TherapistLinks } from "./TherapistLinks";
 import { explainMiss } from "@/lib/errors";
+import { firstTryCloseness } from "@/lib/closeness";
 import type { SessionReport } from "@/lib/analysis";
 import type { Attempt, Lang, Word } from "@/lib/types";
 
@@ -101,6 +103,12 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
   const c = COPY[lang];
   const total = Math.max(1, report.trainedN);
   const labels = OUTCOME_LABEL[lang];
+  const allWords = [...words.values()];
+  /** How close the app heard a missed first try (null when it can't be scored fairly). */
+  const closeOf = (a: Attempt) => (a.cueLevel > 0 ? firstTryCloseness(a, words.get(a.wordId), allWords) : null);
+  const anyClose = attempts.some((a) => closeOf(a) !== null);
+  // Hidden until the carer taps: the patient may still be sitting beside them.
+  const [showClose, setShowClose] = useState(false);
   return (
     <div className="stack">
       <section className="card stack">
@@ -228,6 +236,11 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
                             {a.firstError !== "semantic" && <small>{explainMiss(a.firstHeard, words.get(a.wordId)?.text ?? "", a.firstError, lang)}</small>}
                           </>
                         )}
+                        {showClose && closeOf(a) !== null && (
+                          <small className="closeness">
+                            {pick(lang, "कितना पास सुना", "किती जवळ ऐकलं", "How close it was heard")}: <b>{closeOf(a)}%</b>
+                          </small>
+                        )}
                       </span>
                     )}
                   </td>
@@ -235,6 +248,23 @@ export function ReportView({ report, lang, attempts, words }: { report: SessionR
               ))}
             </tbody>
           </table>
+          {anyClose && (
+            <button className="close-toggle" aria-expanded={showClose} onClick={() => setShowClose((x) => !x)}>
+              {showClose
+                ? pick(lang, "“कितना पास सुना” छिपाएँ", "“किती जवळ ऐकलं” लपवा", "Hide “how close it was heard”")
+                : pick(lang, "“कितना पास सुना” देखें", "“किती जवळ ऐकलं” पाहा", "Show “how close it was heard”")}
+            </button>
+          )}
+          {anyClose && showClose && (
+            <p className="muted">
+              {pick(
+                lang,
+                "“कितना पास सुना”: पहली कोशिश में ऐप ने जो सुना, वह सही शब्द के कितना करीब था (आवाज़ें, पहली और आख़िरी आवाज़)। यह ऐप की सुनने की क्षमता पर भी निर्भर है, इसलिए इसे अनुमान मानें।",
+                "“किती जवळ ऐकलं”: पहिल्या प्रयत्नात ॲपने जे ऐकलं, ते बरोबर शब्दाच्या किती जवळ होतं (आवाज, पहिला आणि शेवटचा आवाज). हे ॲपच्या ऐकण्यावरही अवलंबून आहे, म्हणून अंदाज समजा.",
+                "“How close it was heard”: how near the app's hearing of the first try was to the word (shared sounds, first and last sound). It depends on the speech recognizer too, so treat it as an estimate.",
+              )}
+            </p>
+          )}
         </section>
       )}
     </div>

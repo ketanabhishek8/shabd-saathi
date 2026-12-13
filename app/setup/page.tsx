@@ -86,7 +86,7 @@ export default function Setup() {
         <label className="check-row">
           <input type="checkbox" checked={starter} onChange={(e) => setStarter(e.target.checked)} />
           <span>
-            <b>{pick(lang, "शुरुआती 28 शब्द जोड़ें", "सुरुवातीचे 28 शब्द जोडा", "Add 28 starter words")}</b>
+            <b>{pick(lang, "शुरुआती 53 शब्द जोड़ें", "सुरुवातीचे 53 शब्द जोडा", "Add 53 starter words")}</b>
             <small>{pick(lang, "तस्वीरों के साथ, 5 स्तर। बाद में अपने शब्द भी जोड़ सकते हैं।", "फोटोंसह, 5 पातळ्या. नंतर स्वतःचे शब्दही जोडता येतील.", "With photos, in 5 levels. You can add your own words later.")}</small>
           </span>
         </label>

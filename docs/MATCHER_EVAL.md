@@ -1,12 +1,12 @@
 # How accurate is the word matcher?
 
 The matcher decides whether what the speech recognizer wrote is the word the patient was trying to say
-(`lib/match.ts`). This measures it on **949 labelled cases** built from the 25 picture words
+(`lib/match.ts`). This measures it on **953 labelled cases** built from the 25 picture words
 in Hindi, Marathi and English (`tests/fixtures/asrCases.ts`). Re-run with `EVAL_WRITE=1 npx vitest run tests/matcher-eval.test.ts`.
 
 ## Headline
 
-- **Right answers accepted:** 100.0% (396/396), even when the recognizer spells the word differently, puts it in a sentence or adds a filler.
+- **Right answers accepted:** 100.0% (400/400), even when the recognizer spells the word differently, puts it in a sentence or adds a filler.
 - **Mistakes wrongly accepted:** 0.0% (0/443) (related words, unrelated words, sound errors).
 - **Mistakes sorted into the right kind** (sound / related word / other): 99.1% (446/450).
 
@@ -16,14 +16,14 @@ in Hindi, Marathi and English (`tests/fixtures/asrCases.ts`). Re-run with `EVAL_
 |---|---|---|---|
 | Hindi | 100.0% (143/143) | 0.0% (0/158) | 99.4% (160/161) |
 | Marathi | 100.0% (139/139) | 0.0% (0/148) | 100.0% (152/152) |
-| English | 100.0% (114/114) | 0.0% (0/137) | 97.8% (134/137) |
+| English | 100.0% (118/118) | 0.0% (0/137) | 97.8% (134/137) |
 
 ## Right answers accepted (should be 100%)
 
 | Kind of case | Accepted |
 |---|---|
 | exact | 100.0% (75/75) |
-| listed variant | 100.0% (119/119) |
+| listed variant | 100.0% (123/123) |
 | in a sentence | 100.0% (75/75) |
 | after a filler | 100.0% (75/75) |
 | Latin spelling | 100.0% (17/17) |
@@ -36,7 +36,7 @@ in Hindi, Marathi and English (`tests/fixtures/asrCases.ts`). Re-run with `EVAL_
 |---|---|
 | hi | 100.0% (143/143) |
 | mr | 100.0% (139/139) |
-| en | 100.0% (114/114) |
+| en | 100.0% (118/118) |
 
 ## Mistakes wrongly accepted (should be 0%)
 
@@ -72,6 +72,22 @@ for "phone" is sorted as *other*.
 | sound error: real word | 90.9% (30/33) |
 | sound error: made-up word | 100.0% (44/44) |
 | breathy/plain swap | 100.0% (7/7) |
+
+## Closeness score
+
+How close the app heard a try, from 0 to 100 (`closeness` in `lib/errors.ts`): 60 for shared sounds, plus 20 if the first
+sound is right and 20 if the last is, compared letter by letter (rough Latin spelling) and, in Devanagari, also
+akshara by akshara; the better of the two counts. A wrong word is capped at 95. It is shown in the session summary and the therapist report, never during practice.
+
+| Kind of case | Average closeness |
+|---|---|
+| Right word | 100.0 |
+| Sound mistake | 75.7 |
+| Other word | 11.1 |
+| Nothing heard | 0.0 |
+| Same-group word | no score (meaning mistake, not a near miss) |
+
+A few sound mistakes score 100: the breathy/plain swaps the matcher accepts (see above).
 
 ## What this measurement changed
 

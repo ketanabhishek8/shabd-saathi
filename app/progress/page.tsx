@@ -5,12 +5,10 @@ import { useEffect, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
 import { DoseCard } from "../components/DoseCard";
-import { LanguageSettings } from "../components/LanguageSettings";
-import { NameSettings } from "../components/NameSettings";
 import { ProbeCard } from "../components/ProbeCard";
 import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
-import { allAttempts, allProbes, allSessions, allWords, wipeAll } from "@/lib/db";
+import { allAttempts, allProbes, allSessions, allWords } from "@/lib/db";
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { langTag, pick, t } from "@/lib/i18n";
@@ -18,7 +16,7 @@ import type { Attempt, ProbeResult, SessionRecord, Word } from "@/lib/types";
 import { Skeleton } from "../components/Skeleton";
 
 export default function Progress() {
-  const { profile, setProfile } = useProfile();
+  const { profile } = useProfile();
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [stats, setStats] = useState<WordStat[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -52,11 +50,6 @@ export default function Progress() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000); // free the file from memory
   }
 
-  async function startOver() {
-    if (!confirm(pick(lang, "इस फ़ोन का सारा डेटा हमेशा के लिए मिटाना है?", "या फोनवरचा सगळा डेटा कायमचा पुसायचा?", "Erase all data on this phone for good?"))) return;
-    await wipeAll();
-    location.href = "/setup";
-  }
 
   return (
     <main className="wrap stack">
@@ -131,20 +124,6 @@ export default function Progress() {
         </table>
       </section>
 
-      <section className="card stack" id="settings">
-        <h2>{pick(lang, "सेटिंग", "सेटिंग", "Settings")}</h2>
-        <NameSettings profile={profile} onSaved={setProfile} />
-        <LanguageSettings profile={profile} onSaved={setProfile} />
-        <p className="muted">
-          {pick(
-            lang,
-            "आवाज़ पहचान ब्राउज़र की अपनी है (Chrome में जहाँ हो सके, फ़ोन पर ही)।",
-            "आवाज ओळख ब्राउझरची स्वतःची आहे (Chrome मध्ये जमेल तिथे फोनवरच).",
-            "Speech recognition is the browser's own (on the phone itself where Chrome supports it).",
-          )}
-        </p>
-        <button className="ghost" onClick={startOver}>{pick(lang, "सब मिटाकर नए सिरे से शुरू करें", "सगळं पुसून नव्याने सुरू करा", "Erase everything and start over")}</button>
-      </section>
     </main>
   );
 }

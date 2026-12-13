@@ -26,7 +26,7 @@ describe("the therapist report carried to Safari for printing", () => {
 
   it("keeps the last 7 days and leaves out photos and recordings", () => {
     expect(data.pooled.n).toBe(2);
-    expect(data.misses).toEqual([{ id: "a2", item: "चहा", heard: "चाक", type: "phonemic" }]);
+    expect(data.misses).toEqual([{ id: "a2", item: "चहा", heard: "चाक", type: "phonemic", closeness: 60 }]);
     expect(JSON.stringify(data)).not.toMatch(/base64/);
     expect(data.profile).toEqual({ patientName: "आजोबा", carerName: "Meera", lang: "mr", level: 2 });
   });

@@ -45,7 +45,9 @@ export function normalize(text: string): string {
     .replace(ZERO_WIDTH, "")
     .replace(NUKTA, "")
     .replace(DEV_PUNCT, " ")
-    .replace(/[.,!?;:"'()\-–—…]/g, " ")
+    // An apostrophe joins a word ("don't" → "dont"), so it can't leave a stray letter like "t" (= tea).
+    .replace(/['’‘]/g, "")
+    .replace(/[.,!?;:"()\-–—…]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -118,7 +120,9 @@ const isDevanagari = (s: string) => /[ऀ-ॿ]/.test(s);
 /** Comparable key for any word, in either script. */
 export function wordKey(word: string, script: "dev" | "lat"): string {
   if (script === "dev") return isDevanagari(word) ? devKey(word) : "";
-  return latinKey(isDevanagari(word) ? toLatin(word) : word);
+  if (isDevanagari(word)) return latinKey(toLatin(word));
+  // English soft c sounds like s ("medicine", "rice"); checked before "ch" becomes "c".
+  return latinKey(word.toLowerCase().replace(/c(?=[eiy])/g, "s"));
 }
 
 /** Levenshtein distance over code points. */
@@ -150,6 +154,11 @@ function windows(text: string, maxWords: number): string[] {
   for (let size = 1; size <= maxWords; size++) {
     for (let i = 0; i + size <= words.length; i++) out.push(words.slice(i, i + size).join(" "));
   }
+  // A recognizer may split one long or slowly said word into pieces ("med is scene" for
+  // "medicine"): also try 2–3 neighbouring pieces joined together.
+  for (let size = 2; size <= 3; size++) {
+    for (let i = 0; i + size <= words.length; i++) out.push(words.slice(i, i + size).join(""));
+  }
   return out;
 }
 
@@ -178,6 +187,12 @@ export function matchUtterance(alternatives: string[], target: Target): MatchRes
           const a = wordKey(form, script);
           const b = wordKey(span, script);
           if (!a || !b) continue;
+          // A one-letter form ("t", how a recognizer may write a lone "tea") must be heard exactly:
+          // by rough spelling "the" would also become "t".
+          if ([...a].length === 1) {
+            if (normalize(span) === normalize(form)) return { verdict: "match", heard: alt, distance: 0 };
+            continue;
+          }
           const d = editDistance(a, b);
           if (d === 0) return { verdict: "match", heard: alt, distance: 0 };
           if (d < best.distance) {
@@ -246,6 +261,18 @@ export function blankWord(sentence: string, word: string): string {
   }
   if (best) return replace(best.i, size, "___");
   return `${s} ___`;
+}
+
+/**
+ * English words whose opening letters don't show how they start get their own
+ * first-sound cue: "pillow" would share "pi" with pineapple ("pie"), "cooking" "co" with cow.
+ * Each value is shown on screen and is the key of its own voice clip.
+ */
+export const EN_FIRST_SOUND: Record<string, string> = { pillow: "pil", cooking: "coo", calendar: "cal" };
+
+/** The first-sound cue for a word: an English override if there is one, else the first akshara. */
+export function firstSound(word: string): string {
+  return EN_FIRST_SOUND[word.trim().toLowerCase()] ?? firstAkshara(word);
 }
 
 /**
