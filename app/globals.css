@@ -1030,7 +1030,7 @@ h1, h2, h3 { letter-spacing: 0; }
 /* Until the frame is drawn, show nothing but the dark backdrop colour (no flash of the laptop layout). */
 @media (min-width: 720px) {
   html[data-view="phone"] body { background: #0f1438; }
-  html[data-view="phone"] body > :not(.pf-backdrop):not(script) { display: none; }
+  html[data-view="phone"] body > :not(.pf-backdrop):not(script):not([data-dev-clock]) { display: none; }
 }
 
 /* Setup form inside the Welcome sheet: smaller type, in every language. */
