@@ -14,7 +14,7 @@ Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 156 tes
 | `tests/starter.test.ts` | Switching language converts built-in words and keeps progress; "also accept" other languages |
 | `tests/i18n.test.ts` | Every piece of app text and every starter word exists in Hindi, Marathi and English, in the right script |
 | `tests/real-hearing.test.ts` | 23 real transcripts from a person reading lines aloud into Chrome's recognizer (see "Real speech" below) |
-| `tests/matcher-eval.test.ts` | Matcher accuracy on 949 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.1% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
+| `tests/matcher-eval.test.ts` | Matcher accuracy on 2,160 labelled cases: 100% of right answers accepted, 0% of mistakes accepted, 99.6% of mistakes sorted correctly ([MATCHER_EVAL.md](MATCHER_EVAL.md)) |
 | `tests/voice.test.ts` | Every spoken line has a clip; no clip runs long |
 | `tests/sw.test.ts` | Offline: a cached page is never shown under another page's address; uncached pages go to Home, with no redirect loop |
 | `tests/reportSnapshot.test.ts` | The therapist report link: keeps the last 7 days, leaves out photos and recordings, survives the round trip, ignores broken links |

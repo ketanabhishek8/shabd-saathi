@@ -125,9 +125,9 @@ One page in English, printable or saved as a PDF (also from the iPhone home-scre
 
 | What we measured | Result | Details |
 |---|---|---|
-| Right answers accepted by the word matcher | **100%** (396/396) | 949 labelled cases in Hindi, Marathi and English: spelling variants, sentences, fillers, Latin spellings ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
-| Mistakes wrongly accepted | **0%** (0/443) | Related words, unrelated words, sound errors |
-| Mistakes sorted into the right kind | **99.1%** (446/450) | Sound error / related word / other |
+| Right answers accepted by the word matcher | **100%** (728/728) | 2,160 labelled cases in Hindi, Marathi and English: spelling variants, sentences, fillers, Latin spellings ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
+| Mistakes wrongly accepted | **0%** (0/1,236) | Related words, unrelated words, sound errors |
+| Mistakes sorted into the right kind | **99.6%** (1,243/1,248) | Sound error / related word / other |
 | Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
 | Automated checks | **156 tests** | Word matching, cue steps, scheduling, statistics, voice clips, offline pages, house rules |
 | Starter-word levels vs published frequency norms | **Order confirmed in Hindi** | Every level-2 word is more frequent than every level-3 word in Shabd, the Hindi frequency database ([WORD_NORMS.md](docs/WORD_NORMS.md)) |

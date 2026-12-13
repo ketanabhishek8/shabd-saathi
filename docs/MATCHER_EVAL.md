@@ -1,58 +1,58 @@
 # How accurate is the word matcher?
 
 The matcher decides whether what the speech recognizer wrote is the word the patient was trying to say
-(`lib/match.ts`). This measures it on **953 labelled cases** built from the 25 picture words
+(`lib/match.ts`). This measures it on **2160 labelled cases** built from the 45 picture words
 in Hindi, Marathi and English (`tests/fixtures/asrCases.ts`). Re-run with `EVAL_WRITE=1 npx vitest run tests/matcher-eval.test.ts`.
 
 ## Headline
 
-- **Right answers accepted:** 100.0% (400/400), even when the recognizer spells the word differently, puts it in a sentence or adds a filler.
-- **Mistakes wrongly accepted:** 0.0% (0/443) (related words, unrelated words, sound errors).
-- **Mistakes sorted into the right kind** (sound / related word / other): 99.1% (446/450).
+- **Right answers accepted:** 100.0% (728/728), even when the recognizer spells the word differently, puts it in a sentence or adds a filler.
+- **Mistakes wrongly accepted:** 0.0% (0/1236) (related words, unrelated words, sound errors).
+- **Mistakes sorted into the right kind** (sound / related word / other): 99.6% (1243/1248).
 
 ## By language
 
 | Language | Right answers accepted | Mistakes wrongly accepted | Mistakes sorted correctly |
 |---|---|---|---|
-| Hindi | 100.0% (143/143) | 0.0% (0/158) | 99.4% (160/161) |
-| Marathi | 100.0% (139/139) | 0.0% (0/148) | 100.0% (152/152) |
-| English | 100.0% (118/118) | 0.0% (0/137) | 97.8% (134/137) |
+| Hindi | 100.0% (264/264) | 0.0% (0/430) | 99.8% (435/436) |
+| Marathi | 100.0% (259/259) | 0.0% (0/415) | 99.8% (420/421) |
+| English | 100.0% (205/205) | 0.0% (0/391) | 99.2% (388/391) |
 
 ## Right answers accepted (should be 100%)
 
 | Kind of case | Accepted |
 |---|---|
-| exact | 100.0% (75/75) |
-| listed variant | 100.0% (123/123) |
-| in a sentence | 100.0% (75/75) |
-| after a filler | 100.0% (75/75) |
+| exact | 100.0% (135/135) |
+| listed variant | 100.0% (244/244) |
+| in a sentence | 100.0% (135/135) |
+| after a filler | 100.0% (135/135) |
 | Latin spelling | 100.0% (17/17) |
-| spelling: long/short vowel | 100.0% (24/24) |
-| spelling: nukta dropped | 100.0% (2/2) |
-| spelling: श/ष/स | 100.0% (4/4) |
-| spelling: chandrabindu/anusvara | 100.0% (5/5) |
+| spelling: long/short vowel | 100.0% (36/36) |
+| spelling: nukta dropped | 100.0% (4/4) |
+| spelling: chandrabindu/anusvara | 100.0% (15/15) |
+| spelling: श/ष/स | 100.0% (7/7) |
 
 | Language | Accepted |
 |---|---|
-| hi | 100.0% (143/143) |
-| mr | 100.0% (139/139) |
-| en | 100.0% (118/118) |
+| hi | 100.0% (264/264) |
+| mr | 100.0% (259/259) |
+| en | 100.0% (205/205) |
 
 ## Mistakes wrongly accepted (should be 0%)
 
 | Kind of mistake | Wrongly accepted |
 |---|---|
-| related word (same group) | 0.0% (0/216) |
-| unrelated word | 0.0% (0/150) |
+| related word (same group) | 0.0% (0/858) |
+| unrelated word | 0.0% (0/270) |
 | sound error: real word | 0.0% (0/33) |
-| sound error: made-up word | 0.0% (0/44) |
-| breathy/plain swap | 80.0% (28/35) |
+| sound error: made-up word | 0.0% (0/75) |
+| breathy/plain swap | 80.3% (49/61) |
 
 | Language (without breathy/plain swaps) | Wrongly accepted |
 |---|---|
-| hi | 0.0% (0/158) |
-| mr | 0.0% (0/148) |
-| en | 0.0% (0/137) |
+| hi | 0.0% (0/430) |
+| mr | 0.0% (0/415) |
+| en | 0.0% (0/391) |
 
 **Breathy/plain swaps** (छाय for चाय, धूध for दूध) are mostly accepted. This is a side effect of the matcher's rough
 Latin spelling, which exists so that English loanwords match (फ़ोन = "phone") and which merges breathy and plain
@@ -67,11 +67,11 @@ for "phone" is sorted as *other*.
 
 | Kind of mistake | Sorted correctly |
 |---|---|
-| related word (same group) | 100.0% (216/216) |
-| unrelated word | 99.3% (149/150) |
+| related word (same group) | 100.0% (858/858) |
+| unrelated word | 99.3% (268/270) |
 | sound error: real word | 90.9% (30/33) |
-| sound error: made-up word | 100.0% (44/44) |
-| breathy/plain swap | 100.0% (7/7) |
+| sound error: made-up word | 100.0% (75/75) |
+| breathy/plain swap | 100.0% (12/12) |
 
 ## Closeness score
 
@@ -82,8 +82,8 @@ akshara by akshara; the better of the two counts. A wrong word is capped at 95. 
 | Kind of case | Average closeness |
 |---|---|
 | Right word | 100.0 |
-| Sound mistake | 75.7 |
-| Other word | 11.1 |
+| Sound mistake | 77.2 |
+| Other word | 14.1 |
 | Nothing heard | 0.0 |
 | Same-group word | no score (meaning mistake, not a near miss) |
 
