@@ -50,6 +50,21 @@ export async function getProfile(): Promise<Profile | undefined> {
   return (await db()).get("profile", "me");
 }
 
+/**
+ * Asks the browser to keep this site's data (names, photos, history) instead of clearing it when the
+ * phone is short on space. It is only a request: the browser may say no, and it does not stop someone
+ * clearing site data by hand. Safe to call more than once.
+ */
+export async function keepData(): Promise<boolean> {
+  try {
+    const store = typeof navigator !== "undefined" ? navigator.storage : undefined;
+    if (!store?.persist) return false;
+    return (await store.persisted?.()) || (await store.persist());
+  } catch {
+    return false;
+  }
+}
+
 export async function saveProfile(p: Profile): Promise<void> {
   await (await db()).put("profile", p);
 }

@@ -34,7 +34,7 @@ const KEY_MAP: Record<string, string> = {
   "ष": "स", // ष → स
   "ण": "न", // ण → न
   "ळ": "ल", // ळ (Marathi) → ल
-  "व": "ब", // व → ब (often confused in speech)
+  // व and ब are NOT merged: वन/बन and वाल/बाल are different words, and b-for-v is a sound error to count.
 };
 
 /** NFC, lower case, no zero-width chars, nukta or punctuation; single spaces. */

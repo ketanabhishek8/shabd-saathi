@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { pick } from "@/lib/i18n";
-import { saveProfile, saveWord } from "@/lib/db";
+import { keepData, saveProfile, saveWord } from "@/lib/db";
 import { starterWords } from "@/lib/starter";
 import type { Lang } from "@/lib/types";
 
@@ -32,6 +32,7 @@ export function SetupForm({ lang, setLang, flat }: { lang: Lang; setLang: (l: La
     const now = Date.now();
     await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now });
     if (starter) for (const w of starterWords(lang, now)) await saveWord(w);
+    void keepData(); // ask the browser not to clear this phone's practice history
     router.replace("/");
   }
 

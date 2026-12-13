@@ -71,6 +71,19 @@ describe("matchUtterance", () => {
   });
 });
 
+describe("व and ब stay different sounds", () => {
+  it("does not accept ब for व, or the reverse", () => {
+    expect(matchUtterance(["बन"], { text: "वन" }).verdict).not.toBe("match");
+    expect(matchUtterance(["वाल"], { text: "बाल" }).verdict).not.toBe("match");
+    expect(matchUtterance(["दबाई"], { text: "दवाई" }).verdict).not.toBe("match");
+  });
+  it("still accepts the same word, and a near miss counts as close, not said", () => {
+    expect(matchUtterance(["दवाई"], { text: "दवाई" }).verdict).toBe("match");
+    expect(matchUtterance(["चावल"], { text: "चावल" }).verdict).toBe("match");
+    expect(matchUtterance(["बन"], { text: "वन" }).verdict).toBe("close");
+  });
+});
+
 describe("firstAkshara", () => {
   it("returns the first sound unit", () => {
     expect(firstAkshara("चश्मा")).toBe("च");
