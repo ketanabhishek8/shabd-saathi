@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProfile } from "../components/useProfile";
 import { SetupForm, setupSteps } from "../components/SetupForm";
@@ -30,6 +30,23 @@ export default function Welcome() {
   // false: the welcome; true: the setup form has risen into the same sheet.
   const [form, setForm] = useState(false);
   const c = TEXT[lang];
+  // The sheet is as tall as its content (plus a clear gap above the button), so no empty white space is left.
+  const paneRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [sheetH, setSheetH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const pane = paneRef.current;
+    const inner = innerRef.current;
+    if (!pane || !inner) return;
+    const measure = () => {
+      const cs = getComputedStyle(pane);
+      setSheetH(Math.ceil(inner.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [lang]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -64,8 +81,9 @@ export default function Welcome() {
             ))}
           </div>
         </section>
-        <section className="wl-sheet">
-          <div className="wl-pane wl-welcome" aria-hidden={form} inert={form}>
+        <section className="wl-sheet" style={sheetH ? ({ "--wl-h": `${sheetH}px` } as React.CSSProperties) : undefined}>
+          <div className="wl-pane wl-welcome" ref={paneRef} aria-hidden={form} inert={form}>
+            <div className="wl-inner" ref={innerRef}>
             <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
             <p className="wl-tag">{t("tagline", lang)}</p>
             <ol className="how">
@@ -76,6 +94,7 @@ export default function Welcome() {
             <div className="wl-push">
               <button type="button" className="wl-cta" onClick={() => setForm(true)}>{c.start}</button>
               <p className="wl-note">{c.free}</p>
+            </div>
             </div>
           </div>
           <div className="wl-pane wl-formpane" aria-hidden={!form} inert={!form}>

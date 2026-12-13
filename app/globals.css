@@ -997,9 +997,9 @@ h1, h2, h3 { letter-spacing: 0; }
 @keyframes wl-chip { from { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } }
 @keyframes wl-drift { 50% { transform: translate(-50%, calc(-50% - 7px)); } }
 
-.wl-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #fff; border-radius: 32px 32px 0 0; z-index: 2; box-shadow: 0 -18px 40px -20px rgba(8, 12, 50, 0.5); transition: height 0.9s var(--ease); overflow: hidden; }
-.form .wl-sheet { height: 86%; }
-@media (max-height: 760px) { .form .wl-sheet { height: 86%; } .form .wl-top { height: 20%; } }
+.wl-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wl-h, 50%); max-height: 70%; background: #fff; border-radius: 32px 32px 0 0; z-index: 2; box-shadow: 0 -18px 40px -20px rgba(8, 12, 50, 0.5); transition: height 0.9s var(--ease); overflow: hidden; }
+.form .wl-sheet { height: 86%; max-height: 86%; }
+@media (max-height: 760px) { .form .wl-sheet { height: 86%; max-height: 86%; } .form .wl-top { height: 20%; } }
 .wl-pane { position: absolute; inset: 0; padding: 28px 26px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
 .wl-welcome { opacity: 1; transition: opacity 0.35s var(--ease), transform 0.8s var(--ease), visibility 0s; }
 .form .wl-welcome { opacity: 0; transform: translateY(-28px); visibility: hidden; pointer-events: none; transition: opacity 0.35s var(--ease), transform 0.8s var(--ease), visibility 0s 0.5s; }
@@ -1011,14 +1011,15 @@ h1, h2, h3 { letter-spacing: 0; }
 .wl-welcome .how li { grid-template-columns: 26px 1fr; gap: 10px; }
 .wl-welcome .how .num { width: 26px; height: 26px; font-size: 0.8rem; }
 .wl-welcome .how li { line-height: 1.4; }
-.wl-push { margin-top: auto; padding-top: 24px; display: grid; gap: 14px; }
+.wl-inner { display: flex; flex-direction: column; }
+.wl-push { margin-top: 0; padding-top: 32px; display: grid; gap: 14px; }
 .wl-cta { width: 100%; min-height: 56px; border-radius: 16px; background: var(--turmeric); color: var(--ink); font-weight: 800; font-size: 1rem; border: 0; box-shadow: 0 5px 0 var(--accent-press); transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .wl-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-press); }
 .wl-note { text-align: center; color: var(--ink-2); font-size: 0.8rem; margin: 0; }
 .wl-back { align-self: flex-start; min-height: 44px; margin: -8px 0 6px -8px; padding: 0 10px; background: none; border: 0; box-shadow: none; color: var(--ink-2); font-weight: 800; font-size: 0.95rem; }
 .wl-formpane h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 800; margin: 0 0 16px; }
 .setup-form.flat { padding: 0; background: none; border: 0; box-shadow: none; }
-@media (max-height: 760px) { .wl-hero { transform: scale(0.68); top: 60%; } .wl-sheet { height: 62%; } .wl-top { height: 46%; } .wl-welcome h1 { font-size: 1.4rem; } .wl-tag { margin: 8px 0 10px; } }
+@media (max-height: 760px) { .wl-hero { transform: scale(0.68); top: 60%; } .wl-top { height: 46%; } .wl-welcome h1 { font-size: 1.4rem; } .wl-tag { margin: 8px 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .wl-ring, .wl-mark, .wl-chip { animation: none; } .wl-cta, .wl-top, .wl-sheet, .wl-hero, .wl-pane { transition-duration: 0.01ms !important; transition-delay: 0s !important; } }
 .wl-formpane .privacy { margin-top: 18px; text-align: center; }
 
