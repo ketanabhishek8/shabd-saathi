@@ -15,6 +15,8 @@ export interface Profile {
   level: number;
   /** True when the carer or therapist chose the level: the app then never moves it by itself. */
   levelLock?: boolean;
+  /** Testing mode (ticked at setup): shows the demo day buttons. */
+  testing?: boolean;
   createdAt: number;
 }
 

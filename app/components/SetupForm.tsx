@@ -31,11 +31,11 @@ export function SetupForm({ lang, setLang, flat }: { lang: Lang; setLang: (l: La
     if (!patientName.trim() || !agreed) return;
     setBusy(true);
     const now = Date.now();
-    await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now });
+    await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now, ...(testing ? { testing: true } : {}) });
     if (starter) for (const w of starterWords(lang, now)) await saveWord(w);
     void keepData(); // ask the browser not to clear this phone's practice history
-    // Testing mode shows the demo day buttons (instrumentation-client.ts listens for this).
-    if (testing) window.dispatchEvent(new CustomEvent("shabd:testing", { detail: true }));
+    // Tell the corner pill (TestingClock) that Testing mode is on.
+    if (testing) window.dispatchEvent(new Event("shabd:testing"));
     router.replace("/");
   }
 

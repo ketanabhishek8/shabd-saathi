@@ -4,6 +4,7 @@ import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
 import { RegisterSW } from "./components/RegisterSW";
 import { PhoneFrame } from "./components/PhoneFrame";
+import { TestingClock } from "./components/TestingClock";
 import { PHONE_VIEW } from "@/lib/viewMode";
 
 // Link previews need absolute URLs. On Vercel the production address is provided at build
@@ -56,9 +57,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="hi" data-view={PHONE_VIEW ? "phone" : "laptop"} suppressHydrationWarning>
       <body>
         <PhoneFrame>
-          <Nav />
-          {children}
-          <Footer />
+          <TestingClock>
+            <Nav />
+            {children}
+            <Footer />
+          </TestingClock>
         </PhoneFrame>
         <RegisterSW />
       </body>

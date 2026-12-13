@@ -209,8 +209,8 @@ export async function wipeAll(): Promise<void> {
   const tx = d.transaction([...stores], "readwrite");
   for (const s of stores) await tx.objectStore(s).clear();
   await tx.done;
-  // Erasing everything also switches Testing mode off (instrumentation-client.ts listens for this).
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("shabd:testing", { detail: false }));
+  // Erasing everything also switches Testing mode off (TestingClock listens for this).
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("shabd:testing"));
 }
 
 /** Object URL for a word's picture: built-in starter path or a stored photo. */
