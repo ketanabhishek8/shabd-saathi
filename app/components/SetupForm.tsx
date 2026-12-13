@@ -24,6 +24,7 @@ export function SetupForm({ lang, setLang, flat }: { lang: Lang; setLang: (l: La
   const [starter, setStarter] = useState(true);
   const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [testing, setTesting] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,6 +34,8 @@ export function SetupForm({ lang, setLang, flat }: { lang: Lang; setLang: (l: La
     await saveProfile({ id: "me", patientName: patientName.trim(), carerName: carerName.trim(), lang, level: 1, createdAt: now, consentAt: now });
     if (starter) for (const w of starterWords(lang, now)) await saveWord(w);
     void keepData(); // ask the browser not to clear this phone's practice history
+    // Testing mode shows the demo day buttons (instrumentation-client.ts listens for this).
+    if (testing) window.dispatchEvent(new CustomEvent("shabd:testing", { detail: true }));
     router.replace("/");
   }
 
@@ -71,6 +74,13 @@ export function SetupForm({ lang, setLang, flat }: { lang: Lang; setLang: (l: La
           <span>
             <b>{pick(lang, "शुरुआती 53 शब्द जोड़ें", "सुरुवातीचे 53 शब्द जोडा", "Add 53 starter words")}</b>
             <small>{pick(lang, "तस्वीरों के साथ, 5 स्तर। बाद में अपने शब्द भी जोड़ सकते हैं।", "फोटोंसह, 5 पातळ्या. नंतर स्वतःचे शब्दही जोडता येतील.", "With photos, in 5 levels. You can add your own words later.")}</small>
+          </span>
+        </label>
+        <label className="check-row">
+          <input type="checkbox" checked={testing} onChange={(e) => setTesting(e.target.checked)} />
+          <span>
+            <b>{pick(lang, "टेस्टिंग मोड", "टेस्टिंग मोड", "Testing mode")}</b>
+            <small>{pick(lang, "सिर्फ़ डेमो के लिए: कोने में दिन बदलने के बटन (−1, +1, +7) दिखते हैं।", "फक्त डेमोसाठी: कोपऱ्यात दिवस बदलण्याची बटणे (−1, +1, +7) दिसतात.", "For demos only: shows buttons in the corner to move the app's date (−1, +1, +7).")}</small>
           </span>
         </label>
         <label className="check-row consent">
