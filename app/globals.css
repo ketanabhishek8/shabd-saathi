@@ -676,7 +676,7 @@ h1, h2, h3 { letter-spacing: 0; }
 .home-band { background: var(--indigo); color: #fff; border-radius: 0 0 32px 32px; }
 .home-band-in { max-width: 680px; margin: 0 auto; padding: 4px 18px 24px; }
 .home-band .day { color: #c9d0f5; font-size: 0.95rem; margin-top: 10px; }
-.home-band h1 { font-size: clamp(2rem, 8vw, 2.6rem); line-height: 1.25; }
+.home-band h1 { font-size: clamp(calc(2rem - 1px), calc(8vw - 1px), calc(2.6rem - 1px)); line-height: 1.25; }
 .home-band .edit-name { background: rgba(255, 255, 255, 0.14); border-color: transparent; color: #fff; }
 .today-go { display: block; color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .today-go:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 4px; border-radius: 18px; }
