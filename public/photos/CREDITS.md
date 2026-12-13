@@ -29,3 +29,23 @@ Photos from [Pexels](https://www.pexels.com), used under the [Pexels License](ht
 | walk | Mathias Reding | https://www.pexels.com/photo/anonymous-senior-man-in-outerwear-on-city-street-4397159/ |
 | write | Pavel Mudarra | https://www.pexels.com/photo/student-writing-notes-with-colored-pens-37627847/ |
 | eat | Vivaan Rupani | https://www.pexels.com/photo/white-rice-on-white-and-red-floral-ceramic-plate-7351644/ |
+| rice | makafood | https://www.pexels.com/photo/a-white-rice-on-a-stainless-bowl-8956718/ |
+| dal | Rahul Sonawane | https://www.pexels.com/photo/yellow-chickpea-soup-served-in-black-bowl-next-to-tomato-17200447/ |
+| egg | Rio Lecatompessy | https://www.pexels.com/photo/close-up-photo-of-pile-of-brown-eggs-in-a-bowl-4184073/ |
+| fan | Erfan Amiri | https://www.pexels.com/photo/a-blue-fan-on-a-rug-in-a-room-28054343/ |
+| salt | Jonathan Cooper | https://www.pexels.com/photo/close-up-shot-of-a-salt-shaker-11643228/ |
+| spoon | Vural Yavas | https://www.pexels.com/photo/minimalist-spoon-on-white-circle-background-41427358/ |
+| comb | Pavel Danilyuk | https://www.pexels.com/photo/close-up-photo-of-hair-comb-7518716/ |
+| towel | Dom J | https://www.pexels.com/photo/white-and-maroon-rugs-45980/ |
+| pillow | Katrin Bolovtsova | https://www.pexels.com/photo/throw-pillow-on-a-chair-6312058/ |
+| slippers | Atlantic Ambience | https://www.pexels.com/photo/pair-of-fluffy-slippers-12969102/ |
+| scissors | Lorencius Stefanus | https://www.pexels.com/photo/scissors-with-black-handle-8125680/ |
+| wallet | Gül Işık | https://www.pexels.com/photo/collection-of-stylish-leather-wallets-on-pink-background-37326652/ |
+| mirror | Mirza Farhan | https://www.pexels.com/photo/mirror-over-sink-in-bathroom-15456260/ |
+| ladder | Tima Miroshnichenko | https://www.pexels.com/photo/grayscale-photo-of-a-person-on-a-ladder-6474190/ |
+| calendar | Marina Endzhirgli | https://www.pexels.com/photo/rustic-december-calendar-page-with-vintage-style-35013837/ |
+| read | Ekaterina Kobzareva | https://www.pexels.com/photo/photo-of-elderly-man-reading-news-paper-8677432/ |
+| sit | Mehmet Turgut Kirkgoz | https://www.pexels.com/photo/elderly-woman-sitting-on-wooden-chair-19821634/ |
+| cut | Apurva Chandwadkar | https://www.pexels.com/photo/traditional-indian-cooking-process-with-sliced-vegetables-37330104/ |
+| laugh | Sagar Gnawali | https://www.pexels.com/photo/elderly-man-in-a-traditional-cap-laughing-14319247/ |
+| cook | Apurva Chandwadkar | https://www.pexels.com/photo/senior-indian-woman-cooking-in-kitchen-37330105/ |
