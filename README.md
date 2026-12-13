@@ -18,7 +18,7 @@
 
 After a stroke, many people know exactly what they want to say but can't find the word. This is **aphasia**.
 
-- About **12.5 lakh people in India have a stroke every year** ([GBD 2021, *The Lancet Neurology*, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC12254192/)). Up to 1 in 3 survivors are left with aphasia, and **about 20 lakh people live with it** ([*Aphasia Rehabilitation in India*, *Healthcare*, 2026](https://doi.org/10.3390/healthcare14040434)).
+- About **18.7 lakh new strokes in India in 2023** (GBD 2023 estimates, "Temporal Trends and Demographic Contributions to Stroke Burden in India, 1990–2023", *Cureus* 2026;18(9):e117056); the earlier GBD 2021 round gave **12.5 lakh** for 2021 ([*The Lancet Neurology*, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC12254192/)). Aphasia stays in **21–38% of stroke survivors** ([*Aphasia Rehabilitation in India*, *Healthcare*, 2026](https://doi.org/10.3390/healthcare14040434)).
 - Recovery needs **hours of practice**: the largest gains came with 20–50 hours of therapy, with prescribed practice at home ([RELEASE Collaboration, *Stroke*, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8884127)). Most families get a few hospital sessions, then nothing at home.
 
 The person who is there every day is a family member. They want to help, but don't know how.
@@ -39,7 +39,7 @@ The person who is there every day is a family member. They want to help, but don
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/home.jpg" alt="Home: today's words, the week, the level and shortcuts" width="240"></td>
-    <td align="center" width="33%"><img src="docs/screenshots/practice-cue.jpg" alt="Practice: the photo, a first-sound hint, and what the app heard for the carer" width="240"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/practice-cue.jpg" alt="Practice: the photo, a sentence hint, and what the app heard for the carer" width="240"></td>
     <td align="center" width="33%"><img src="docs/screenshots/practice-heard.jpg" alt="A correct answer: well done, what was heard, and a 4-second check for the carer" width="240"></td>
   </tr>
   <tr>
@@ -66,14 +66,14 @@ The person who is there every day is a family member. They want to help, but don
 | **The carer** (spouse, child, grandchild) | A step-by-step routine: what to show, when to help, when to wait, and whether it's working |
 | **The speech therapist** | Home-practice data between visits: cue levels, error types, response times, naming checks, practice dose |
 
-**How many people.** About **20 lakh** people already live with aphasia in India, each with at least one family carer. With about 12.5 lakh strokes a year and 21–38% of survivors left with aphasia, about **2.5–5 lakh people develop aphasia every year** (our estimate from those published figures). Hindi, Marathi and English cover the first wave; every new language reuses the same app.
+**How many people.** With about 18.7 lakh new strokes in 2023 and 21–38% of survivors left with aphasia, about **3.9–7.1 lakh people develop aphasia every year**, each with at least one family carer (our arithmetic from those published figures; an upper range because some strokes are fatal, and stroke only). Hindi, Marathi and English cover the first wave; every new language reuses the same app.
 
 ## 4. How a session works
 
 <table>
   <tr>
     <td align="center" width="25%"><img src="docs/screenshots/practice-start.jpg" alt="Start: today's words as a fan of photos" width="190"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/practice-cue.jpg" alt="A first-sound hint" width="190"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/practice-cue.jpg" alt="A sentence hint, with what the app heard for the carer" width="190"></td>
     <td align="center" width="25%"><img src="docs/screenshots/practice-heard.jpg" alt="The answer heard and held for the carer" width="190"></td>
     <td align="center" width="25%"><img src="docs/screenshots/summary.jpg" alt="The session summary with a mood check" width="190"></td>
   </tr>
@@ -119,16 +119,15 @@ One page in English, printable or saved as a PDF (also from the iPhone home-scre
 - **Cue level needed** per word and overall, **error types** (sound errors vs related words), and **what was heard** on missed first tries.
 - **Practice dose** against the RELEASE targets, response times, and every session with the carer's mood rating.
 
-*Screenshots use a demo family (रमेश काका) with a week of example practice data, scored by the app's own code.*
+*Screenshots were retaken on 13 December 2026 with the current app. They use a demo family (रमेश काका) with a week of example practice data, scored by the app's own code. The capture browser has no microphone, so what the recognizer "heard" in the practice and add-by-voice shots was simulated.*
 
 ## 7. Proof it works
 
 | What we measured | Result | Details |
 |---|---|---|
-| Right answers accepted by the word matcher | **100%** (728/728) | 2,160 labelled cases in Hindi, Marathi and English: spelling variants, sentences, fillers, Latin spellings ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
-| Mistakes wrongly accepted | **0%** (0/1,236) | Related words, unrelated words, sound errors |
-| Mistakes sorted into the right kind | **99.6%** (1,243/1,248) | Sound error / related word / other |
-| Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
+| Word matcher on our own test cases | **2,160 labelled cases** | Written by us and used to tune the matcher, so a regression suite, not an accuracy claim. On them: 728/728 right answers accepted; 0/1,236 wrongly accepted (breathy/plain swaps excluded); 99.6% of mistakes sorted by type ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
+| **Known weak spot** | **49 of 61** breathy/plain swaps wrongly accepted | छाय for चाय is mostly accepted, a side effect of the rough Latin spelling that lets English loanwords match (फ़ोन = "phone"). The carer can overrule within 4 seconds; a fix is planned ([MATCHER_EVAL.md](docs/MATCHER_EVAL.md)) |
+| Real speech into Chrome's recognizer | **22 of 23** lines understood | One team member (not a person with aphasia) read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
 | Automated checks | **156 tests** | Word matching, cue steps, scheduling, statistics, voice clips, offline pages, house rules |
 | Starter-word levels vs published frequency norms | **Order confirmed in Hindi** | Every level-2 word is more frequent than every level-3 word in Shabd, the Hindi frequency database ([WORD_NORMS.md](docs/WORD_NORMS.md)) |
 | Published aphasia-care standards | **17 met, 5 partly, 2 open** | 24 standards with a source for each ([STANDARDS.md](docs/STANDARDS.md)) |
