@@ -223,6 +223,7 @@ export default function Report() {
               touch ({pct(fn.listen.share)}; guessing alone gives about 33%){fn.listen.related > 0 && <>; {fn.listen.related} first touches were a related picture</>}.
             </p>
           )}
+          {fn.reading.map((l, i) => <p key={i} className="muted">{l}</p>)}
           <p className="muted about">
             A simple practice record, not a standardised comprehension measure (WAB-R). Counts are small; read them as a
             trend over weeks, not as a score.

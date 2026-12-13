@@ -59,3 +59,48 @@ describe("listening (picture pointing)", () => {
     expect(STARTER.length).toBeGreaterThan(0);
   });
 });
+
+import { interpretListen, listenSessions } from "../lib/listen";
+
+describe("reading a listening session", () => {
+  const e = (correct: boolean, wrong?: "related" | "unrelated", at = Date.now(), session?: string, touches = 1): ListenEntry => ({ id: Math.random().toString(), at, wordId: "w", correct, touches, wrong, session });
+  const many = (right: number, wrongN: number, kind: "related" | "unrelated" = "unrelated") => [...Array(right)].map(() => e(true)).concat([...Array(wrongN)].map(() => e(false, kind)));
+
+  it("says there is too little to read below four pictures", () => {
+    expect(interpretListen(many(2, 1), [], "en").level).toBe("few");
+  });
+
+  it("reads 5 of 6 as good, 3 of 6 as mixed and 2 of 6 as close to guessing, with a careful note", () => {
+    expect(interpretListen(many(5, 1), [], "en").level).toBe("good");
+    expect(interpretListen(many(3, 3), [], "en").level).toBe("mixed");
+    const low = interpretListen(many(2, 4), [], "en");
+    expect(low.level).toBe("low");
+    expect(low.headline).toMatch(/guessing/);
+    expect(low.headline).toMatch(/not a test/);
+  });
+
+  it("names related mix-ups, and unrelated ones, differently", () => {
+    expect(interpretListen(many(3, 3, "related"), [], "en").lines.join(" ")).toMatch(/same group/);
+    expect(interpretListen(many(3, 3, "unrelated"), [], "en").lines.join(" ")).toMatch(/unrelated/);
+  });
+
+  it("compares with earlier sessions only when there are enough earlier pictures", () => {
+    expect(interpretListen(many(5, 1), many(2, 4), "en").lines.join(" ")).toMatch(/Better than/);
+    expect(interpretListen(many(2, 4), many(5, 1), "en").lines.join(" ")).toMatch(/Lower than/);
+    expect(interpretListen(many(4, 2), many(4, 2), "en").lines.join(" ")).toMatch(/About the same/);
+    expect(interpretListen(many(4, 2), many(2, 1), "en").lines.join(" ")).not.toMatch(/earlier sessions/);
+  });
+
+  it("works in Hindi and Marathi too", () => {
+    expect(interpretListen(many(5, 1), [], "hi").headline).toMatch(/समझ/);
+    expect(interpretListen(many(5, 1), [], "mr").headline).toMatch(/समज/);
+  });
+
+  it("groups entries by session, or by 30-minute gaps when there is no session id", () => {
+    const t0 = 1_000_000_000_000;
+    const a = [e(true, undefined, t0, "s1"), e(false, "related", t0 + 1000, "s1"), e(true, undefined, t0 + 5000, "s2")];
+    expect(listenSessions(a).map((g) => g.length)).toEqual([2, 1]);
+    const b = [e(true, undefined, t0), e(true, undefined, t0 + 60_000), e(true, undefined, t0 + 3 * 3_600_000)];
+    expect(listenSessions(b).map((g) => g.length)).toEqual([2, 1]);
+  });
+});

@@ -89,7 +89,7 @@ small, .muted { color: var(--ink-2); }
 .tabs {
   position: fixed; z-index: 20;
   left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
   padding: 6px; border-radius: 24px;
   background: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
@@ -103,7 +103,7 @@ small, .muted { color: var(--ink-2); }
   transition: color 0.25s ease;
 }
 .tabs .ic { width: 32px; height: 28px; display: grid; place-items: center; transition: transform 0.2s ease; }
-.tabs .lbl { font-size: 0.8rem; font-weight: 600; line-height: 1.25; }
+.tabs .lbl { font-size: 0.74rem; font-weight: 600; line-height: 1.25; max-width: 100%; text-align: center; }
 .tabs a:active .ic { transform: scale(0.92); }
 /* The open tab: the whole cell is a terracotta rounded square that slides between tabs. */
 .tab-glow {
@@ -901,3 +901,64 @@ h1, h2, h3 { letter-spacing: 0; }
 .opt.miss { opacity: .35; }
 @media (max-width: 420px) { .opts { grid-template-columns: 1fr 1fr; } .opts .opt:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); } }
 @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+.listen-bars { display: flex; align-items: flex-end; gap: 6px; height: 56px; }
+.listen-bars i { flex: 0 0 18px; border-radius: 6px 6px 3px 3px; }
+
+/* Exercise tiles: the app's own photos on the indigo band, then the words. */
+.ex-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 720px) { .ex-grid { grid-template-columns: 1fr 1fr; } }
+.ex-tile {
+  display: block; overflow: hidden; border-radius: 24px; background: var(--surface);
+  border: 1px solid var(--line); text-decoration: none; color: var(--ink);
+  box-shadow: 0 6px 18px rgba(23, 32, 77, 0.08);
+  transition: transform 0.2s ease;
+}
+.ex-tile:active { transform: scale(0.985); }
+.ex-tile:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.ex-art { position: relative; height: 190px; background: var(--indigo); overflow: hidden; }
+.ex-ph { position: absolute; object-fit: cover; border: 4px solid #fff; border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(10, 16, 60, 0.35); user-select: none; }
+.ex-name .ex-front { width: 132px; height: 132px; left: 50%; top: 30px; margin-left: -66px; }
+.ex-name .ex-b1 { width: 116px; height: 116px; left: 50%; top: 24px; margin-left: -110px; transform: rotate(-9deg); opacity: 0.95; }
+.ex-name .ex-b2 { width: 116px; height: 116px; left: 50%; top: 22px; margin-left: -6px; transform: rotate(8deg); opacity: 0.95; }
+.ex-badge { position: absolute; display: grid; place-items: center; border-radius: 50%; }
+.ex-mic { width: 52px; height: 52px; left: 50%; top: 134px; margin-left: -26px; background: var(--turmeric); color: var(--ink); box-shadow: 0 4px 0 var(--accent-press); }
+.ex-listen .ex-ph { width: 96px; height: 96px; top: 62px; }
+.ex-listen .ex-l1 { left: 50%; margin-left: -150px; }
+.ex-listen .ex-l3 { left: 50%; margin-left: 54px; }
+.ex-pick { position: absolute; left: 50%; top: 44px; width: 108px; height: 108px; margin-left: -54px; }
+.ex-pick .ex-ph { width: 108px; height: 108px; top: 0; left: 0; border-color: var(--turmeric); }
+.ex-tick { width: 34px; height: 34px; right: -12px; top: -12px; background: var(--ok); color: #fff; border: 3px solid #fff; }
+.ex-ear { width: 44px; height: 44px; left: 50%; top: 10px; margin-left: -22px; background: #fff; color: var(--indigo); }
+.ex-body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+.ex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ex-head b { font-size: 1.2rem; }
+.ex-body p { margin: 0; }
+.ex-go { justify-self: start; margin-top: 4px; padding: 9px 22px; border-radius: 999px; background: var(--turmeric); color: var(--accent-ink); font-weight: 700; box-shadow: 0 4px 0 var(--accent-press); }
+@keyframes ex-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.ex-mic, .ex-pick { animation: ex-lift 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ex-mic, .ex-pick { animation: none; } .ex-tile { transition: none; } }
+
+/* Never break a tab label into letters: keep it on one line, and let the bar fit the screen. */
+.tabs .lbl { white-space: nowrap; }
+@media (max-width: 719px) { .tabs .lbl { font-size: 0.72rem; } }
+
+/* Listen and point has no top bar: centre the intro, and the pictures between the progress and the carer bar. */
+.solo { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 40px; }
+.stage.cen { align-content: center; gap: 22px; }
+.stage.cen .question { font-size: 1.5rem; font-weight: 700; text-align: center; line-height: 1.3; }
+
+/* "Hear again": a flat white pill with an indigo speaker badge; the sound waves move while the word plays. */
+.hear {
+  justify-self: center; display: inline-flex; align-items: center; gap: 14px; min-height: 0;
+  padding: 8px 28px 8px 8px; border-radius: 999px; border: 0;
+  background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1.15rem;
+  box-shadow: none;
+  transition: transform 0.15s ease;
+}
+.hear:active { transform: scale(0.97); box-shadow: none; }
+.hear:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.hear-ic { width: 46px; height: 46px; border-radius: 50%; background: var(--indigo); color: #fff; display: grid; place-items: center; }
+@keyframes spk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.hear.talking .spk-w1 { animation: spk-pulse 0.9s ease-in-out infinite; }
+.hear.talking .spk-w2 { animation: spk-pulse 0.9s ease-in-out 0.25s infinite; }
+@media (prefers-reduced-motion: reduce) { .hear, .hear.talking .spk-w1, .hear.talking .spk-w2 { animation: none; transition: none; } }

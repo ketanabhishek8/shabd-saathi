@@ -1,8 +1,8 @@
 # Testing and security
 
-Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 148 tests).
+Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 154 tests).
 
-## Automated tests (148, all passing)
+## Automated tests (154, all passing)
 
 | File | What it covers |
 |---|---|

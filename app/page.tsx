@@ -156,7 +156,7 @@ export default function Home() {
             <Link href="/exercises">
               <TileIcon name="level" />
               <span>
-                <b>{pick(lang, "सभी अभ्यास", "सर्व सराव", "All exercises")}</b>
+                <b>{pick(lang, "सभी गतिविधियाँ", "सर्व कृती", "All exercises")}</b>
                 <small>{pick(lang, "फ़ोटो देखकर बोलना, सुनकर पहचानना", "फोटो पाहून बोलणं, ऐकून ओळखणं", "Name the picture, listen and point")}</small>
               </span>
               <span className="go" aria-hidden>›</span>

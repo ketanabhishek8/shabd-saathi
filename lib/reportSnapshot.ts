@@ -6,7 +6,7 @@
 // Safari. The part after "#" is never sent to any server; the page reads it, removes it from
 // the address bar and prints. No photos or recordings are included, only the report's text.
 
-import { summariseListen, type ListenEntry, type ListenSummary } from "./listen";
+import { interpretListen, summariseListen, type ListenEntry, type ListenSummary } from "./listen";
 import type { Attempt, ErrorType, ProbeResult, Profile, SessionRecord, Word } from "./types";
 import { maintenance, summariseProbes, type ProbeSummary } from "./probes";
 import { pool, wordStats, type Pooled, type WordStat } from "./stats";
@@ -29,7 +29,13 @@ export interface ReportData {
   probe: ProbeSummary;
   kept: { kept: number; total: number };
   /** Listening (picture pointing), last 7 days; absent if it was not used. */
-  functional?: { listen: ListenSummary };
+  functional?: { listen: ListenSummary; reading: string[] };
+}
+
+/** The plain-language reading of the week's listening, in English for the therapist. */
+function readingLines(entries: ListenEntry[], since: number): string[] {
+  const r = interpretListen(entries.filter((e) => e.at >= since), entries.filter((e) => e.at < since).slice(-18), "en");
+  return [r.headline, ...r.lines];
 }
 
 export function buildReport(
@@ -56,7 +62,7 @@ export function buildReport(
   }
   for (const [round, xs] of perRound) checkCloseness[round] = xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
   const functional = extra
-    ? { listen: summariseListen(extra.listen, since) }
+    ? { listen: summariseListen(extra.listen, since), reading: readingLines(extra.listen, since) }
     : undefined;
   return {
     ...(functional && functional.listen.tried ? { functional } : {}),

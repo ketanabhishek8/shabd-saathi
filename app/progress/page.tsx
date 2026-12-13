@@ -8,7 +8,9 @@ import { DoseCard } from "../components/DoseCard";
 import { ProbeCard } from "../components/ProbeCard";
 import { maintenance, summariseProbes } from "@/lib/probes";
 import { summariseDose } from "@/lib/dose";
-import { allAttempts, allProbes, allSessions, allWords } from "@/lib/db";
+import { allAttempts, allProbes, allSessions, allWords, getMeta } from "@/lib/db";
+import { COPY } from "../components/ReportView";
+import { interpretListen, listenSessions, summariseListen, type ListenEntry } from "@/lib/listen";
 import { attemptsCsv, minutesLabel, wordStats, type WordStat } from "@/lib/stats";
 import { LEVELS } from "@/lib/levels";
 import { langTag, pick, t } from "@/lib/i18n";
@@ -22,6 +24,7 @@ export default function Progress() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [words, setWords] = useState<Map<string, Word>>(new Map());
   const [probes, setProbes] = useState<ProbeResult[]>([]);
+  const [listenLog, setListenLog] = useState<ListenEntry[]>([]);
 
   useEffect(() => {
     Promise.all([allSessions(), allAttempts(), allWords()]).then(([s, a, w]) => {
@@ -31,6 +34,7 @@ export default function Progress() {
       setStats(wordStats(w, a));
     });
     allProbes().then(setProbes);
+    getMeta<ListenEntry[]>("listenLog").then((l) => setListenLog(l ?? []));
   }, []);
 
   if (!profile) return <Skeleton kind="doc" />;
@@ -83,6 +87,47 @@ export default function Progress() {
         maintained={maintenance(attempts)}
         lang={lang}
       />
+
+      {/* Speaking: what the last naming sessions mean, in the same words as the session summary. */}
+      {sessions.length > 0 && (() => {
+        const c = COPY[lang];
+        const last = sessions[sessions.length - 1].report;
+        return (
+          <section className="card stack">
+            <h2>{pick(lang, "बोलना: इसका मतलब क्या है", "बोलणं: याचा अर्थ काय", "Speaking: what this means")}</h2>
+            <p><b>{last.trainedAlone}/{last.trainedN}</b> {c.alone}</p>
+            <p className="muted">{c.trendText[last.trend]}</p>
+            <p className="muted">{c.level[last.levelDecision]}</p>
+            {last.tellTherapist && <p className="note">{c.therapist}</p>}
+          </section>
+        );
+      })()}
+
+      {/* Understanding: Listen and point, per session, against guessing (1 in 3). */}
+      {listenLog.length > 0 && (() => {
+        const groups = listenSessions(listenLog);
+        const lastG = groups[groups.length - 1];
+        const earlier = groups.slice(-4, -1).flat();
+        const reading = interpretListen(lastG, earlier, lang);
+        const wk = summariseListen(listenLog, weekAgo);
+        return (
+          <section className="card stack">
+            <h2>{pick(lang, "समझना: सुनकर पहचानें", "समजणं: ऐकून ओळखा", "Understanding: Listen and point")}</h2>
+            <p>
+              <b>{wk.correct}/{wk.tried}</b> {pick(lang, "इस हफ़्ते पहली बार में सही", "या आठवड्यात पहिल्यांदाच बरोबर", "right the first time this week")}
+              <small className="muted"> ({pick(lang, "अंदाज़े से लगभग एक तिहाई", "अंदाजाने साधारण एक तृतीयांश", "guessing alone gives about a third")})</small>
+            </p>
+            <div className="listen-bars" aria-label={pick(lang, "हर अभ्यास में सही का हिस्सा", "प्रत्येक सरावात बरोबरचा हिस्सा", "Share right in each session")}>
+              {groups.slice(-10).map((g, i) => {
+                const x = g.filter((e) => e.correct).length / g.length;
+                return <i key={i} title={`${Math.round(x * 100)}%`} style={{ height: `${Math.max(8, x * 100)}%`, background: x >= 0.8 ? "var(--ok)" : x < 0.4 ? "var(--miss)" : "var(--ink-2)" }} />;
+              })}
+            </div>
+            <p><b>{reading.headline}</b></p>
+            {reading.lines.map((l, i) => <p key={i} className="muted">{l}</p>)}
+          </section>
+        );
+      })()}
 
       <DoseCard dose={summariseDose(sessions)} lang={lang} />
 
