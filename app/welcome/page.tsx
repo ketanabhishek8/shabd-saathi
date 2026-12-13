@@ -58,7 +58,7 @@ export default function Welcome() {
 
   return (
     <div className="wl-backdrop">
-      <main className={form ? "wl-app form" : "wl-app"}>
+      <main className={form ? "wl-app form" : "wl-app"} style={sheetH ? ({ "--wl-h": `${sheetH}px` } as React.CSSProperties) : undefined}>
         <section className="wl-top">
           <div className="wl-brand">
             <div className="wl-id">
@@ -81,7 +81,7 @@ export default function Welcome() {
             ))}
           </div>
         </section>
-        <section className="wl-sheet" style={sheetH ? ({ "--wl-h": `${sheetH}px` } as React.CSSProperties) : undefined}>
+        <section className="wl-sheet">
           <div className="wl-pane wl-welcome" ref={paneRef} aria-hidden={form} inert={form}>
             <div className="wl-inner" ref={innerRef}>
             <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
