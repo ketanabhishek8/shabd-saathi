@@ -28,7 +28,7 @@ export default function Home() {
   const [streak, setStreak] = useState<Streak | null>(null);
 
   useEffect(() => {
-    if (ready && !profile) router.replace("/setup");
+    if (ready && !profile) router.replace("/welcome");
     if (!profile) return;
     planToday(profile).then(setPlan);
     Promise.all([allSessions(), allProbes()]).then(([s, probes]) => {

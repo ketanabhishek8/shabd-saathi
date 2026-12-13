@@ -32,7 +32,7 @@ export function Nav() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-  if (path === "/setup" || (path.startsWith("/practice") && !path.startsWith("/practice/summary")) || path === "/check" || path === "/listen") return null;
+  if (path === "/setup" || path === "/welcome" || (path.startsWith("/practice") && !path.startsWith("/practice/summary")) || path === "/check" || path === "/listen") return null;
 
   // Five places, each one tap away. On phones they sit at the bottom, where the thumb is.
   const tabs: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [

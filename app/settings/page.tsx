@@ -17,7 +17,7 @@ export default function Settings() {
   async function startOver() {
     if (!confirm(pick(lang, "इस फ़ोन का सारा डेटा हमेशा के लिए मिटाना है?", "या फोनवरचा सगळा डेटा कायमचा पुसायचा?", "Erase all data on this phone for good?"))) return;
     await wipeAll();
-    location.href = "/setup";
+    location.href = "/welcome";
   }
 
   return (

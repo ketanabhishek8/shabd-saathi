@@ -53,7 +53,7 @@ export default function Check() {
   const waitMs = useRef(DEFAULT_WAIT * 1000);
 
   useEffect(() => {
-    if (ready && !profile) router.replace("/setup");
+    if (ready && !profile) router.replace("/welcome");
     if (!profile) return;
     warmVoice();
     (async () => {

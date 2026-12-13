@@ -75,7 +75,7 @@ export default function Practice() {
   const readyFor = useRef(-1); // index of the last word whose answer timer started
 
   useEffect(() => {
-    if (ready && !profile) router.replace("/setup");
+    if (ready && !profile) router.replace("/welcome");
     if (!profile) return;
     planToday(profile).then(setPlan);
     warmVoice();

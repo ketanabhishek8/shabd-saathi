@@ -12,6 +12,11 @@ import type { Lang } from "@/lib/types";
 export default function Setup() {
   const router = useRouter();
   const [lang, setLang] = useState<Lang>("hi");
+  // The welcome screen passes the language the visitor already picked.
+  useEffect(() => {
+    const l = new URLSearchParams(location.search).get("lang");
+    if (l === "hi" || l === "mr" || l === "en") setLang(l);
+  }, []);
   const [patientName, setPatient] = useState("");
   const [carerName, setCarer] = useState("");
   // Read the page in the chosen language (screen readers pick their voice from this).
