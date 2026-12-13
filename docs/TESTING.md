@@ -1,8 +1,8 @@
 # Testing and security
 
-Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 141 tests).
+Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 148 tests).
 
-## Automated tests (141, all passing)
+## Automated tests (148, all passing)
 
 | File | What it covers |
 |---|---|
@@ -22,6 +22,7 @@ Last run: 13 Dec 2026. Run everything with `npm run check` (type check + 141 tes
 | `tests/stt.test.ts` | Live transcript with slow speech: pieces are kept across restarts, judged only after a pause, joined pieces are tried |
 | `tests/levelProgress.test.ts` | The level meter on Home: share said alone, the mark for the next level |
 | `tests/streak.test.ts` | Days in a row and the week strip |
+| `tests/listen.test.ts` | Listening: three different pictures with the target, a related distractor where one exists, actions with actions, only reached levels |
 | `tests/rules.test.ts` | House rules: one place plays sound, mic only via `askThenListen`, no fetches to other sites, data only in IndexedDB, no keys in the repo, no AI attribution in commits |
 
 ## End-to-end (browser, phone size, production build)

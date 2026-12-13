@@ -139,6 +139,31 @@ export default function Home() {
           </Link>
         )}
 
+        {/* Exercises sit right under the checks, above the week: they are practice, not a footnote. */}
+        <section className="home-sec">
+          <div className="rekha">
+            <h2>{pick(lang, "अभ्यास के तरीके", "सरावाचे प्रकार", "Exercises")}</h2>
+          </div>
+          <nav className="more">
+            <Link href="/listen">
+              <TileIcon name="ear" />
+              <span>
+                <b>{pick(lang, "सुनकर पहचानें", "ऐकून ओळखा", "Listen and point")}</b>
+                <small>{pick(lang, "शब्द सुनें, सही फ़ोटो छुएँ। बोलना नहीं पड़ता।", "शब्द ऐका, योग्य फोटो स्पर्श करा. बोलावं लागत नाही.", "Hear a word, touch the right picture. No speaking needed.")}</small>
+              </span>
+              <span className="go" aria-hidden>›</span>
+            </Link>
+            <Link href="/exercises">
+              <TileIcon name="level" />
+              <span>
+                <b>{pick(lang, "सभी अभ्यास", "सर्व सराव", "All exercises")}</b>
+                <small>{pick(lang, "फ़ोटो देखकर बोलना, सुनकर पहचानना", "फोटो पाहून बोलणं, ऐकून ओळखणं", "Name the picture, listen and point")}</small>
+              </span>
+              <span className="go" aria-hidden>›</span>
+            </Link>
+          </nav>
+        </section>
+
         {/* The week: Monday first, practised days green, today ringed in turmeric. */}
         <Link href="/progress" className="home-sec week-sec">
           <span className="rekha">
@@ -200,6 +225,11 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="muted" style={{ fontSize: ".85rem" }}>
+            {profile.levelLock
+              ? pick(lang, "यह स्तर आपने (या थेरेपिस्ट ने) चुना है।", "ही पातळी तुम्ही (किंवा थेरपिस्टने) निवडली आहे.", "You (or the therapist) chose this level.")
+              : pick(lang, "स्तर अपने आप बदलते हैं। सेटिंग में खुद चुन सकते हैं।", "पातळ्या आपोआप बदलतात. सेटिंगमध्ये स्वतः निवडता येते.", "Levels move by themselves. You can choose one in Settings.")}
+          </p>
           <p className="level-line">
             {lvl?.top ? (
               <small>{pick(lang, "सबसे ऊँचा स्तर। इसी तरह अभ्यास जारी रखें।", "सर्वात उंच पातळी. असाच सराव सुरू ठेवा.", "Top level. Keep practising like this.")}</small>
@@ -281,7 +311,7 @@ export default function Home() {
 }
 
 /** Line icons for the list on Home, in a rounded badge. */
-function TileIcon({ name }: { name: "report" | "add" | "tips" | "find" | "level" | "last" }) {
+function TileIcon({ name }: { name: "report" | "add" | "tips" | "find" | "level" | "last" | "talk" | "ear" }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <span className="ic" aria-hidden>
@@ -291,6 +321,8 @@ function TileIcon({ name }: { name: "report" | "add" | "tips" | "find" | "level"
         {name === "tips" && (<><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" {...p} /></>)}
         {name === "level" && <path d="M4 19.5h4.5v-4.5H13v-4.5h4.5V6H21M4 19.5h16" {...p} />}
         {name === "last" && (<><circle cx="12" cy="12" r="8.5" {...p} /><path d="M12 7.5V12l3 2" {...p} /></>)}
+        {name === "talk" && <path d="M4 5.5h16v10H12l-4.5 4v-4H4zM8.5 10.5h7" {...p} />}
+        {name === "ear" && <path d="M7 9.5a5 5 0 0 1 10 0c0 2.5-2 3.2-2.8 4.6-.7 1.2-.2 3.4-2.7 3.4a2.7 2.7 0 0 1-2.7-2.7M10 9.5a2 2 0 0 1 4 0" {...p} />}
         {name === "find" && (<><circle cx="10.5" cy="10.5" r="6" {...p} /><path d="m20 20-5-5M10.5 8v5M8 10.5h5" {...p} /></>)}
       </svg>
     </span>

@@ -6,6 +6,7 @@
 // Safari. The part after "#" is never sent to any server; the page reads it, removes it from
 // the address bar and prints. No photos or recordings are included, only the report's text.
 
+import { summariseListen, type ListenEntry, type ListenSummary } from "./listen";
 import type { Attempt, ErrorType, ProbeResult, Profile, SessionRecord, Word } from "./types";
 import { maintenance, summariseProbes, type ProbeSummary } from "./probes";
 import { pool, wordStats, type Pooled, type WordStat } from "./stats";
@@ -27,6 +28,8 @@ export interface ReportData {
   dose: DoseSummary;
   probe: ProbeSummary;
   kept: { kept: number; total: number };
+  /** Listening (picture pointing), last 7 days; absent if it was not used. */
+  functional?: { listen: ListenSummary };
 }
 
 export function buildReport(
@@ -36,6 +39,7 @@ export function buildReport(
   words: Word[],
   probes: ProbeResult[],
   now = Date.now(),
+  extra?: { listen: ListenEntry[] },
 ): ReportData {
   const since = now - REPORT_DAYS * 86_400_000;
   const recent = attempts.filter((x) => x.at >= since);
@@ -51,7 +55,11 @@ export function buildReport(
     perRound.set(p.round, xs);
   }
   for (const [round, xs] of perRound) checkCloseness[round] = xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+  const functional = extra
+    ? { listen: summariseListen(extra.listen, since) }
+    : undefined;
   return {
+    ...(functional && functional.listen.tried ? { functional } : {}),
     profile: { patientName: profile.patientName, carerName: profile.carerName, lang: profile.lang, level: profile.level },
     sessions: allSessions.filter((x) => x.startedAt >= since),
     pooled: pool(recent),

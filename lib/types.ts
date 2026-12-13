@@ -13,6 +13,8 @@ export interface Profile {
   consentAt?: number;
   /** The highest level unlocked so far (1–5). */
   level: number;
+  /** True when the carer or therapist chose the level: the app then never moves it by itself. */
+  levelLock?: boolean;
   createdAt: number;
 }
 

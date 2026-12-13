@@ -52,8 +52,9 @@ The person who is there every day is a family member. They want to help, but don
 1. The **carer** adds photos of what matters at home (the grandson, their cup of tea, their tablets), **by speaking**: say the word, then a sentence.
 2. The **patient** sees a photo and **says the word**. The phone listens for that one word.
 3. If the word doesn't come, **help arrives in steps**: a sentence to finish → the first sound → hearing the word → "say it with me". Every word ends with a try at saying it.
-4. **Five levels** go from easy to hard: own words → everyday objects → rarer words → actions → naming from a category.
-5. After each session the family gets a **simple report**, and the therapist gets a **printable clinical report**.
+4. **Five levels** go from easy to hard: own words → everyday objects → rarer words → actions → naming from a category. This order is the app's own structure, not a validated clinical hierarchy: the app moves up or eases off by itself, or the carer or therapist can choose the level in Settings.
+5. Beyond naming, **Listen and point**: hear a word, touch one of three pictures. It checks understanding without needing speech.
+6. After each session the family gets a **simple report**, and the therapist gets a **printable clinical report**.
 
 > A practice tool to use alongside a speech therapist. It does not diagnose aphasia or replace therapy.
 
@@ -128,7 +129,7 @@ One page in English, printable or saved as a PDF (also from the iPhone home-scre
 | Mistakes wrongly accepted | **0%** (0/443) | Related words, unrelated words, sound errors |
 | Mistakes sorted into the right kind | **99.1%** (446/450) | Sound error / related word / other |
 | Real speech into Chrome's recognizer | **22 of 23** lines understood | A team member read lines aloud in all three languages; transcripts kept as a regression test ([TESTING.md](docs/TESTING.md)) |
-| Automated checks | **141 tests** | Word matching, cue steps, scheduling, statistics, voice clips, offline pages, house rules |
+| Automated checks | **148 tests** | Word matching, cue steps, scheduling, statistics, voice clips, offline pages, house rules |
 | Starter-word levels vs published frequency norms | **Order confirmed in Hindi** | Every level-2 word is more frequent than every level-3 word in Shabd, the Hindi frequency database ([WORD_NORMS.md](docs/WORD_NORMS.md)) |
 | Published aphasia-care standards | **17 met, 5 partly, 2 open** | 24 standards with a source for each ([STANDARDS.md](docs/STANDARDS.md)) |
 
@@ -184,6 +185,7 @@ There are no server routes and no API keys: the app is static pages plus the bro
 | Cue engine | `lib/session.ts` | A state machine for one word: try → sentence → first sound → hear the word → say it with me. Records the cue level needed (0–4) |
 | Turn-taking | `lib/turns.ts`, `lib/media.ts` | One sound at a time; the mic opens only after the app stops talking |
 | Spacing | `lib/schedule.ts` | Leitner boxes: 1 → 2 → 4 → 7 days |
+| Listening | `lib/listen.ts`, `app/listen` | Hear a word, touch one of three pictures (one related distractor); chance is 1 in 3 |
 | Levels | `lib/levels.ts` | 80% said alone over 2 sessions unlocks the next level; 40% or less mixes in easier words |
 | Analysis | `lib/analysis.ts`, `lib/probes.ts` | Said-alone rate with a 95% Wilson interval, trends, error types, naming checks with controls |
 | Storage | `lib/db.ts` | IndexedDB on the device |

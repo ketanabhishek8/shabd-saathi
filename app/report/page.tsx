@@ -6,7 +6,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useProfile } from "../components/useProfile";
 import { Spark } from "../components/Spark";
-import { allAttempts, allProbes, allSessions, allWords } from "@/lib/db";
+import { allAttempts, allProbes, allSessions, allWords, getMeta } from "@/lib/db";
+import type { ListenEntry } from "@/lib/listen";
 import { minutesLabel } from "@/lib/stats";
 import { OUTCOME_LABEL } from "@/lib/session";
 import { totalHoursLabel, weekMinutesLabel } from "@/lib/dose";
@@ -49,8 +50,8 @@ export default function Report() {
         if (isInstalledApp()) setPrintHelp(true);
         else setTimeout(() => printNow(true), 500);
       } else if (ready && stored) {
-        Promise.all([allSessions(), allAttempts(), allWords(), allProbes()]).then(async ([s, a, w, p]) => {
-          const built = buildReport(stored, s, a, w, p);
+        Promise.all([allSessions(), allAttempts(), allWords(), allProbes(), getMeta<ListenEntry[]>("listenLog")]).then(async ([s, a, w, p, ls]) => {
+          const built = buildReport(stored, s, a, w, p, Date.now(), { listen: ls ?? [] });
           if (!live) return;
           setData(built);
           if (isInstalledApp()) {
@@ -114,6 +115,7 @@ export default function Report() {
   const { profile, sessions, pooled, stats, misses, dose, probe, kept } = data;
   // Older carried links may not have these.
   const closer = data.closer ?? [];
+  const fn = data.functional;
   const checkCloseness = data.checkCloseness ?? {};
   const minutes = minutesLabel(sessions.reduce((m, s) => m + (s.endedAt - s.startedAt), 0), sessions.length);
   const total = Math.max(1, pooled.n);
@@ -178,7 +180,7 @@ export default function Report() {
         <h1>Home naming practice: last {DAYS} days</h1>
         <p>
           <b>{profile.patientName}</b> · {profile.lang === "mr" ? "Marathi" : profile.lang === "en" ? "English" : "Hindi"} · level {profile.level} (
-          {LEVELS[profile.level - 1].name.en})
+          {LEVELS[profile.level - 1].name.en}, {stored?.levelLock ? "chosen by the carer or therapist" : "set automatically"}). Level order is this app's own structure, not a validated hierarchy
           {profile.carerName && <> · practised with {profile.carerName}</>}
         </p>
         <p className="muted about">
@@ -208,6 +210,22 @@ export default function Report() {
             <b>{dose.daysThisWeek} {dose.daysThisWeek === 1 ? "day" : "days"}</b> and <b>{weekMinutesLabel(dose)}</b> this week (Mon–Sun),{" "}
             <b>{totalHoursLabel(dose)}</b> in total.{" "}
             <small className="muted">Reference: largest gains with 20–50 h in total, 3–5 days a week (RELEASE, Stroke 2022).</small>
+          </p>
+        </section>
+      )}
+
+      {fn && (
+        <section className="card stack">
+          <h2>Listening (understanding of spoken words)</h2>
+          {fn.listen.tried > 0 && (
+            <p>
+              <b>Listening, picture pointing</b> (hear a word, touch one of three pictures): {fn.listen.correct}/{fn.listen.tried} right on the first
+              touch ({pct(fn.listen.share)}; guessing alone gives about 33%){fn.listen.related > 0 && <>; {fn.listen.related} first touches were a related picture</>}.
+            </p>
+          )}
+          <p className="muted about">
+            A simple practice record, not a standardised comprehension measure (WAB-R). Counts are small; read them as a
+            trend over weeks, not as a score.
           </p>
         </section>
       )}

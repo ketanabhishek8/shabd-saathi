@@ -3,6 +3,7 @@
 import { useProfile } from "../components/useProfile";
 import { LanguageSettings } from "../components/LanguageSettings";
 import { NameSettings } from "../components/NameSettings";
+import { LevelSettings } from "../components/LevelSettings";
 import { wipeAll } from "@/lib/db";
 import { pick } from "@/lib/i18n";
 import { Skeleton } from "../components/Skeleton";
@@ -35,6 +36,9 @@ export default function Settings() {
             "Speech recognition is the browser's own (on the phone itself where Chrome supports it).",
           )}
         </p>
+      </section>
+      <section className="card stack">
+        <LevelSettings profile={profile} onSaved={setProfile} />
       </section>
       <section className="card stack">
         <h2>{pick(lang, "सारा डेटा मिटाएँ", "सगळा डेटा पुसा", "Erase all data")}</h2>

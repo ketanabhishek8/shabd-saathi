@@ -35,11 +35,19 @@ type Notice = "" | "carerOnly" | "micDenied";
 const HOLD_MS = 4000;
 
 
+type Mark = "ok" | "help" | "miss" | "skip";
+const MARK_LABEL: Record<Mark, [string, string, string]> = {
+  ok: ["खुद बोला", "स्वतः बोलले", "said alone"], help: ["मदद से बोला", "मदतीने बोलले", "said with help"],
+  miss: ["नहीं बोल पाए", "बोलता आले नाही", "not said"], skip: ["छोड़ा", "वगळले", "skipped"],
+};
+
 export default function Practice() {
   const router = useRouter();
   const { profile, ready } = useProfile();
   const [plan, setPlan] = useState<PlannedItem[] | null>(null);
   const [index, setIndex] = useState(0);
+  /** How each finished word went, for the progress bar: said alone, needed help, not said, skipped. */
+  const [marks, setMarks] = useState<Mark[]>([]);
   const [started, setStarted] = useState(false);
   const [heard, setHeard] = useState("");
   /** False while the recognizer is still forming the text; true once it has settled. */
@@ -210,7 +218,7 @@ export default function Practice() {
         .map((a) => reviewCard(cards.get(a.wordId) ?? newCard(a.wordId, today), a.cueLevel, today));
       const past = sessions.map((s) => ({ level: s.level, trainedN: s.report.trainedN, trainedAlone: s.report.trainedAlone }));
       const report = analyseSession(all, past, p.level);
-      const nextLevel = report.levelDecision === "up" ? Math.min(MAX_LEVEL, p.level + 1) : p.level;
+      const nextLevel = report.levelDecision === "up" && !p.levelLock ? Math.min(MAX_LEVEL, p.level + 1) : p.level;
       const probes = all.filter((a) => a.probe).map((a) => a.wordId);
       if (probes.length) await setMeta("usedProbes", [...(usedProbes ?? []), ...probes]);
       await saveSession(
@@ -262,6 +270,11 @@ export default function Practice() {
     if (!st || st.phase.kind !== "done" || !word || !item || !profile || advanced.current === index) return;
     advanced.current = index;
     logCurrent();
+    {
+      const { outcome, source } = st.phase;
+      const m: Mark = source === "skipped" ? "skip" : outcome === 0 ? "ok" : outcome < NOT_SAID ? "help" : "miss";
+      setMarks((prev) => { const n = [...prev]; n[index] = m; return n; });
+    }
     setFlash(false);
     setHoldLeft(0);
     setHeard("");
@@ -369,7 +382,10 @@ export default function Practice() {
     <main className="practice">
       <div className="practice-top">
         <div className="segs" role="progressbar" aria-valuemin={0} aria-valuemax={plan.length} aria-valuenow={index}>
-          {plan.map((_, i) => <i key={i} className={i < index ? "d" : i === index ? "c" : ""} />)}
+          {plan.map((_, i) => {
+            const m = i < index ? marks[i] ?? "ok" : undefined;
+            return <i key={i} className={i < index ? `d m-${m}` : i === index ? "c" : ""} title={m ? pick(lang, ...MARK_LABEL[m]) : undefined} />;
+          })}
         </div>
         <small>{index + 1} / {plan.length}</small>
       </div>
